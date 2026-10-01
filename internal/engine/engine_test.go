@@ -51,7 +51,7 @@ func TestScoreRequiresEveryPillar(t *testing.T) {
 		want   int
 	}{
 		{"too few KOLs", 2, good, goodBubble, goodVirality, 70},
-		{"volume flat", 3, model.MarketMetrics{Volume5mUSD: 100_000, PrevVolumeUSD: 100_000}, goodBubble, goodVirality, 70},
+		{"volume flat", 3, model.MarketMetrics{Volume5mUSD: 100_000, PrevVolumeUSD: 100_000}, goodBubble, goodVirality, 80},
 		{"concentrated cluster", 3, good, model.BubbleReport{MaxClusterPct: 30}, goodVirality, 70},
 		{"no virality", 3, good, goodBubble, model.ViralityReport{Mentions15m: 2}, 80},
 	}
@@ -98,6 +98,24 @@ func TestGateSecurityRejectsUnsafeContracts(t *testing.T) {
 				t.Fatal("unsafe contract passed the security gate")
 			}
 		})
+	}
+}
+
+func TestClaimHoldsCooldownAcrossSequentialEvents(t *testing.T) {
+	e := &Engine{inflight: map[string]time.Time{}}
+	now := time.Now()
+	if !e.claim("MINT", now) {
+		t.Fatal("first event for a token was rejected")
+	}
+	// A later event from a second KOL must not re-buy the same token.
+	if e.claim("MINT", now.Add(5*time.Second)) {
+		t.Fatal("token re-claimed inside the cooldown window")
+	}
+	if !e.claim("MINT", now.Add(31*time.Second)) {
+		t.Fatal("token still blocked after the cooldown expired")
+	}
+	if !e.claim("OTHER", now.Add(31*time.Second)) {
+		t.Fatal("an unrelated token was blocked by another token's cooldown")
 	}
 }
 

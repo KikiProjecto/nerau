@@ -72,10 +72,9 @@ func (e *Engine) HandleBuy(ctx context.Context, ev model.BuyEvent) (*model.Signa
 	if count < int64(e.cfg.Limits.MinKOLs) {
 		return nil, nil
 	}
-	if !e.claim(ev.Token) {
-		return nil, nil // already being analysed
+	if !e.claim(ev.Token, ev.At) {
+		return nil, nil // analysed within the cooldown window
 	}
-	defer e.release(ev.Token)
 
 	sig, err := e.Analyze(ctx, ev.Token, ev.Chain, int(count))
 	if err != nil {
@@ -87,21 +86,27 @@ func (e *Engine) HandleBuy(ctx context.Context, ev model.BuyEvent) (*model.Signa
 	return sig, nil
 }
 
-func (e *Engine) claim(token string) bool {
+// claim returns false while the token is inside its cooldown, so a steady
+// stream of KOL buys does not re-analyse (and re-buy) the same token on every
+// event. The timestamp is kept, not deleted, so the cooldown outlives the
+// analysis goroutine.
+func (e *Engine) claim(token string, now time.Time) bool {
 	const cooldown = 30 * time.Second
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	if last, ok := e.inflight[token]; ok && time.Since(last) < cooldown {
-		return false
+	if last, ok := e.inflight[token]; ok {
+		if now.Sub(last) < cooldown {
+			return false
+		}
+	} else if len(e.inflight) > 4096 { // prune so the map cannot grow forever
+		for t, at := range e.inflight {
+			if now.Sub(at) > time.Hour {
+				delete(e.inflight, t)
+			}
+		}
 	}
-	e.inflight[token] = time.Now()
+	e.inflight[token] = now
 	return true
-}
-
-func (e *Engine) release(token string) {
-	e.mu.Lock()
-	delete(e.inflight, token)
-	e.mu.Unlock()
 }
 
 // Analyze runs all four pillars concurrently. The first failing pillar

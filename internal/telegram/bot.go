@@ -70,15 +70,14 @@ func (b *Bot) Run(ctx context.Context) error {
 	}
 	b.bot = bot
 
-	b.updater = ext.NewUpdater(&ext.UpdaterOpts{
-		Dispatcher: ext.NewDispatcher(&ext.DispatcherOpts{
-			Error: func(_ *gotgbot.Bot, _ *ext.Context, err error) ext.DispatcherAction {
-				slog.Error("telegram handler", "err", err)
-				return ext.DispatcherActionNoop
-			},
-			MaxRoutines: ext.DefaultMaxRoutines,
-		}),
+	dispatcher := ext.NewDispatcher(&ext.DispatcherOpts{
+		Error: func(_ *gotgbot.Bot, _ *ext.Context, err error) ext.DispatcherAction {
+			slog.Error("telegram handler", "err", err)
+			return ext.DispatcherActionNoop
+		},
+		MaxRoutines: ext.DefaultMaxRoutines,
 	})
+	b.updater = ext.NewUpdater(dispatcher, &ext.UpdaterOpts{})
 
 	for _, h := range []struct {
 		cmd string
@@ -89,13 +88,9 @@ func (b *Bot) Run(ctx context.Context) error {
 		{"status", b.onStatus},
 		{"kol_manage", b.onKOLManage},
 	} {
-		if err := b.updater.Dispatcher.AddHandler(handlers.NewCommand(h.cmd, h.fn)); err != nil {
-			return fmt.Errorf("register /%s: %w", h.cmd, err)
-		}
+		dispatcher.AddHandler(handlers.NewCommand(h.cmd, h.fn))
 	}
-	if err := b.updater.Dispatcher.AddHandler(handlers.NewCallback(callbackquery.Prefix("set:"), b.onSettingButton)); err != nil {
-		return fmt.Errorf("register callback: %w", err)
-	}
+	dispatcher.AddHandler(handlers.NewCallback(callbackquery.Prefix("set:"), b.onSettingButton))
 
 	go func() {
 		<-ctx.Done()
@@ -125,8 +120,8 @@ func (b *Bot) Notify(ctx context.Context, n model.Notification) error {
 		return fmt.Errorf("TELEGRAM_ADMIN_CHAT_ID not set")
 	}
 	_, err := b.bot.SendMessage(chatID, render(n), &gotgbot.SendMessageOpts{
-		ParseMode:             "HTML",
-		DisableWebPagePreview: true,
+		ParseMode:          "HTML",
+		LinkPreviewOptions: &gotgbot.LinkPreviewOptions{IsDisabled: true},
 	})
 	return err
 }
@@ -134,7 +129,7 @@ func (b *Bot) Notify(ctx context.Context, n model.Notification) error {
 func render(n model.Notification) string {
 	if n.Trade != nil && n.Signal != nil {
 		t, s := n.Trade, n.Signal
-		link := explorer(string(t.Chain), t.Token)
+		link := explorer(t.Chain, t.Token)
 		return fmt.Sprintf(
 			"<b>%s %s</b>\nScore <b>%d</b>/100 — %d KOLs\nAmount <b>%.3f SOL</b> (tip %.4f)\nSignature <code>%s</code>\n%s\n\n<b>Why:</b> %s",
 			strings.ToUpper(string(t.Side)), html.EscapeString(short(t.Token)), s.Score, s.KOLCount,
@@ -265,7 +260,8 @@ func (b *Bot) onSettingButton(bot *gotgbot.Bot, ctx *ext.Context) error {
 	if err := b.saveSettings(context.Background(), s); err != nil {
 		slog.Error("save settings", "err", err)
 	}
-	_, _, err := cq.Message.EditText(bot, settingsText(s), &gotgbot.EditMessageTextOpts{
+	_, _, err := cq.Message.EditText(bot, &gotgbot.EditMessageTextOpts{
+		Text:        settingsText(s),
 		ParseMode:   "HTML",
 		ReplyMarkup: settingsKeyboard(s),
 	})
