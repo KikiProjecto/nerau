@@ -1,0 +1,110 @@
+package engine
+
+import (
+	"testing"
+	"time"
+
+	"nerau/internal/config"
+	"nerau/internal/model"
+)
+
+func testLimits() config.Limits {
+	return config.Limits{
+		MinKOLs:         3,
+		MinLiquidityUSD: 20000,
+		MinVolume5mUSD:  50000,
+		VolumeSurgePct:  200,
+		MaxTokenAgeMin:  1440,
+		MinLPLockedPct:  80,
+		MaxTaxPct:       5,
+		MaxTop10Pct:     20,
+		MaxInsiderPct:   5,
+		MaxClusterPct:   15,
+		MinMentions15m:  10,
+		MinScore:        85,
+	}
+}
+
+func TestScoreMaxes100(t *testing.T) {
+	l := testLimits()
+	m := model.MarketMetrics{Volume5mUSD: 300_000, PrevVolumeUSD: 100_000}
+	b := model.BubbleReport{Top10Pct: 12, InsiderPct: 3, MaxClusterPct: 8}
+	v := model.ViralityReport{Mentions15m: 40, DexPaid: true}
+
+	if got := Score(3, m, b, v, l); got != 100 {
+		t.Fatalf("clean token with 3 KOLs scored %d, want 100", got)
+	}
+}
+
+func TestScoreRequiresEveryPillar(t *testing.T) {
+	l := testLimits()
+	good := model.MarketMetrics{Volume5mUSD: 300_000, PrevVolumeUSD: 100_000}
+	goodBubble := model.BubbleReport{Top10Pct: 12, InsiderPct: 3, MaxClusterPct: 8}
+	goodVirality := model.ViralityReport{Mentions15m: 40}
+
+	cases := []struct {
+		name   string
+		kols   int
+		market model.MarketMetrics
+		bubble model.BubbleReport
+		vir    model.ViralityReport
+		want   int
+	}{
+		{"too few KOLs", 2, good, goodBubble, goodVirality, 70},
+		{"volume flat", 3, model.MarketMetrics{Volume5mUSD: 100_000, PrevVolumeUSD: 100_000}, goodBubble, goodVirality, 70},
+		{"concentrated cluster", 3, good, model.BubbleReport{MaxClusterPct: 30}, goodVirality, 70},
+		{"no virality", 3, good, goodBubble, model.ViralityReport{Mentions15m: 2}, 80},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := Score(tc.kols, tc.market, tc.bubble, tc.vir, l); got != tc.want {
+				t.Fatalf("Score = %d, want %d", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestVolumeSurgeIgnoresMissingBaseline(t *testing.T) {
+	// A brand new token has no previous window; it must not score +20 by
+	// dividing by zero.
+	m := model.MarketMetrics{Volume5mUSD: 500_000, PrevVolumeUSD: 0}
+	if surge := m.VolumeSurgePct(); surge != 0 {
+		t.Fatalf("VolumeSurgePct with no baseline = %v, want 0", surge)
+	}
+}
+
+func TestGateSecurityRejectsUnsafeContracts(t *testing.T) {
+	e := &Engine{cfg: &config.Config{Limits: testLimits()}}
+	safe := model.SecurityReport{MintRevoked: true, FreezeRevoked: true, LPLockedPct: 95, BuyTaxPct: 1, SellTaxPct: 1}
+	if err := e.gateSecurity(&safe); err != nil {
+		t.Fatalf("clean contract rejected: %v", err)
+	}
+
+	unsafe := []struct {
+		name string
+		mod  func(*model.SecurityReport)
+	}{
+		{"live mint authority", func(s *model.SecurityReport) { s.MintRevoked = false }},
+		{"live freeze authority", func(s *model.SecurityReport) { s.FreezeRevoked = false }},
+		{"honeypot", func(s *model.SecurityReport) { s.Honeypot = true }},
+		{"sell tax 9%", func(s *model.SecurityReport) { s.SellTaxPct = 9 }},
+		{"unlocked LP", func(s *model.SecurityReport) { s.LPLockedPct = 40 }},
+	}
+	for _, tc := range unsafe {
+		t.Run(tc.name, func(t *testing.T) {
+			s := safe
+			tc.mod(&s)
+			if err := e.gateSecurity(&s); err == nil {
+				t.Fatal("unsafe contract passed the security gate")
+			}
+		})
+	}
+}
+
+func TestGateMarketRejectsStaleToken(t *testing.T) {
+	e := &Engine{cfg: &config.Config{Limits: testLimits()}}
+	old := model.MarketMetrics{CreatedAt: time.Now().Add(-48 * time.Hour), LiquidityUSD: 1e6, Volume5mUSD: 1e6}
+	if err := e.gateMarket(&old, time.Now()); err == nil {
+		t.Fatal("48h old token passed the age gate")
+	}
+}

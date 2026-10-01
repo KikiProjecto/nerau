@@ -1,0 +1,244 @@
+// Package config loads runtime configuration from the environment.
+package config
+
+import (
+	"fmt"
+	"os"
+	"strconv"
+	"strings"
+	"time"
+
+	"nerau/internal/model"
+)
+
+// Config is the full runtime configuration.
+type Config struct {
+	Env      string
+	LogLevel string
+	Redis    Redis
+	Postgres Postgres
+	Solana   Solana
+	APIs     APIs
+	Trade    Trade
+	Limits   Limits
+
+	// SeedWallets are KOL addresses inserted into Redis on first boot when
+	// the tracked set is empty.
+	SeedWallets []string
+	// TelegramChatID is the operator chat used for settings and alerts.
+	TelegramChatID int64
+}
+
+// Redis holds the in-memory state store settings.
+type Redis struct {
+	Addr     string
+	Password string
+	DB       int
+}
+
+// Postgres holds the permanent store settings.
+type Postgres struct {
+	DSN     string
+	Enabled bool
+}
+
+// Solana holds the on-chain data source endpoints.
+type Solana struct {
+	WSURL          string
+	RPCURL         string
+	Chain          model.Chain
+	ReconnectMinMs int
+	ReconnectMaxMs int
+}
+
+// APIs holds every third-party data provider credential.
+type APIs struct {
+	HeliusKey     string
+	BirdeyeKey    string
+	DexScreener   string
+	RugCheck      string
+	BubbleMapsKey string
+	XBearer       string
+	UseMocks      bool
+	Timeout       time.Duration
+}
+
+// Trade holds execution settings.
+type Trade struct {
+	Enabled     bool
+	DryRun      bool
+	SubWallet   string
+	PrivateKey  string
+	JitoURL     string
+	AmountSOL   float64
+	SlippagePct float64
+	TipSOL      float64
+}
+
+// Limits are the hard gates used by the analysis engine.
+type Limits struct {
+	WindowSeconds   int
+	MinKOLs         int
+	MaxTokenAgeMin  int
+	MinLiquidityUSD float64
+	MinVolume5mUSD  float64
+	VolumeSurgePct  float64
+	MinLPLockedPct  float64
+	MaxTaxPct       float64
+	MaxTop10Pct     float64
+	MaxInsiderPct   float64
+	MaxClusterPct   float64
+	MinMentions15m  int
+	MinScore        int
+	Workers         int
+}
+
+// Telegram holds the Module 5 bot settings.
+type Telegram struct {
+	Token       string
+	AdminChatID int64
+}
+
+// Load reads configuration from the process environment, applying defaults
+// that match the thresholds documented in nerau.md.
+func Load() (*Config, error) {
+	c := &Config{
+		Env:      env("NERAU_ENV", "dev"),
+		LogLevel: env("NERAU_LOG_LEVEL", "info"),
+		Redis: Redis{
+			Addr:     env("REDIS_ADDR", "127.0.0.1:6379"),
+			Password: env("REDIS_PASSWORD", ""),
+			DB:       envInt("REDIS_DB", 0),
+		},
+		Postgres: Postgres{
+			DSN:     env("POSTGRES_DSN", ""),
+			Enabled: envBool("POSTGRES_ENABLED", false),
+		},
+		Solana: Solana{
+			WSURL:          env("SOLANA_WS_URL", "wss://api.mainnet-beta.solana.com"),
+			RPCURL:         env("SOLANA_RPC_URL", "https://api.mainnet-beta.solana.com"),
+			Chain:          model.ChainSolana,
+			ReconnectMinMs: envInt("SOLANA_RECONNECT_MIN_MS", 500),
+			ReconnectMaxMs: envInt("SOLANA_RECONNECT_MAX_MS", 15000),
+		},
+		APIs: APIs{
+			HeliusKey:     env("HELIUS_API_KEY", ""),
+			BirdeyeKey:    env("BIRDEYE_API_KEY", ""),
+			DexScreener:   env("DEXSCREENER_BASE_URL", "https://api.dexscreener.com"),
+			RugCheck:      env("RUGCHECK_BASE_URL", "https://api.rugcheck.xyz"),
+			BubbleMapsKey: env("BUBBLEMAPS_API_KEY", ""),
+			XBearer:       env("X_BEARER_TOKEN", ""),
+			UseMocks:      envBool("USE_MOCK_SOURCES", true),
+			Timeout:       envDuration("HTTP_TIMEOUT", 4*time.Second),
+		},
+		Trade: Trade{
+			Enabled:     envBool("TRADE_ENABLED", false),
+			DryRun:      envBool("TRADE_DRY_RUN", true),
+			SubWallet:   env("TRADE_WALLET", ""),
+			PrivateKey:  env("TRADE_PRIVATE_KEY", ""),
+			JitoURL:     env("JITO_BLOCK_ENGINE_URL", "https://mainnet.block-engine.jito.wtf"),
+			AmountSOL:   envFloat("TRADE_AMOUNT_SOL", 0.1),
+			SlippagePct: envFloat("TRADE_SLIPPAGE_PCT", 5),
+			TipSOL:      envFloat("TRADE_JITO_TIP_SOL", 0.005),
+		},
+		Limits: Limits{
+			WindowSeconds:   envInt("TRIGGER_WINDOW_SECONDS", 60),
+			MinKOLs:         envInt("TRIGGER_MIN_KOLS", 3),
+			MaxTokenAgeMin:  envInt("LIMIT_MAX_TOKEN_AGE_MIN", 1440),
+			MinLiquidityUSD: envFloat("LIMIT_MIN_LIQUIDITY_USD", 20000),
+			MinVolume5mUSD:  envFloat("LIMIT_MIN_VOLUME_5M_USD", 50000),
+			VolumeSurgePct:  envFloat("LIMIT_VOLUME_SURGE_PCT", 200),
+			MinLPLockedPct:  envFloat("LIMIT_MIN_LP_LOCKED_PCT", 80),
+			MaxTaxPct:       envFloat("LIMIT_MAX_TAX_PCT", 5),
+			MaxTop10Pct:     envFloat("LIMIT_MAX_TOP10_PCT", 20),
+			MaxInsiderPct:   envFloat("LIMIT_MAX_INSIDER_PCT", 5),
+			MaxClusterPct:   envFloat("LIMIT_MAX_CLUSTER_PCT", 15),
+			MinMentions15m:  envInt("LIMIT_MIN_MENTIONS_15M", 10),
+			MinScore:        envInt("LIMIT_MIN_SCORE", 85),
+			Workers:         envInt("ANALYSIS_WORKERS", 16),
+		},
+		SeedWallets:    envList("SEED_KOL_WALLETS"),
+		TelegramChatID: int64(envInt("TELEGRAM_ADMIN_CHAT_ID", 0)),
+	}
+	return c, nil
+}
+
+// envList splits a comma-separated environment variable into trimmed values.
+func envList(k string) []string {
+	raw := os.Getenv(k)
+	if raw == "" {
+		return nil
+	}
+	var out []string
+	for _, part := range strings.Split(raw, ",") {
+		if v := strings.TrimSpace(part); v != "" {
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
+// TelegramConfig reads the bot credentials separately so the rest of the
+// system can boot without them.
+func TelegramConfig() Telegram {
+	return Telegram{
+		Token:       env("TELEGRAM_BOT_TOKEN", ""),
+		AdminChatID: int64(envInt("TELEGRAM_ADMIN_CHAT_ID", 0)),
+	}
+}
+
+// Validate fails fast on configurations that cannot work, rather than
+// silently running a sniper bot with a broken safety gate.
+func (c *Config) Validate() error {
+	if c.Limits.MinKOLs < 1 {
+		return fmt.Errorf("TRIGGER_MIN_KOLS must be >= 1, got %d", c.Limits.MinKOLs)
+	}
+	if c.Redis.Addr == "" {
+		return fmt.Errorf("REDIS_ADDR is required")
+	}
+	if c.Trade.Enabled && c.Trade.PrivateKey == "" {
+		return fmt.Errorf("TRADE_ENABLED=true but TRADE_PRIVATE_KEY is empty")
+	}
+	if c.Trade.Enabled && c.Trade.SubWallet == "" {
+		return fmt.Errorf("TRADE_ENABLED=true but TRADE_WALLET is empty")
+	}
+	if c.Trade.Enabled && !c.Trade.DryRun && c.APIs.UseMocks {
+		return fmt.Errorf("refusing to arm live trading (TRADE_DRY_RUN=false) while USE_MOCK_SOURCES=true")
+	}
+	return nil
+}
+
+func env(k, def string) string {
+	if v := os.Getenv(k); v != "" {
+		return v
+	}
+	return def
+}
+
+func envInt(k string, def int) int {
+	if v, err := strconv.Atoi(os.Getenv(k)); err == nil {
+		return v
+	}
+	return def
+}
+
+func envFloat(k string, def float64) float64 {
+	if v, err := strconv.ParseFloat(os.Getenv(k), 64); err == nil {
+		return v
+	}
+	return def
+}
+
+func envBool(k string, def bool) bool {
+	if v, err := strconv.ParseBool(os.Getenv(k)); err == nil {
+		return v
+	}
+	return def
+}
+
+func envDuration(k string, def time.Duration) time.Duration {
+	if v, err := time.ParseDuration(os.Getenv(k)); err == nil {
+		return v
+	}
+	return def
+}
