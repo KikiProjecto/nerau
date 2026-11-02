@@ -173,6 +173,12 @@ CREATE TABLE IF NOT EXISTS positions (
     opened_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     UNIQUE (chat_id, chain, token)
 );
+
+ALTER TABLE positions ADD COLUMN IF NOT EXISTS entry_honeypot BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE positions ADD COLUMN IF NOT EXISTS entry_mint_revoked BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE positions ADD COLUMN IF NOT EXISTS entry_freeze_revoked BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE positions ADD COLUMN IF NOT EXISTS entry_top10_pct DOUBLE PRECISION NOT NULL DEFAULT 0;
+ALTER TABLE positions ADD COLUMN IF NOT EXISTS entry_security_known BOOLEAN NOT NULL DEFAULT FALSE;
 `
 
 // NewPostgres connects and applies the schema.
@@ -263,7 +269,8 @@ func (p *Postgres) SaveTrade(ctx context.Context, chatID int64, req model.TradeR
 // Positions lists every open position for a chat.
 func (p *Postgres) Positions(ctx context.Context, chatID int64) ([]model.Position, error) {
 	const q = `SELECT id, chat_id, chain, token, entry_price_usd, quantity, cost_sol,
-	                  peak_price_usd, opened_at
+	                  peak_price_usd, opened_at, entry_honeypot, entry_mint_revoked,
+	                  entry_freeze_revoked, entry_top10_pct, entry_security_known
 	           FROM positions WHERE chat_id = $1 ORDER BY opened_at`
 	rows, err := p.pool.Query(ctx, q, chatID)
 	if err != nil {
@@ -275,7 +282,9 @@ func (p *Postgres) Positions(ctx context.Context, chatID int64) ([]model.Positio
 	for rows.Next() {
 		var pos model.Position
 		if err := rows.Scan(&pos.ID, &pos.ChatID, &pos.Chain, &pos.Token, &pos.EntryPriceUSD,
-			&pos.Quantity, &pos.CostSOL, &pos.PeakPriceUSD, &pos.OpenedAt); err != nil {
+			&pos.Quantity, &pos.CostSOL, &pos.PeakPriceUSD, &pos.OpenedAt,
+			&pos.EntryHoneypot, &pos.EntryMintRevoked, &pos.EntryFreezeRevoked,
+			&pos.EntryTop10Pct, &pos.EntrySecurityKnown); err != nil {
 			return nil, fmt.Errorf("scan position: %w", err)
 		}
 		out = append(out, pos)
@@ -287,11 +296,14 @@ func (p *Postgres) Positions(ctx context.Context, chatID int64) ([]model.Positio
 // already open, so a duplicate buy intent cannot double the exposure.
 func (p *Postgres) OpenPosition(ctx context.Context, pos model.Position) (bool, error) {
 	const q = `INSERT INTO positions (chat_id, chain, token, entry_price_usd, quantity,
-	                                  cost_sol, peak_price_usd, opened_at)
-	           VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+	                                  cost_sol, peak_price_usd, opened_at, entry_honeypot,
+	                                  entry_mint_revoked, entry_freeze_revoked,
+	                                  entry_top10_pct, entry_security_known)
+	           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
 	           ON CONFLICT (chat_id, chain, token) DO NOTHING`
 	tag, err := p.pool.Exec(ctx, q, pos.ChatID, string(pos.Chain), pos.Token, pos.EntryPriceUSD,
-		pos.Quantity, pos.CostSOL, pos.PeakPriceUSD, pos.OpenedAt)
+		pos.Quantity, pos.CostSOL, pos.PeakPriceUSD, pos.OpenedAt, pos.EntryHoneypot,
+		pos.EntryMintRevoked, pos.EntryFreezeRevoked, pos.EntryTop10Pct, pos.EntrySecurityKnown)
 	if err != nil {
 		return false, fmt.Errorf("open position: %w", err)
 	}
@@ -303,6 +315,16 @@ func (p *Postgres) UpdatePositionPeak(ctx context.Context, id int64, peak float6
 	_, err := p.pool.Exec(ctx, `UPDATE positions SET peak_price_usd = $2 WHERE id = $1`, id, peak)
 	if err != nil {
 		return fmt.Errorf("update position peak: %w", err)
+	}
+	return nil
+}
+
+// UpdatePositionQuantity replaces the ledger quantity with the on-chain
+// balance after a restart reconciliation.
+func (p *Postgres) UpdatePositionQuantity(ctx context.Context, id int64, quantity float64) error {
+	_, err := p.pool.Exec(ctx, `UPDATE positions SET quantity = $2 WHERE id = $1`, id, quantity)
+	if err != nil {
+		return fmt.Errorf("update position quantity: %w", err)
 	}
 	return nil
 }

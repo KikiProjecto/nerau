@@ -284,6 +284,10 @@ func (e *Engine) gateSecurity(s *model.SecurityReport) error {
 		return fmt.Errorf("security: tax %.1f%%/%.1f%% above %.1f%%", s.BuyTaxPct, s.SellTaxPct, l.MaxTaxPct)
 	case s.LPLockedPct < l.MinLPLockedPct:
 		return fmt.Errorf("security: LP only %.1f%% locked (need %.1f%%)", s.LPLockedPct, l.MinLPLockedPct)
+	case s.DevHoldPct == nil:
+		return fmt.Errorf("security: dev holding unavailable")
+	case *s.DevHoldPct > l.MaxDevHoldPct:
+		return fmt.Errorf("security: dev holds %.1f%% (max %.1f%%)", *s.DevHoldPct, l.MaxDevHoldPct)
 	}
 	return nil
 }

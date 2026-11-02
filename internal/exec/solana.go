@@ -4,9 +4,9 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"math"
 	"net/http"
 	"net/url"
@@ -26,11 +26,13 @@ const jupiterTimeout = 15 * time.Second
 // add the Jito tip to the transaction, and signs it with TRADE_PRIVATE_KEY.
 // Nothing here broadcasts; the executor submits the result as a bundle.
 type SolanaBuilder struct {
-	cfg    *config.Config
-	http   *http.Client
-	rpc    *rpc.Client
-	wallet solana.PublicKey
-	key    solana.PrivateKey
+	cfg     *config.Config
+	http    *http.Client
+	rpc     *rpc.Client
+	wallet  solana.PublicKey
+	key     solana.PrivateKey
+	balance *BalanceReader
+	fees    *tipFloorOracle
 }
 
 // NewSolanaBuilder verifies that TRADE_WALLET is the public key of
@@ -51,13 +53,18 @@ func NewSolanaBuilder(cfg *config.Config) (*SolanaBuilder, error) {
 }
 
 func newSolanaBuilder(cfg *config.Config, wallet solana.PublicKey, key solana.PrivateKey, client *rpc.Client) *SolanaBuilder {
-	return &SolanaBuilder{
-		cfg:    cfg,
-		http:   &http.Client{Timeout: jupiterTimeout},
-		rpc:    client,
-		wallet: wallet,
-		key:    key,
+	b := &SolanaBuilder{
+		cfg:     cfg,
+		http:    &http.Client{Timeout: jupiterTimeout},
+		rpc:     client,
+		wallet:  wallet,
+		key:     key,
+		balance: &BalanceReader{rpc: client, wallet: wallet},
 	}
+	if cfg.Trade.JitoTipFloorURL != "" {
+		b.fees = &tipFloorOracle{http: &http.Client{Timeout: tipFloorTimeout}, url: cfg.Trade.JitoTipFloorURL}
+	}
+	return b
 }
 
 // BuildBuy swaps SOL for req.Token.
@@ -162,7 +169,7 @@ func (b *SolanaBuilder) swap(ctx context.Context, rawQuote json.RawMessage, tipS
 		"prioritizationFeeLamports": nil,
 	}
 	if tipSOL > 0 {
-		tip, err := toRaw(tipSOL, 9, "TRADE_JITO_TIP_SOL")
+		tip, err := b.tipLamports(ctx, tipSOL)
 		if err != nil {
 			return BuiltTransaction{}, err
 		}
@@ -200,6 +207,33 @@ func (b *SolanaBuilder) swap(ctx context.Context, rawQuote json.RawMessage, tipS
 	return BuiltTransaction{Base64: signed}, nil
 }
 
+// tipLamports returns the tip to pay: the Jito floor when it is available,
+// never above the configured tip, so a market spike cannot spend more SOL than
+// the operator allowed. A failed lookup falls back to the configured tip.
+func (b *SolanaBuilder) tipLamports(ctx context.Context, tipSOL float64) (uint64, error) {
+	ceiling, err := toRaw(tipSOL, 9, "TRADE_JITO_TIP_SOL")
+	if err != nil {
+		return 0, err
+	}
+	if ceiling > maxTipLamports {
+		slog.Warn("jito tip capped", "configured_lamports", ceiling, "cap_lamports", maxTipLamports)
+		ceiling = maxTipLamports
+	}
+	if b.fees == nil {
+		return ceiling, nil
+	}
+	floor, err := b.fees.tipLamports(ctx)
+	if err != nil {
+		slog.Warn("jito tip floor unavailable, using configured tip", "err", err, "lamports", ceiling)
+		return ceiling, nil
+	}
+	if floor > ceiling {
+		slog.Info("jito tip floor above configured tip", "floor_lamports", floor, "configured_lamports", ceiling)
+		return ceiling, nil
+	}
+	return floor, nil
+}
+
 // sign refuses a transaction that was not built for this wallet and requires
 // exactly one signer, then signs the message with TRADE_PRIVATE_KEY.
 func (b *SolanaBuilder) sign(encoded string) (string, error) {
@@ -227,32 +261,11 @@ func (b *SolanaBuilder) sign(encoded string) (string, error) {
 // tokenBalanceRaw reads the wallet's associated token account balance in base
 // units. A missing account is a zero balance.
 func (b *SolanaBuilder) tokenBalanceRaw(ctx context.Context, mint solana.PublicKey) (uint64, error) {
-	info, err := b.rpc.GetAccountInfo(ctx, mint)
+	bal, err := b.balance.Balance(ctx, mint.String())
 	if err != nil {
-		return 0, fmt.Errorf("rpc getAccountInfo %s: %w", mint, err)
+		return 0, err
 	}
-	if info == nil || info.Value == nil {
-		return 0, fmt.Errorf("mint %s not found on chain", mint)
-	}
-	ata, _, err := solana.FindAssociatedTokenAddressWithProgram(b.wallet, mint, info.Value.Owner)
-	if err != nil {
-		return 0, fmt.Errorf("derive token account for %s: %w", mint, err)
-	}
-	bal, err := b.rpc.GetTokenAccountBalance(ctx, ata, rpc.CommitmentConfirmed)
-	if err != nil {
-		if errors.Is(err, rpc.ErrNotFound) {
-			return 0, nil
-		}
-		return 0, fmt.Errorf("rpc getTokenAccountBalance %s: %w", ata, err)
-	}
-	if bal == nil || bal.Value == nil {
-		return 0, fmt.Errorf("token account %s returned no balance", ata)
-	}
-	raw, err := strconv.ParseUint(bal.Value.Amount, 10, 64)
-	if err != nil {
-		return 0, fmt.Errorf("token balance %q: %w", bal.Value.Amount, err)
-	}
-	return raw, nil
+	return bal.Raw, nil
 }
 
 func (b *SolanaBuilder) do(req *http.Request) ([]byte, error) {

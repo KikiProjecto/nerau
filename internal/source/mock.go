@@ -47,7 +47,8 @@ func (MockMarket) Metrics(_ context.Context, token string, chain model.Chain) (*
 type MockSecurity struct{}
 
 // Check implements SecuritySource.
-func (MockSecurity) Check(_ context.Context, _ string, _ model.Chain) (*model.SecurityReport, error) {
+func (MockSecurity) Check(_ context.Context, token string, _ model.Chain) (*model.SecurityReport, error) {
+	devHold := 1 + fraction(token, 10)*4
 	return &model.SecurityReport{
 		MintRevoked:   true,
 		FreezeRevoked: true,
@@ -55,6 +56,7 @@ func (MockSecurity) Check(_ context.Context, _ string, _ model.Chain) (*model.Se
 		BuyTaxPct:     1,
 		SellTaxPct:    1,
 		LPLockedPct:   95,
+		DevHoldPct:    &devHold,
 	}, nil
 }
 

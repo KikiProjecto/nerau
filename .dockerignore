@@ -1,0 +1,13 @@
+# Secrets stay in .env and are never baked into the image.
+.git
+.env
+.env.*
+!.env.example
+*.md
+.claude
+.agents
+skills-lock.json
+continue*.md
+bin
+tmp
+*.log

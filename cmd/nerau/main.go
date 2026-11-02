@@ -54,6 +54,16 @@ func run() error {
 		slog.Warn("POSTGRES_ENABLED=false: trades and settings will not be persisted")
 	}
 
+	// Only a live run with a persistent ledger has real positions to compare
+	// against the wallet; simulated and in-memory runs skip reconciliation.
+	var balances pipeline.TokenBalanceReader
+	if pg != nil && cfg.Trade.Enabled && !cfg.Trade.DryRun {
+		balances, err = exec.NewBalanceReader(cfg.Solana.RPCURL, cfg.Trade.SubWallet)
+		if err != nil {
+			return err
+		}
+	}
+
 	api := source.NewAPIClient(cfg.APIs.Timeout)
 	sources := source.New(cfg, api)
 	if cfg.APIs.UseMocks {
@@ -103,7 +113,7 @@ func run() error {
 
 	tgCfg := config.TelegramConfig()
 	bot := telegram.New(tgCfg.Token, tgCfg.AdminChatID, state, pg, stats)
-	pipe = pipeline.New(cfg, sources, eng, state, pg, executor, bot)
+	pipe = pipeline.New(cfg, sources, eng, state, pg, executor, bot, balances)
 
 	errs := make(chan error, 2)
 	go func() { errs <- bot.Run(ctx) }()

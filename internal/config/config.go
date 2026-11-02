@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -75,6 +76,7 @@ type Trade struct {
 	SubWallet         string
 	PrivateKey        string
 	JitoURL           string
+	JitoTipFloorURL   string
 	JupiterBaseURL    string
 	JupiterAPIKey     string
 	MaxPriceImpactPct float64
@@ -93,6 +95,7 @@ type Limits struct {
 	VolumeSurgePct  float64
 	MinLPLockedPct  float64
 	MaxTaxPct       float64
+	MaxDevHoldPct   float64
 	MaxTop10Pct     float64
 	MaxInsiderPct   float64
 	MaxClusterPct   float64
@@ -164,6 +167,7 @@ func Load() (*Config, error) {
 			SubWallet:         env("TRADE_WALLET", ""),
 			PrivateKey:        env("TRADE_PRIVATE_KEY", ""),
 			JitoURL:           env("JITO_BLOCK_ENGINE_URL", "https://mainnet.block-engine.jito.wtf"),
+			JitoTipFloorURL:   env("JITO_TIP_FLOOR_URL", "https://bundles.jito.wtf/api/v1/bundles/tip_floor"),
 			JupiterBaseURL:    env("JUPITER_BASE_URL", "https://lite-api.jup.ag"),
 			JupiterAPIKey:     env("JUPITER_API_KEY", ""),
 			MaxPriceImpactPct: envFloat("JUPITER_MAX_PRICE_IMPACT_PCT", 15),
@@ -180,6 +184,7 @@ func Load() (*Config, error) {
 			VolumeSurgePct:  envFloat("LIMIT_VOLUME_SURGE_PCT", 200),
 			MinLPLockedPct:  envFloat("LIMIT_MIN_LP_LOCKED_PCT", 80),
 			MaxTaxPct:       envFloat("LIMIT_MAX_TAX_PCT", 5),
+			MaxDevHoldPct:   envFloat("LIMIT_MAX_DEV_HOLD_PCT", 10),
 			MaxTop10Pct:     envFloat("LIMIT_MAX_TOP10_PCT", 20),
 			MaxInsiderPct:   envFloat("LIMIT_MAX_INSIDER_PCT", 5),
 			MaxClusterPct:   envFloat("LIMIT_MAX_CLUSTER_PCT", 15),
@@ -248,9 +253,10 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("LIMIT_MAX_TAX_PCT must be 0..100, got %v", c.Limits.MaxTaxPct)
 	}
 	for name, pct := range map[string]float64{
-		"LIMIT_MAX_TOP10_PCT":   c.Limits.MaxTop10Pct,
-		"LIMIT_MAX_INSIDER_PCT": c.Limits.MaxInsiderPct,
-		"LIMIT_MAX_CLUSTER_PCT": c.Limits.MaxClusterPct,
+		"LIMIT_MAX_DEV_HOLD_PCT": c.Limits.MaxDevHoldPct,
+		"LIMIT_MAX_TOP10_PCT":    c.Limits.MaxTop10Pct,
+		"LIMIT_MAX_INSIDER_PCT":  c.Limits.MaxInsiderPct,
+		"LIMIT_MAX_CLUSTER_PCT":  c.Limits.MaxClusterPct,
 	} {
 		if pct < 0 || pct > 100 {
 			return fmt.Errorf("%s must be 0..100, got %v", name, pct)
@@ -279,6 +285,21 @@ func (c *Config) Validate() error {
 	}
 	if c.Trade.MaxPriceImpactPct < 0 || c.Trade.MaxPriceImpactPct > 100 {
 		return fmt.Errorf("JUPITER_MAX_PRICE_IMPACT_PCT must be 0..100, got %v", c.Trade.MaxPriceImpactPct)
+	}
+	// The swap transaction comes from this host and is signed as returned, so a
+	// plaintext endpoint would let a network attacker choose what gets signed.
+	for name, raw := range map[string]string{
+		"JUPITER_BASE_URL":      c.Trade.JupiterBaseURL,
+		"JITO_BLOCK_ENGINE_URL": c.Trade.JitoURL,
+		"JITO_TIP_FLOOR_URL":    c.Trade.JitoTipFloorURL,
+	} {
+		if raw == "" {
+			continue
+		}
+		u, err := url.Parse(raw)
+		if err != nil || u.Scheme != "https" {
+			return fmt.Errorf("%s must be an https URL, got %q", name, raw)
+		}
 	}
 	if c.Trade.TipSOL < 0 {
 		return fmt.Errorf("TRADE_JITO_TIP_SOL must be >= 0, got %v", c.Trade.TipSOL)

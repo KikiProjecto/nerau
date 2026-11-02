@@ -154,6 +154,9 @@ func (j *JitoExecutor) execute(ctx context.Context, req model.TradeRequest, buil
 			return nil, fmt.Errorf("fill %s sold %d raw token units, order was for %d", status.Signature, fill.TokenRaw, built.InRaw)
 		}
 		res.AmountToken = uiAmount(built.InRaw, fill.Decimals)
+		// Proceeds come from the chain, never from the quote: a sell that nets
+		// no SOL must not book the estimate as realised.
+		res.AmountSOL = 0
 		if fill.SOLDelta > 0 {
 			res.AmountSOL = uiAmount(uint64(fill.SOLDelta), 9)
 		}

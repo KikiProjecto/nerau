@@ -52,6 +52,7 @@ type Pipeline struct {
 	executor  Executor
 	notifier  Notifier
 	positions positionStore
+	balances  TokenBalanceReader
 
 	started   time.Time
 	events    atomic.Uint64
@@ -60,17 +61,24 @@ type Pipeline struct {
 	traded    atomic.Uint64
 	walletsMu sync.RWMutex
 	wallets   []string
+	// tradeMu serialises the risk check, buy and position write so two workers
+	// cannot both pass the caps on the same stale position snapshot.
+	tradeMu sync.Mutex
+	// pnlMu guards realised PnL that Postgres rejected, keeping the daily loss
+	// cap honest while the trade log is unwritable.
+	pnlMu         sync.Mutex
+	unsavedPnLSOL float64
 }
 
 // New assembles the pipeline.
-func New(cfg *config.Config, set source.Set, eng *engine.Engine, state *store.Redis, pg *store.Postgres, ex Executor, n Notifier) *Pipeline {
+func New(cfg *config.Config, set source.Set, eng *engine.Engine, state *store.Redis, pg *store.Postgres, ex Executor, n Notifier, balances TokenBalanceReader) *Pipeline {
 	var positions positionStore = newMemPositions()
 	if pg != nil {
 		positions = pg
 	}
 	return &Pipeline{
 		cfg: cfg, sources: set, engine: eng, state: state, pg: pg,
-		executor: ex, notifier: n, positions: positions, started: time.Now(),
+		executor: ex, notifier: n, positions: positions, balances: balances, started: time.Now(),
 	}
 }
 
@@ -83,6 +91,14 @@ func (p *Pipeline) Run(ctx context.Context) error {
 	p.walletsMu.Lock()
 	p.wallets = wallets
 	p.walletsMu.Unlock()
+
+	reconciled, err := p.Reconcile(ctx)
+	if err != nil {
+		slog.Error("startup position reconciliation incomplete; review open positions", "err", err)
+	} else if reconciled.Checked > 0 {
+		slog.Info("startup position reconciliation", "checked", reconciled.Checked, "closed", reconciled.Closed, "adjusted", reconciled.Adjusted)
+	}
+
 	slog.Info("pipeline starting", "wallets", len(wallets), "workers", p.cfg.Limits.Workers, "chain", p.cfg.Solana.Chain)
 
 	// The listener may stop while workers are blocked on an empty channel, so
@@ -166,6 +182,9 @@ func (p *Pipeline) handle(ctx context.Context, ev model.BuyEvent) {
 	}
 	p.approved.Add(1)
 
+	p.tradeMu.Lock()
+	defer p.tradeMu.Unlock()
+
 	amount := settings.AutoBuyAmount
 	if amount > p.cfg.Risk.MaxPositionSOL {
 		amount = p.cfg.Risk.MaxPositionSOL
@@ -180,6 +199,7 @@ func (p *Pipeline) handle(ctx context.Context, ev model.BuyEvent) {
 		slog.Error("load daily pnl before buy", "err", err)
 		return
 	}
+	realized += p.unsavedPnL()
 	if err := checkBuy(open, realized, amount, sig.Chain, sig.Token, p.cfg.Risk); err != nil {
 		slog.Info("risk gate rejected signal", "token", sig.Token, "err", err)
 		return
@@ -216,7 +236,7 @@ func (p *Pipeline) handle(ctx context.Context, ev model.BuyEvent) {
 			slog.Error("persist trade", "err", err)
 		}
 	}
-	opened, err := p.positions.OpenPosition(ctx, model.Position{
+	pos := model.Position{
 		ChatID:        settings.ChatID,
 		Chain:         sig.Chain,
 		Token:         sig.Token,
@@ -225,14 +245,65 @@ func (p *Pipeline) handle(ctx context.Context, ev model.BuyEvent) {
 		CostSOL:       res.AmountSOL,
 		PeakPriceUSD:  res.PriceUSD,
 		OpenedAt:      res.At,
-	})
+	}
+	if sig.Security != nil && sig.Bubble != nil {
+		pos.EntryHoneypot = sig.Security.Honeypot
+		pos.EntryMintRevoked = sig.Security.MintRevoked
+		pos.EntryFreezeRevoked = sig.Security.FreezeRevoked
+		pos.EntryTop10Pct = sig.Bubble.Top10Pct
+		pos.EntrySecurityKnown = true
+	}
+	opened, err := p.positions.OpenPosition(ctx, pos)
 	if err != nil {
 		slog.Error("record position after buy", "token", sig.Token, "err", err)
-		p.notify(ctx, model.Notification{Kind: "error", Text: "bought " + sig.Token + " but could not record the position; sell it manually: " + err.Error()})
+		p.notify(ctx, model.Notification{Kind: "error", Text: "bought " + sig.Token + " but could not record the position; selling it back: " + err.Error()})
+		p.flattenUnrecorded(ctx, settings, sig, res)
 	} else if !opened {
 		p.notify(ctx, model.Notification{Kind: "error", Text: "bought " + sig.Token + " while a position was already open; exposure may exceed the cap"})
 	}
 	p.notify(ctx, model.Notification{Kind: "trade", Signal: sig, Trade: res})
+}
+
+// flattenUnrecorded sells a fill whose position row could not be written.
+// Holding tokens that no exit rule can see is worse than paying a round trip.
+func (p *Pipeline) flattenUnrecorded(ctx context.Context, settings model.Settings, sig *model.Signal, res *model.TradeResult) {
+	req := model.TradeRequest{
+		Chain:       sig.Chain,
+		Token:       sig.Token,
+		Side:        model.SideSell,
+		AmountSOL:   res.AmountSOL,
+		AmountToken: res.AmountToken,
+		PriceUSD:    res.PriceUSD,
+		SlippagePct: settings.SlippagePct,
+		TipSOL:      settings.JitoTipSOL,
+		Reason:      "unrecorded position",
+	}
+	sold, err := p.executor.Sell(ctx, req)
+	if err != nil {
+		slog.Error("flatten unrecorded position", "token", sig.Token, "err", err)
+		p.notify(ctx, model.Notification{Kind: "error", Text: "could not sell unrecorded " + sig.Token + "; sell it manually: " + err.Error()})
+		return
+	}
+	sold.PnLSOL = sold.AmountSOL - res.AmountSOL
+	if p.pg != nil {
+		if err := p.pg.SaveTrade(ctx, settings.ChatID, req, *sold); err != nil {
+			slog.Error("persist unrecorded flatten", "token", sig.Token, "err", err)
+			p.addUnsavedPnL(sold.PnLSOL)
+		}
+	}
+	p.notify(ctx, model.Notification{Kind: "trade", Signal: sig, Trade: sold})
+}
+
+func (p *Pipeline) addUnsavedPnL(pnlSOL float64) {
+	p.pnlMu.Lock()
+	p.unsavedPnLSOL += pnlSOL
+	p.pnlMu.Unlock()
+}
+
+func (p *Pipeline) unsavedPnL() float64 {
+	p.pnlMu.Lock()
+	defer p.pnlMu.Unlock()
+	return p.unsavedPnLSOL
 }
 
 // loadWallets reads the tracked KOL list, falling back to the seed list in

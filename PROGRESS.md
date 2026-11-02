@@ -7,10 +7,11 @@ not implemented, even if the playbook describes it.
 ## Verified now
 
 ```
+gofmt -l .       no output
 go build ./...   ok
-go vet ./internal/exec ./internal/config ./cmd/nerau   clean
+go vet ./...     clean
 go test ./...    ok — internal/engine, internal/exec, internal/pipeline,
-                 internal/source
+                 internal/render, internal/source
 ```
 
 The test suite runs fully offline: Jupiter, Jito, and Solana RPC are replaced
@@ -54,7 +55,10 @@ by `httptest` servers and generated keypairs. No mainnet call has been made.
   - Jupiter `/swap/v1/quote`, price-impact ceiling from
     `JUPITER_MAX_PRICE_IMPACT_PCT`; quote body forwarded verbatim to
     `/swap/v1/swap` so `routePlan` survives.
-  - Jito tip injected as `prioritizationFeeLamports.jitoTipLamports`.
+  - Jito tip comes from the public tip-floor oracle, bounded by
+    `TRADE_JITO_TIP_SOL` and a hard 5,000,000-lamport cap; an oracle failure
+    falls back to the configured tip. Injected as
+    `prioritizationFeeLamports.jitoTipLamports`.
   - Rejects `simulationError`, empty `swapTransaction`, foreign fee payer, and
     multi-signer transactions before ed25519 signing.
   - Buy minimum out from `otherAmountThreshold`; sell size from the on-chain
@@ -69,27 +73,52 @@ by `httptest` servers and generated keypairs. No mainnet call has been made.
 - `internal/exec/exec.go` — `JitoExecutor` wires builder → `sendBundle` →
   `getBundleStatuses` → verifier. Buy fill must meet `MinOutRaw`; sell fill must
   debit the requested amount. Only then `Verified=true` and the UI amount/price
-  are derived from chain values.
+  are derived from chain values. Sell proceeds are booked from the verified
+  on-chain SOL delta, never from the quote, so a sell that nets nothing cannot
+  book an estimated gain.
 - Offline tests: quote forwarding, tip, signing, foreign payer refusal, price
   impact refusal, on-chain sell sizing, balance-delta verification, failed-tx
   refusal, token-total math.
 
 ### Risk and exits
 - Buy-time caps: `MaxOpenPositions`, `MaxExposureSOL`, `MaxPositionSOL`,
-  `MaxDailyLossSOL`, one open position per token.
+  `MaxDailyLossSOL`, one open position per token. The risk check, buy, and
+  position write run under one mutex, so concurrent workers cannot both pass
+  the caps on the same stale snapshot.
+- A fill whose position row cannot be written is sold back immediately instead
+  of being held with no exit rule watching it.
+- If Postgres rejects a PnL row, the amount is kept in memory and still counts
+  against the daily loss cap until it can be persisted.
 - Exit loop, independent of engine pause: stop-loss, take-profit, trailing
   stop, max hold, stale price.
+- Escape monitor: each position stores its entry security snapshot. A new
+  honeypot adds 70, loss of a revoked mint authority adds 55, and a top-10
+  concentration rise above 15pp adds 22; 70 triggers the escape. Burn ratio is
+  excluded.
+- Startup reconciliation compares open rows with on-chain token balances: zero
+  balance removes the row without inventing a sale, non-zero adjusts the
+  quantity, and an RPC failure leaves the row untouched.
 - Position ledger with peak-price update and idempotent close. Sells are not
   retried blindly.
 
 ### Module 5 — Telegram
 - Long polling, `DropPendingUpdates`, handler error isolation.
 - Fail-closed authorization through `TELEGRAM_ADMIN_CHAT_ID`; with ID 0 every
-  command is refused.
-- Commands: `/start`, `/status`, `/settings`, `/kol_manage`.
+  command is refused. Control commands are accepted only in a private chat:
+  in a group every member shares the chat ID, so a group match would let any
+  member spend or reconfigure.
+- Commands: `/start`, `/status`, `/settings`, `/positions`, `/pnl`, `/pause`,
+  `/resume`, `/kol_manage`.
 - Inline settings keyboard (`set:` callbacks) with server-side bounds on every
   value; the keyboard is not trusted.
 - Trade, exit, and error notifications to the admin chat.
+- Exits render a PNG PnL card (`internal/render`, standard-library raster) with
+  entry/exit price and net SOL; token symbols are HTML-escaped in links.
+
+### Deployment
+- `Dockerfile` (Go 1.27 alpine builder, alpine runtime) and
+  `docker-compose.yml` with Redis, Postgres, health checks, and the bot service.
+- The image has not been built or run locally; only the Go build is verified.
 
 ### Docs and rules
 - `AGENTS.md` — 12 hard rules, definition of done. Rule 7 now states the real
@@ -117,7 +146,7 @@ against the actual GMGN demo source:
   unpopulated block, `"0"` strings mean absent, `rug_ratio` 0 is not a safety
   claim.
 - Sizing is risk-based and always capped by the risk config.
-- Escape monitor: honeypot +60, mint renouncement loss +55, top-10 rise >15pp
+- Escape monitor: honeypot +70, mint renouncement loss +55, top-10 rise >15pp
   +22, review at 70. Burn ratio is explicitly excluded.
 
 ## Credentials
@@ -147,34 +176,33 @@ Ordered by what blocks a hardened live run.
 
 1. **Mainnet shakeout.** The live path passes offline tests but has not landed
    a real transaction. Needs a funded test wallet, a real RPC endpoint, and a
-   staged run with tiny size.
-2. **Recovery/reconciliation after restart.** Open positions exist in Postgres,
-   but startup does not reconcile them against on-chain token accounts, and
-   in-flight bundles are not re-checked. A crash can leave the ledger out of
-   step with the wallet.
+   staged run with tiny size. An in-flight bundle is not re-checked after a
+   crash; startup reconciliation sees only tokens that actually landed.
+2. **Jupiter transaction content is trusted.** The swap transaction is signed
+   as returned; only fee payer, signer count, and the HTTPS endpoint are
+   validated. A compromised or malicious Jupiter response could contain
+   arbitrary instructions. Closing this needs a DEX program/instruction
+   whitelist or pre-sign simulation with balance-delta checks. Not fixed; the
+   HTTPS-only endpoint validation is the current mitigation.
 3. **Holder, dev, and rug fields in the model.** The playbook gates them, but
    `internal/model` does not carry them yet. Each needs model + mock + real
    mapping + gate + test before it counts as an existing check.
-4. **Security-deterioration exit.** No entry snapshot is stored, so the escape
-   monitor has nothing to compare against. Honeypot, renouncement, and top-10
-   deltas are not wired into the exit loop.
-5. **Token scanner / discovery.** KOL trigger is the only discovery path. No
+4. **Token scanner / discovery.** KOL trigger is the only discovery path. No
    trending-pair, heat, or search adapter (`DiscoverySource`).
-6. **Smart-money and wallet-quality scoring.** No `WalletSource` and no Nansen
+5. **Smart-money and wallet-quality scoring.** No `WalletSource` and no Nansen
    adapter; KOLs are not scored, promoted, demoted, or reviewed.
-7. **Dev and narrative adapters.** No `DevSource` or `NarrativeSource`; the dev
+6. **Dev and narrative adapters.** No `DevSource` or `NarrativeSource`; the dev
    score formula and narrative modifier have no data path.
-8. **Telegram control gaps.** No `/positions`, `/pnl`, `/pause`, and no
-   risk-management buttons. Engine state is still changed through `/settings`.
-9. **Deployment artifacts.** No Dockerfile, Compose file, systemd unit, CI
-   workflow, or health endpoint.
-10. **HTTP mappings unverified live.** `internal/source/http.go` follows
-    documented vendor shapes but has not been exercised with real API keys.
-11. **Single-instance state.** Cooldown and trigger window are in-process. More
-    than one bot on the same Redis needs a `SETNX` lock.
-12. **One WebSocket for all wallets.** Large wallet sets want sharding or a
+7. **Priority fee.** `HELIUS_API_KEY` is read but unused: there is no verified
+   Jupiter payload field wired for a dynamic priority fee. The Jito tip is the
+   only priority mechanism. No field was invented to fill the gap.
+8. **HTTP mappings unverified live.** `internal/source/http.go` follows
+   documented vendor shapes but has not been exercised with real API keys.
+9. **Single-instance state.** Cooldown and trigger window are in-process. More
+   than one bot on the same Redis needs a `SETNX` lock.
+10. **One WebSocket for all wallets.** Large wallet sets want sharding or a
     Yellowstone gRPC stream.
-13. **No live-run telemetry or alerting beyond Telegram.** No metrics endpoint,
+11. **No live-run telemetry or alerting beyond Telegram.** No metrics endpoint,
     no dashboards, no alert dedupe.
 
 ## Chain boundary

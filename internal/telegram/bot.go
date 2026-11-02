@@ -3,6 +3,7 @@
 package telegram
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"html"
@@ -18,6 +19,7 @@ import (
 	"github.com/PaulSonOfLars/gotgbot/v2/ext/handlers/filters/callbackquery"
 
 	"nerau/internal/model"
+	pnlrender "nerau/internal/render"
 	"nerau/internal/store"
 )
 
@@ -87,6 +89,10 @@ func (b *Bot) Run(ctx context.Context) error {
 		{"start", b.onStart},
 		{"settings", b.onSettings},
 		{"status", b.onStatus},
+		{"positions", b.onPositions},
+		{"pnl", b.onPnL},
+		{"pause", b.onPause},
+		{"resume", b.onResume},
 		{"kol_manage", b.onKOLManage},
 	} {
 		dispatcher.AddHandler(handlers.NewCommand(h.cmd, b.guarded(h.fn)))
@@ -120,9 +126,48 @@ func (b *Bot) Notify(ctx context.Context, n model.Notification) error {
 	if chatID == 0 {
 		return fmt.Errorf("TELEGRAM_ADMIN_CHAT_ID not set")
 	}
+	// A closed position gets a card; if rendering or upload fails the text
+	// notification below still reaches the operator.
+	if n.Kind == "exit" && n.Trade != nil && n.Position != nil {
+		if err := b.sendPnLCard(chatID, n); err == nil {
+			return nil
+		} else {
+			slog.Warn("send pnl card", "err", err)
+		}
+	}
 	_, err := b.bot.SendMessage(chatID, render(n), &gotgbot.SendMessageOpts{
 		ParseMode:          "HTML",
 		LinkPreviewOptions: &gotgbot.LinkPreviewOptions{IsDisabled: true},
+	})
+	return err
+}
+
+func (b *Bot) sendPnLCard(chatID int64, n model.Notification) error {
+	trade, pos := n.Trade, n.Position
+	pct := 0.0
+	if pos.EntryPriceUSD > 0 && trade.PriceUSD > 0 {
+		pct = (trade.PriceUSD/pos.EntryPriceUSD - 1) * 100
+	}
+	closedAt := trade.At
+	if closedAt.IsZero() {
+		closedAt = time.Now().UTC()
+	}
+	card, err := pnlrender.PnLCard(pnlrender.PnLData{
+		Token:    short(trade.Token),
+		Mint:     trade.Token,
+		EntryUSD: pos.EntryPriceUSD,
+		ExitUSD:  trade.PriceUSD,
+		PnLPct:   pct,
+		NetSOL:   trade.PnLSOL,
+		Hold:     closedAt.Sub(pos.OpenedAt),
+		ClosedAt: closedAt,
+	})
+	if err != nil {
+		return err
+	}
+	_, err = b.bot.SendPhoto(chatID, &gotgbot.FileReader{Name: "pnl.png", Data: bytes.NewReader(card)}, &gotgbot.SendPhotoOpts{
+		Caption:   render(n),
+		ParseMode: "HTML",
 	})
 	return err
 }
@@ -158,9 +203,9 @@ func simulated(t *model.TradeResult) string {
 
 func explorer(chain model.Chain, token string) string {
 	if chain == model.ChainSolana {
-		return fmt.Sprintf(`<a href="https://solscan.io/token/%s">Solscan</a>`, token)
+		return fmt.Sprintf(`<a href="https://solscan.io/token/%s">Solscan</a>`, html.EscapeString(token))
 	}
-	return fmt.Sprintf(`<a href="https://etherscan.io/token/%s">Etherscan</a>`, token)
+	return fmt.Sprintf(`<a href="https://etherscan.io/token/%s">Etherscan</a>`, html.EscapeString(token))
 }
 
 func short(s string) string {
@@ -178,7 +223,7 @@ func (b *Bot) onStart(bot *gotgbot.Bot, ctx *ext.Context) error {
 	st := b.pipeline.Stats(context.Background())
 	s := b.settings(context.Background(), ctx.EffectiveChat.Id)
 	text := fmt.Sprintf(
-		"<b>nerau</b> — meme coin sniper\n\nEngine: <b>%s</b>\nWallet: %d KOLs tracked\nAuto-buy: <b>%.3f SOL</b> @ %.1f%% slippage (tip %.4f)\nMin score: <b>%d</b>\n\n/status /settings /kol_manage",
+		"<b>nerau</b> — meme coin sniper\n\nEngine: <b>%s</b>\nWallet: %d KOLs tracked\nAuto-buy: <b>%.3f SOL</b> @ %.1f%% slippage (tip %.4f)\nMin score: <b>%d</b>\n\n/status /settings /positions /pnl /pause /resume /kol_manage",
 		onOff(s.EngineRunning), st.Wallets, s.AutoBuyAmount, s.SlippagePct, s.JitoTipSOL, s.MinScore,
 	)
 	_, err := ctx.EffectiveMessage.Reply(bot, text, &gotgbot.SendMessageOpts{ParseMode: "HTML"})
@@ -201,6 +246,88 @@ func ping(d time.Duration) string {
 		return "unavailable"
 	}
 	return d.Round(time.Microsecond).String()
+}
+
+func (b *Bot) onPositions(bot *gotgbot.Bot, ctx *ext.Context) error {
+	if b.pg == nil {
+		_, err := ctx.EffectiveMessage.Reply(bot, "POSTGRES_ENABLED=false: positions are not persisted.", nil)
+		return err
+	}
+	positions, err := b.pg.Positions(context.Background(), ctx.EffectiveChat.Id)
+	if err != nil {
+		return err
+	}
+	if len(positions) == 0 {
+		_, err = ctx.EffectiveMessage.Reply(bot, "No open positions.", nil)
+		return err
+	}
+	var sb strings.Builder
+	fmt.Fprintf(&sb, "<b>%d open positions</b>", len(positions))
+	for _, pos := range positions {
+		fmt.Fprintf(&sb, "\n\n<b>%s</b>\nEntry $%.9g · qty %.6g\nCost %.4f SOL · opened %s",
+			html.EscapeString(short(pos.Token)), pos.EntryPriceUSD, pos.Quantity, pos.CostSOL,
+			pos.OpenedAt.UTC().Format("2006-01-02 15:04"))
+	}
+	_, err = ctx.EffectiveMessage.Reply(bot, sb.String(), &gotgbot.SendMessageOpts{ParseMode: "HTML"})
+	return err
+}
+
+func (b *Bot) onPnL(bot *gotgbot.Bot, ctx *ext.Context) error {
+	if b.pg == nil {
+		_, err := ctx.EffectiveMessage.Reply(bot, "POSTGRES_ENABLED=false: PnL is not persisted.", nil)
+		return err
+	}
+	p, err := b.pg.PnL(context.Background(), ctx.EffectiveChat.Id)
+	if err != nil {
+		return err
+	}
+	text := fmt.Sprintf(
+		"<b>PnL</b>\nBuys: %d (%.4f SOL)\nSells: %d (%.4f SOL)\nNet: <b>%+.4f SOL</b>",
+		p.Buys, p.SpentSOL, p.Sells, p.BackSOL, p.NetSOL,
+	)
+	_, err = ctx.EffectiveMessage.Reply(bot, text, &gotgbot.SendMessageOpts{ParseMode: "HTML"})
+	return err
+}
+
+func (b *Bot) onPause(bot *gotgbot.Bot, ctx *ext.Context) error {
+	return b.setEngineRunning(bot, ctx, false)
+}
+
+func (b *Bot) onResume(bot *gotgbot.Bot, ctx *ext.Context) error {
+	return b.setEngineRunning(bot, ctx, true)
+}
+
+// setEngineRunning stops new buys only. The exit loop reads positions
+// independently, so pausing never leaves a position without a stop.
+func (b *Bot) setEngineRunning(bot *gotgbot.Bot, ctx *ext.Context, running bool) error {
+	state := context.Background()
+	chatID := ctx.EffectiveChat.Id
+	if b.pg == nil {
+		_, err := ctx.EffectiveMessage.Reply(bot, "POSTGRES_ENABLED=false: settings are read-only.", nil)
+		return err
+	}
+	// Load directly: a settings read failure must not be replaced by defaults,
+	// because saving those would silently reset every limit.
+	s, err := b.pg.Settings(state, chatID)
+	if err != nil {
+		_, replyErr := ctx.EffectiveMessage.Reply(bot, "Cannot load settings: "+err.Error(), nil)
+		return replyErr
+	}
+	if s.EngineRunning == running {
+		_, err := ctx.EffectiveMessage.Reply(bot, "Engine is already "+onOff(running)+".", nil)
+		return err
+	}
+	s.EngineRunning = running
+	if err := b.saveSettings(state, s); err != nil {
+		_, replyErr := ctx.EffectiveMessage.Reply(bot, "Cannot change the engine: "+err.Error(), nil)
+		return replyErr
+	}
+	text := "Engine paused. New buys are disabled; open positions are still managed by the exit loop."
+	if running {
+		text = "Engine resumed. New buys are enabled."
+	}
+	_, err = ctx.EffectiveMessage.Reply(bot, text, nil)
+	return err
 }
 
 func (b *Bot) onSettings(bot *gotgbot.Bot, ctx *ext.Context) error {
@@ -249,7 +376,7 @@ func (b *Bot) onSettingButton(bot *gotgbot.Bot, ctx *ext.Context) error {
 	}
 
 	chatID := ctx.EffectiveChat.Id
-	if err := b.authorize(chatID); err != nil {
+	if err := b.authorize(chatID, ctx.EffectiveChat.Type); err != nil {
 		_, err2 := cq.Answer(bot, &gotgbot.AnswerCallbackQueryOpts{Text: err.Error()})
 		return err2
 	}
@@ -363,7 +490,7 @@ func validWallet(w string) bool {
 // fail-closed: with no TELEGRAM_ADMIN_CHAT_ID nobody can drive the bot.
 func (b *Bot) guarded(fn func(*gotgbot.Bot, *ext.Context) error) func(*gotgbot.Bot, *ext.Context) error {
 	return func(bot *gotgbot.Bot, ctx *ext.Context) error {
-		if err := b.authorize(ctx.EffectiveChat.Id); err != nil {
+		if err := b.authorize(ctx.EffectiveChat.Id, ctx.EffectiveChat.Type); err != nil {
 			_, replyErr := ctx.EffectiveMessage.Reply(bot, err.Error(), nil)
 			return replyErr
 		}
@@ -371,10 +498,15 @@ func (b *Bot) guarded(fn func(*gotgbot.Bot, *ext.Context) error) func(*gotgbot.B
 	}
 }
 
-// authorize restricts control commands to the configured operator chat.
-func (b *Bot) authorize(chatID int64) error {
+// authorize restricts control commands to the configured operator chat in a
+// private conversation: in a group every member shares the chat ID, so a match
+// there would let any member spend or reconfigure.
+func (b *Bot) authorize(chatID int64, chatType string) error {
 	if b.chatID == 0 {
 		return fmt.Errorf("TELEGRAM_ADMIN_CHAT_ID not set: control commands are disabled")
+	}
+	if chatType != "private" {
+		return fmt.Errorf("control commands are only accepted in a private chat with the bot")
 	}
 	if chatID == b.chatID {
 		return nil

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -53,7 +54,7 @@ func (c *APIClient) getJSON(ctx context.Context, rawURL string, headers map[stri
 	if res.StatusCode/100 != 2 {
 		return fmt.Errorf("GET %s: HTTP %d", redact(rawURL), res.StatusCode)
 	}
-	return json.NewDecoder(res.Body).Decode(out)
+	return json.NewDecoder(io.LimitReader(res.Body, 1<<20)).Decode(out)
 }
 
 // redact strips query strings so keys never reach the logs.
@@ -93,11 +94,11 @@ func (h *HTTPMarket) birdeye(ctx context.Context, token string, chain model.Chai
 	endpoint := "https://public-api.birdeye.so/defi/token_overview?address=" + url.QueryEscape(token)
 	var body struct {
 		Data struct {
-			CreationTime  int64   `json:"creationTime"`
-			Liquidity     float64 `json:"liquidity"`
-			Volume5m      float64 `json:"v5mUSD"`
-			Volume5mPrev  float64 `json:"v5mUSDPrev"`
-			Price         float64 `json:"price"`
+			CreationTime int64   `json:"creationTime"`
+			Liquidity    float64 `json:"liquidity"`
+			Volume5m     float64 `json:"v5mUSD"`
+			Volume5mPrev float64 `json:"v5mUSDPrev"`
+			Price        float64 `json:"price"`
 		} `json:"data"`
 	}
 	headers := map[string]string{
@@ -132,8 +133,8 @@ func (h *HTTPMarket) dexScreener(ctx context.Context, token string, chain model.
 				USD float64 `json:"usd"`
 			} `json:"liquidity"`
 			Volume struct {
-				M5  float64 `json:"m5"`
-				H1  float64 `json:"h1"`
+				M5 float64 `json:"m5"`
+				H1 float64 `json:"h1"`
 			} `json:"volume"`
 		} `json:"pairs"`
 	}
@@ -179,11 +180,13 @@ func (h *HTTPSecurity) Check(ctx context.Context, token string, _ model.Chain) (
 	endpoint := strings.TrimRight(h.cfg.APIs.RugCheck, "/") + "/v1/tokens/" + url.PathEscape(token) + "/report"
 	var body struct {
 		Token struct {
-			MintAuthority   *string `json:"mintAuthority"`
-			FreezeAuthority *string `json:"freezeAuthority"`
-			TotalSupply     float64 `json:"totalSupply"`
+			MintAuthority   json.RawMessage `json:"mintAuthority"`
+			FreezeAuthority json.RawMessage `json:"freezeAuthority"`
+			Supply          float64         `json:"supply"`
 		} `json:"token"`
-		Risks []struct {
+		Creator        string  `json:"creator"`
+		CreatorBalance float64 `json:"creatorBalance"`
+		Risks          []struct {
 			Name        string `json:"name"`
 			Level       string `json:"level"`
 			Description string `json:"description"`
@@ -199,8 +202,14 @@ func (h *HTTPSecurity) Check(ctx context.Context, token string, _ model.Chain) (
 	}
 
 	r := &model.SecurityReport{
-		MintRevoked:   body.Token.MintAuthority == nil || *body.Token.MintAuthority == "",
-		FreezeRevoked: body.Token.FreezeAuthority == nil || *body.Token.FreezeAuthority == "",
+		MintRevoked:   authorityRevoked(body.Token.MintAuthority),
+		FreezeRevoked: authorityRevoked(body.Token.FreezeAuthority),
+	}
+	// RugCheck reports both values as raw base units, so their ratio is the
+	// creator's share. Leave it nil when either side is missing.
+	if body.Creator != "" && body.Token.Supply > 0 && body.CreatorBalance >= 0 {
+		share := body.CreatorBalance / body.Token.Supply * 100
+		r.DevHoldPct = &share
 	}
 	if len(body.Markets) > 0 {
 		best := body.Markets[0].LP.LPLockedPct
@@ -230,6 +239,20 @@ func (h *HTTPSecurity) Check(ctx context.Context, token string, _ model.Chain) (
 		}
 	}
 	return r, nil
+}
+
+// authorityRevoked accepts only an explicit null or empty authority. A missing
+// field means the provider did not answer; that must fail the gate closed
+// instead of reading as a revoked authority.
+func authorityRevoked(raw json.RawMessage) bool {
+	if len(raw) == 0 {
+		return false
+	}
+	var authority *string
+	if err := json.Unmarshal(raw, &authority); err != nil {
+		return false
+	}
+	return authority == nil || *authority == ""
 }
 
 // percentInText extracts the first "12.5%" style value from a string.
@@ -262,7 +285,7 @@ func (h *HTTPBubble) Analyze(ctx context.Context, token string, chain model.Chai
 	var body struct {
 		Nodes []struct {
 			Percentage float64 `json:"percentage"`
-			IsContract  bool   `json:"is_contract"`
+			IsContract bool    `json:"is_contract"`
 			ClusterID  int     `json:"cluster_id"`
 		} `json:"nodes"`
 		Clusters []struct {
@@ -273,6 +296,9 @@ func (h *HTTPBubble) Analyze(ctx context.Context, token string, chain model.Chai
 	headers := map[string]string{"X-API-KEY": h.cfg.APIs.BubbleMapsKey}
 	if err := h.api.getJSON(ctx, endpoint, headers, &body); err != nil {
 		return nil, fmt.Errorf("bubblemaps: %w", err)
+	}
+	if len(body.Nodes) == 0 {
+		return nil, fmt.Errorf("bubblemaps: no holder data")
 	}
 
 	r := &model.BubbleReport{ClusterCount: len(body.Clusters)}

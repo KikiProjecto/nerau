@@ -17,6 +17,7 @@ func testLimits() config.Limits {
 		MaxTokenAgeMin:  1440,
 		MinLPLockedPct:  80,
 		MaxTaxPct:       5,
+		MaxDevHoldPct:   10,
 		MaxTop10Pct:     20,
 		MaxInsiderPct:   5,
 		MaxClusterPct:   15,
@@ -75,7 +76,8 @@ func TestVolumeSurgeIgnoresMissingBaseline(t *testing.T) {
 
 func TestGateSecurityRejectsUnsafeContracts(t *testing.T) {
 	e := &Engine{cfg: &config.Config{Limits: testLimits()}}
-	safe := model.SecurityReport{MintRevoked: true, FreezeRevoked: true, LPLockedPct: 95, BuyTaxPct: 1, SellTaxPct: 1}
+	devHold := 2.0
+	safe := model.SecurityReport{MintRevoked: true, FreezeRevoked: true, LPLockedPct: 95, BuyTaxPct: 1, SellTaxPct: 1, DevHoldPct: &devHold}
 	if err := e.gateSecurity(&safe); err != nil {
 		t.Fatalf("clean contract rejected: %v", err)
 	}
@@ -89,6 +91,8 @@ func TestGateSecurityRejectsUnsafeContracts(t *testing.T) {
 		{"honeypot", func(s *model.SecurityReport) { s.Honeypot = true }},
 		{"sell tax 9%", func(s *model.SecurityReport) { s.SellTaxPct = 9 }},
 		{"unlocked LP", func(s *model.SecurityReport) { s.LPLockedPct = 40 }},
+		{"dev holds 15%", func(s *model.SecurityReport) { v := 15.0; s.DevHoldPct = &v }},
+		{"dev holding unknown", func(s *model.SecurityReport) { s.DevHoldPct = nil }},
 	}
 	for _, tc := range unsafe {
 		t.Run(tc.name, func(t *testing.T) {

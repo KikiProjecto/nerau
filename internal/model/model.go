@@ -53,6 +53,9 @@ type SecurityReport struct {
 	BuyTaxPct     float64 `json:"buy_tax_pct"`
 	SellTaxPct    float64 `json:"sell_tax_pct"`
 	LPLockedPct   float64 `json:"lp_locked_pct"`
+	// DevHoldPct is nil when the provider cannot report the creator's share;
+	// nil must fail the gate rather than read as a clean 0%.
+	DevHoldPct *float64 `json:"dev_hold_pct,omitempty"`
 }
 
 // BubbleReport is Pillar 3 output (Bubblemaps).
@@ -145,15 +148,25 @@ type Position struct {
 	CostSOL       float64   `json:"cost_sol"`
 	PeakPriceUSD  float64   `json:"peak_price_usd"`
 	OpenedAt      time.Time `json:"opened_at"`
+
+	// Entry snapshot for the escape monitor. Rows written before these fields
+	// existed carry EntrySecurityKnown=false and are not compared, because a
+	// zero value would look like a healthy report.
+	EntryHoneypot      bool    `json:"entry_honeypot"`
+	EntryMintRevoked   bool    `json:"entry_mint_revoked"`
+	EntryFreezeRevoked bool    `json:"entry_freeze_revoked"`
+	EntryTop10Pct      float64 `json:"entry_top10_pct"`
+	EntrySecurityKnown bool    `json:"entry_security_known"`
 }
 
 // Notification is what Module 5 pushes to Telegram.
 type Notification struct {
-	Kind   string       `json:"kind"`
-	Text   string       `json:"text"`
-	Signal *Signal      `json:"signal,omitempty"`
-	Trade  *TradeResult `json:"trade,omitempty"`
-	At     time.Time    `json:"at"`
+	Kind     string       `json:"kind"`
+	Text     string       `json:"text"`
+	Signal   *Signal      `json:"signal,omitempty"`
+	Trade    *TradeResult `json:"trade,omitempty"`
+	Position *Position    `json:"position,omitempty"`
+	At       time.Time    `json:"at"`
 }
 
 // Settings are the user-tunable parameters stored in Postgres.
