@@ -59,6 +59,21 @@ implementation, selected by `USE_MOCK_SOURCES`.
 - Per-token cooldown (30s) stops one signal from being re-bought on every
   subsequent KOL event.
 
+## Skills and rules
+
+Project rules live in `AGENTS.md`. The combined GMGN-derived playbook is
+`.agents/skills/nerau/SKILL.md`, also linked as `.claude/skills/nerau`. It needs
+no GMGN API key: the original `gmgn-*` skills are method reference only, and
+`gmgn-cli` is never on nerau's runtime path.
+
+## Chain boundary
+
+Solana is the only ingestion and execution chain in this repo. MetaMask Agent
+Wallet (`mm`) is EVM-only (`eip155`, Hyperliquid, Polymarket) and has no Solana
+signing path, so it must never receive `TRADE_PRIVATE_KEY`, Solana mints, or
+Solana wallet addresses. Any EVM trading added later gets a separate executor,
+wallet, and USD-denominated risk ledger.
+
 ## Not production-ready yet
 
 - The HTTP field mappings in `internal/source/http.go` follow the vendors'
