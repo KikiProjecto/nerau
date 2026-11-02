@@ -21,6 +21,7 @@ type Config struct {
 	APIs     APIs
 	Trade    Trade
 	Limits   Limits
+	Risk     Risk
 
 	// SeedWallets are KOL addresses inserted into Redis on first boot when
 	// the tracked set is empty.
@@ -93,6 +94,22 @@ type Limits struct {
 	Workers         int
 }
 
+// Risk bounds the autonomous position manager. Every limit is enforced before
+// a buy and checked again by the exit loop, so a bad signal cannot outspend the
+// account or leave a position unmanaged.
+type Risk struct {
+	MaxOpenPositions int
+	MaxExposureSOL   float64
+	MaxDailyLossSOL  float64
+	MaxPositionSOL   float64
+	StopLossPct      float64
+	TakeProfitPct    float64
+	TrailingStopPct  float64
+	MaxHoldMinutes   int
+	MonitorSeconds   int
+	StaleDataMinutes int
+}
+
 // Telegram holds the Module 5 bot settings.
 type Telegram struct {
 	Token       string
@@ -157,6 +174,18 @@ func Load() (*Config, error) {
 			MinScore:        envInt("LIMIT_MIN_SCORE", 85),
 			Workers:         envInt("ANALYSIS_WORKERS", 16),
 		},
+		Risk: Risk{
+			MaxOpenPositions: envInt("RISK_MAX_OPEN_POSITIONS", 5),
+			MaxExposureSOL:   envFloat("RISK_MAX_EXPOSURE_SOL", 0.5),
+			MaxDailyLossSOL:  envFloat("RISK_MAX_DAILY_LOSS_SOL", 0.25),
+			MaxPositionSOL:   envFloat("RISK_MAX_POSITION_SOL", 0.2),
+			StopLossPct:      envFloat("RISK_STOP_LOSS_PCT", 20),
+			TakeProfitPct:    envFloat("RISK_TAKE_PROFIT_PCT", 50),
+			TrailingStopPct:  envFloat("RISK_TRAILING_STOP_PCT", 25),
+			MaxHoldMinutes:   envInt("RISK_MAX_HOLD_MINUTES", 30),
+			MonitorSeconds:   envInt("RISK_MONITOR_SECONDS", 15),
+			StaleDataMinutes: envInt("RISK_STALE_DATA_MINUTES", 10),
+		},
 		SeedWallets:    envList("SEED_KOL_WALLETS"),
 		TelegramChatID: int64(envInt("TELEGRAM_ADMIN_CHAT_ID", 0)),
 	}
@@ -193,6 +222,30 @@ func (c *Config) Validate() error {
 	if c.Limits.MinKOLs < 1 {
 		return fmt.Errorf("TRIGGER_MIN_KOLS must be >= 1, got %d", c.Limits.MinKOLs)
 	}
+	if c.Limits.WindowSeconds < 1 {
+		return fmt.Errorf("TRIGGER_WINDOW_SECONDS must be >= 1, got %d", c.Limits.WindowSeconds)
+	}
+	if c.Limits.MinScore < 0 || c.Limits.MinScore > 100 {
+		return fmt.Errorf("LIMIT_MIN_SCORE must be 0..100, got %d", c.Limits.MinScore)
+	}
+	if c.Limits.MaxTokenAgeMin < 1 {
+		return fmt.Errorf("LIMIT_MAX_TOKEN_AGE_MIN must be >= 1, got %d", c.Limits.MaxTokenAgeMin)
+	}
+	if c.Limits.MaxTaxPct < 0 || c.Limits.MaxTaxPct > 100 {
+		return fmt.Errorf("LIMIT_MAX_TAX_PCT must be 0..100, got %v", c.Limits.MaxTaxPct)
+	}
+	for name, pct := range map[string]float64{
+		"LIMIT_MAX_TOP10_PCT":   c.Limits.MaxTop10Pct,
+		"LIMIT_MAX_INSIDER_PCT": c.Limits.MaxInsiderPct,
+		"LIMIT_MAX_CLUSTER_PCT": c.Limits.MaxClusterPct,
+	} {
+		if pct < 0 || pct > 100 {
+			return fmt.Errorf("%s must be 0..100, got %v", name, pct)
+		}
+	}
+	if c.Limits.Workers < 1 || c.Limits.Workers > 1024 {
+		return fmt.Errorf("ANALYSIS_WORKERS must be 1..1024, got %d", c.Limits.Workers)
+	}
 	if c.Redis.Addr == "" {
 		return fmt.Errorf("REDIS_ADDR is required")
 	}
@@ -204,6 +257,52 @@ func (c *Config) Validate() error {
 	}
 	if c.Trade.Enabled && !c.Trade.DryRun && c.APIs.UseMocks {
 		return fmt.Errorf("refusing to arm live trading (TRADE_DRY_RUN=false) while USE_MOCK_SOURCES=true")
+	}
+	if c.Trade.AmountSOL <= 0 {
+		return fmt.Errorf("TRADE_AMOUNT_SOL must be > 0, got %v", c.Trade.AmountSOL)
+	}
+	if c.Trade.SlippagePct < 0 || c.Trade.SlippagePct > 100 {
+		return fmt.Errorf("TRADE_SLIPPAGE_PCT must be 0..100, got %v", c.Trade.SlippagePct)
+	}
+	if c.Trade.TipSOL < 0 {
+		return fmt.Errorf("TRADE_JITO_TIP_SOL must be >= 0, got %v", c.Trade.TipSOL)
+	}
+	if err := c.Risk.validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (r Risk) validate() error {
+	if r.MaxOpenPositions < 1 {
+		return fmt.Errorf("RISK_MAX_OPEN_POSITIONS must be >= 1, got %d", r.MaxOpenPositions)
+	}
+	if r.MaxExposureSOL <= 0 {
+		return fmt.Errorf("RISK_MAX_EXPOSURE_SOL must be > 0, got %v", r.MaxExposureSOL)
+	}
+	if r.MaxPositionSOL <= 0 || r.MaxPositionSOL > r.MaxExposureSOL {
+		return fmt.Errorf("RISK_MAX_POSITION_SOL must be > 0 and <= RISK_MAX_EXPOSURE_SOL, got %v", r.MaxPositionSOL)
+	}
+	if r.MaxDailyLossSOL < 0 {
+		return fmt.Errorf("RISK_MAX_DAILY_LOSS_SOL must be >= 0, got %v", r.MaxDailyLossSOL)
+	}
+	if r.StopLossPct < 0 || r.StopLossPct >= 100 {
+		return fmt.Errorf("RISK_STOP_LOSS_PCT must be 0..99, got %v", r.StopLossPct)
+	}
+	if r.TakeProfitPct < 0 {
+		return fmt.Errorf("RISK_TAKE_PROFIT_PCT must be >= 0, got %v", r.TakeProfitPct)
+	}
+	if r.TrailingStopPct < 0 || r.TrailingStopPct >= 100 {
+		return fmt.Errorf("RISK_TRAILING_STOP_PCT must be 0..99, got %v", r.TrailingStopPct)
+	}
+	if r.MaxHoldMinutes < 0 {
+		return fmt.Errorf("RISK_MAX_HOLD_MINUTES must be >= 0, got %d", r.MaxHoldMinutes)
+	}
+	if r.MonitorSeconds < 1 {
+		return fmt.Errorf("RISK_MONITOR_SECONDS must be >= 1, got %d", r.MonitorSeconds)
+	}
+	if r.StaleDataMinutes < 0 {
+		return fmt.Errorf("RISK_STALE_DATA_MINUTES must be >= 0, got %d", r.StaleDataMinutes)
 	}
 	return nil
 }

@@ -73,13 +73,21 @@ func (j *JitoExecutor) Sell(ctx context.Context, req model.TradeRequest) (*model
 
 func (j *JitoExecutor) execute(ctx context.Context, req model.TradeRequest, build func(context.Context, model.TradeRequest) (string, error)) (*model.TradeResult, error) {
 	res := &model.TradeResult{
-		Chain:     req.Chain,
-		Token:     req.Token,
-		Side:      req.Side,
-		AmountSOL: req.AmountSOL,
-		TipSOL:    req.TipSOL,
-		Simulated: j.cfg.Trade.DryRun,
-		At:        time.Now().UTC(),
+		Chain:       req.Chain,
+		Token:       req.Token,
+		Side:        req.Side,
+		AmountSOL:   req.AmountSOL,
+		AmountToken: req.AmountToken,
+		PriceUSD:    req.PriceUSD,
+		TipSOL:      req.TipSOL,
+		Simulated:   j.cfg.Trade.DryRun,
+		At:          time.Now().UTC(),
+	}
+	if res.AmountToken <= 0 && res.PriceUSD > 0 {
+		res.AmountToken = res.AmountSOL / res.PriceUSD
+	}
+	if res.PriceUSD <= 0 && res.AmountToken > 0 {
+		res.PriceUSD = res.AmountSOL / res.AmountToken
 	}
 	if j.cfg.Trade.DryRun {
 		res.Signature = "dryrun-" + req.Token
@@ -95,9 +103,116 @@ func (j *JitoExecutor) execute(ctx context.Context, req model.TradeRequest, buil
 	if err != nil {
 		return nil, err
 	}
+	status, err := j.awaitBundle(ctx, bundleID)
+	if err != nil {
+		return nil, err
+	}
 	res.BundleID = bundleID
-	res.Signature = bundleID
+	res.Signature = status.Signature
 	return res, nil
+}
+
+type bundleStatus struct {
+	Signature          string
+	ConfirmationStatus string
+}
+
+// awaitBundle polls until the bundle is confirmed on-chain. A bundle ID is not
+// a transaction signature, so it is never returned as proof of a fill.
+func (j *JitoExecutor) awaitBundle(ctx context.Context, bundleID string) (bundleStatus, error) {
+	deadline := time.Now().Add(30 * time.Second)
+	for {
+		status, err := j.bundleStatus(ctx, bundleID)
+		if err != nil {
+			return bundleStatus{}, err
+		}
+		switch status.ConfirmationStatus {
+		case "confirmed", "finalized":
+			if status.Signature == "" {
+				return bundleStatus{}, fmt.Errorf("bundle %s confirmed but Jito returned no transaction signature", bundleID)
+			}
+			return status, nil
+		case "failed", "rejected":
+			return bundleStatus{}, fmt.Errorf("bundle %s %s", bundleID, status.ConfirmationStatus)
+		}
+		if time.Now().After(deadline) {
+			return bundleStatus{}, fmt.Errorf("bundle %s not confirmed within 30s; it may still land, verify before retrying", bundleID)
+		}
+		select {
+		case <-ctx.Done():
+			return bundleStatus{}, ctx.Err()
+		case <-time.After(2 * time.Second):
+		}
+	}
+}
+
+func (j *JitoExecutor) bundleStatus(ctx context.Context, bundleID string) (bundleStatus, error) {
+	payload, err := json.Marshal(map[string]any{
+		"jsonrpc": "2.0",
+		"id":      1,
+		"method":  "getBundleStatuses",
+		"params":  []any{[]string{bundleID}},
+	})
+	if err != nil {
+		return bundleStatus{}, err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, j.cfg.Trade.JitoURL+"/api/v1/getBundleStatuses", bytes.NewReader(payload))
+	if err != nil {
+		return bundleStatus{}, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	res, err := j.http.Do(req)
+	if err != nil {
+		return bundleStatus{}, fmt.Errorf("jito getBundleStatuses: %w", err)
+	}
+	defer func() { _ = res.Body.Close() }()
+
+	var body struct {
+		Result struct {
+			Value []struct {
+				Transactions       []string        `json:"transactions"`
+				ConfirmationStatus string          `json:"confirmation_status"`
+				Err                json.RawMessage `json:"err"`
+			} `json:"value"`
+		} `json:"result"`
+		Error *struct {
+			Message string `json:"message"`
+		} `json:"error"`
+	}
+	if err := json.NewDecoder(res.Body).Decode(&body); err != nil {
+		return bundleStatus{}, fmt.Errorf("jito getBundleStatuses decode: %w", err)
+	}
+	if body.Error != nil {
+		return bundleStatus{}, fmt.Errorf("jito getBundleStatuses: %s", body.Error.Message)
+	}
+	if len(body.Result.Value) == 0 {
+		return bundleStatus{}, nil // still pending
+	}
+	v := body.Result.Value[0]
+	if failure := bundleFailure(v.Err); failure != "" {
+		return bundleStatus{}, fmt.Errorf("bundle %s landed with error: %s", bundleID, failure)
+	}
+	out := bundleStatus{ConfirmationStatus: v.ConfirmationStatus}
+	if len(v.Transactions) > 0 {
+		out.Signature = v.Transactions[0]
+	}
+	return out, nil
+}
+
+// bundleFailure returns the error payload of a bundle status, or "" when the
+// transaction succeeded. Jito encodes success as {"Ok": null}.
+func bundleFailure(raw json.RawMessage) string {
+	if len(raw) == 0 || string(raw) == "null" {
+		return ""
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &fields); err != nil {
+		return string(raw)
+	}
+	if detail, ok := fields["Err"]; ok && string(detail) != "null" {
+		return string(detail)
+	}
+	return ""
 }
 
 // sendBundle posts a single-transaction bundle to the block engine.
@@ -143,18 +258,23 @@ type MockExecutor struct{}
 
 // Buy implements the pipeline's executor contract.
 func (MockExecutor) Buy(_ context.Context, req model.TradeRequest) (*model.TradeResult, error) {
-	return &model.TradeResult{
-		Chain: req.Chain, Token: req.Token, Side: req.Side,
-		Signature: "mock-" + req.Token, AmountSOL: req.AmountSOL,
-		TipSOL: req.TipSOL, Simulated: true, At: time.Now().UTC(),
-	}, nil
+	return mockResult(req), nil
 }
 
 // Sell implements the pipeline's executor contract.
 func (MockExecutor) Sell(_ context.Context, req model.TradeRequest) (*model.TradeResult, error) {
-	return &model.TradeResult{
+	return mockResult(req), nil
+}
+
+func mockResult(req model.TradeRequest) *model.TradeResult {
+	res := &model.TradeResult{
 		Chain: req.Chain, Token: req.Token, Side: req.Side,
 		Signature: "mock-" + req.Token, AmountSOL: req.AmountSOL,
+		AmountToken: req.AmountToken, PriceUSD: req.PriceUSD,
 		TipSOL: req.TipSOL, Simulated: true, At: time.Now().UTC(),
-	}, nil
+	}
+	if res.AmountToken <= 0 && res.PriceUSD > 0 {
+		res.AmountToken = res.AmountSOL / res.PriceUSD
+	}
+	return res
 }

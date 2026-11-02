@@ -33,3 +33,39 @@ func TestDiffBalancesIgnoresSellsAndUntrackedWallets(t *testing.T) {
 		t.Fatal("a sell and an untracked wallet were reported as a buy")
 	}
 }
+
+func TestDiffBalancesIgnoresQuoteMints(t *testing.T) {
+	wallets := map[string]struct{}{"KOL1": {}}
+	pre := []tokenBalance{bal("KOL1", usdcMint, "100")}
+	post := []tokenBalance{bal("KOL1", usdcMint, "500")}
+
+	if _, _, _, err := diffBalances(pre, post, wallets); err == nil {
+		t.Fatal("stablecoin balance increase reported as a token buy")
+	}
+}
+
+func TestSpentQuoteRequiresPayment(t *testing.T) {
+	keys := []accountKey{{PubKey: "KOL"}}
+	solSpend := &txMeta{Fee: 5000, PreBalances: []uint64{1_000_000}, PostBalances: []uint64{900_000}}
+	if !spentQuote(solSpend, keys, "KOL") {
+		t.Fatal("SOL spend above the fee was not detected")
+	}
+	feeOnly := &txMeta{Fee: 5000, PreBalances: []uint64{1_000_000}, PostBalances: []uint64{995_000}}
+	if spentQuote(feeOnly, keys, "KOL") {
+		t.Fatal("fee-only balance decrease counted as a buy")
+	}
+	stablecoin := &txMeta{
+		PreTokenBalances:  []tokenBalance{bal("KOL", usdcMint, "100")},
+		PostTokenBalances: []tokenBalance{bal("KOL", usdcMint, "40")},
+	}
+	if !spentQuote(stablecoin, nil, "KOL") {
+		t.Fatal("stablecoin spend not detected")
+	}
+	receiveOnly := &txMeta{
+		PreTokenBalances:  []tokenBalance{bal("KOL", usdcMint, "40")},
+		PostTokenBalances: []tokenBalance{bal("KOL", usdcMint, "100")},
+	}
+	if spentQuote(receiveOnly, nil, "KOL") {
+		t.Fatal("stablecoin received counted as a buy")
+	}
+}

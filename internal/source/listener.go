@@ -150,8 +150,8 @@ type logsNotification struct {
 				Slot uint64 `json:"slot"`
 			} `json:"context"`
 			Value struct {
-				Signature string `json:"signature"`
-				Err       any    `json:"err"`
+				Signature string   `json:"signature"`
+				Err       any      `json:"err"`
 				Logs      []string `json:"logs"`
 			} `json:"value"`
 		} `json:"result"`
@@ -177,18 +177,44 @@ type tokenBalance struct {
 	Owner string `json:"owner"`
 	Mint  string `json:"mint"`
 	UI    struct {
-		Amount   string  `json:"amount"`
-		Decimals int     `json:"decimals"`
+		Amount   string   `json:"amount"`
+		Decimals int      `json:"decimals"`
 		UIAmount *float64 `json:"uiAmount"`
 	} `json:"uiTokenAmount"`
 }
 
+// Quote mints are what a tracked wallet pays with. A token delta alone is not
+// a buy: transfers and airdrops also increase a balance.
+const (
+	solMint  = "So11111111111111111111111111111111111111112"
+	usdcMint = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+	usdtMint = "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"
+)
+
+func isQuoteMint(mint string) bool {
+	return mint == solMint || mint == usdcMint || mint == usdtMint
+}
+
+type accountKey struct {
+	PubKey string `json:"pubkey"`
+}
+
+type txMeta struct {
+	Err               any            `json:"err"`
+	Fee               uint64         `json:"fee"`
+	PreBalances       []uint64       `json:"preBalances"`
+	PostBalances      []uint64       `json:"postBalances"`
+	PreTokenBalances  []tokenBalance `json:"preTokenBalances"`
+	PostTokenBalances []tokenBalance `json:"postTokenBalances"`
+}
+
 type parsedTx struct {
-	Meta *struct {
-		Err               any            `json:"err"`
-		PreTokenBalances  []tokenBalance `json:"preTokenBalances"`
-		PostTokenBalances []tokenBalance `json:"postTokenBalances"`
-	} `json:"meta"`
+	Transaction struct {
+		Message struct {
+			AccountKeys []accountKey `json:"accountKeys"`
+		} `json:"message"`
+	} `json:"transaction"`
+	Meta *txMeta `json:"meta"`
 }
 
 // resolve fetches the transaction and returns the (mint, raw delta) for the
@@ -228,17 +254,50 @@ func (l *SolanaListener) resolve(ctx context.Context, sig string, wallets map[st
 	if envelope.Result == nil || envelope.Result.Meta == nil || envelope.Result.Meta.Err != nil {
 		return "", "", 0, fmt.Errorf("transaction %s not found or failed", sig)
 	}
-	return diffBalances(envelope.Result.Meta.PreTokenBalances, envelope.Result.Meta.PostTokenBalances, wallets)
+	mint, wallet, delta, err = diffBalances(envelope.Result.Meta.PreTokenBalances, envelope.Result.Meta.PostTokenBalances, wallets)
+	if err != nil {
+		return "", "", 0, err
+	}
+	if !spentQuote(envelope.Result.Meta, envelope.Result.Transaction.Message.AccountKeys, wallet) {
+		return "", "", 0, fmt.Errorf("tracked wallet %s received %s without spending a quote asset", wallet, mint)
+	}
+	return mint, wallet, delta, nil
 }
 
-// diffBalances reports the largest positive token delta among tracked wallets.
+// spentQuote reports whether the wallet paid SOL or a stablecoin in the same
+// transaction. A wallet that only received tokens was transferred to, not buying.
+func spentQuote(meta *txMeta, keys []accountKey, wallet string) bool {
+	before := make(map[string]uint64, len(meta.PreTokenBalances))
+	for _, b := range meta.PreTokenBalances {
+		if b.Owner == wallet && isQuoteMint(b.Mint) {
+			before[b.Mint] = parseAmount(b.UI.Amount)
+		}
+	}
+	for _, b := range meta.PostTokenBalances {
+		if b.Owner == wallet && isQuoteMint(b.Mint) && before[b.Mint] > parseAmount(b.UI.Amount) {
+			return true
+		}
+	}
+	for i, key := range keys {
+		if key.PubKey != wallet || i >= len(meta.PreBalances) || i >= len(meta.PostBalances) {
+			continue
+		}
+		if meta.PreBalances[i] > meta.PostBalances[i] && meta.PreBalances[i]-meta.PostBalances[i] > meta.Fee {
+			return true
+		}
+	}
+	return false
+}
+
+// diffBalances reports the largest positive non-quote token delta among
+// tracked wallets.
 func diffBalances(pre, post []tokenBalance, wallets map[string]struct{}) (mint, wallet string, delta uint64, err error) {
 	before := make(map[string]uint64, len(pre))
 	for _, b := range pre {
 		before[b.Owner+":"+b.Mint] = parseAmount(b.UI.Amount)
 	}
 	for _, p := range post {
-		if _, tracked := wallets[p.Owner]; !tracked {
+		if _, tracked := wallets[p.Owner]; !tracked || isQuoteMint(p.Mint) {
 			continue
 		}
 		now := parseAmount(p.UI.Amount)

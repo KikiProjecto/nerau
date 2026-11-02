@@ -55,7 +55,7 @@ func New(cfg *config.Config, state *store.Redis, m source.MarketSource, s source
 
 // HandleBuy records a detection and, when the KOL trigger fires, runs the
 // full analysis. It returns a non-nil signal only when a token is scored.
-func (e *Engine) HandleBuy(ctx context.Context, ev model.BuyEvent) (*model.Signal, error) {
+func (e *Engine) HandleBuy(ctx context.Context, ev model.BuyEvent, settings model.Settings) (*model.Signal, error) {
 	fresh, err := e.state.RecordBuy(ctx, ev)
 	if err != nil {
 		return nil, err
@@ -64,19 +64,23 @@ func (e *Engine) HandleBuy(ctx context.Context, ev model.BuyEvent) (*model.Signa
 		return nil, nil // duplicate signature, already counted
 	}
 
+	minKOLs := e.cfg.Limits.MinKOLs
+	if settings.MinKOLs > 0 {
+		minKOLs = settings.MinKOLs
+	}
 	window := time.Duration(e.cfg.Limits.WindowSeconds) * time.Second
 	count, err := e.state.KOLCount(ctx, ev.Token, window, ev.At)
 	if err != nil {
 		return nil, err
 	}
-	if count < int64(e.cfg.Limits.MinKOLs) {
+	if count < int64(minKOLs) {
 		return nil, nil
 	}
 	if !e.claim(ev.Token, ev.At) {
 		return nil, nil // analysed within the cooldown window
 	}
 
-	sig, err := e.Analyze(ctx, ev.Token, ev.Chain, int(count))
+	sig, err := e.Analyze(ctx, ev.Token, ev.Chain, int(count), settings)
 	if err != nil {
 		return nil, err
 	}
@@ -111,8 +115,16 @@ func (e *Engine) claim(token string, now time.Time) bool {
 
 // Analyze runs all four pillars concurrently. The first failing pillar
 // cancels the rest so the engine stops spending time and bandwidth.
-func (e *Engine) Analyze(ctx context.Context, token string, chain model.Chain, kolCount int) (*model.Signal, error) {
+func (e *Engine) Analyze(ctx context.Context, token string, chain model.Chain, kolCount int, settings model.Settings) (*model.Signal, error) {
 	started := time.Now()
+	limits := e.cfg.Limits
+	if settings.MinKOLs > 0 {
+		limits.MinKOLs = settings.MinKOLs
+	}
+	maxAge := time.Duration(limits.MaxTokenAgeMin) * time.Minute
+	if settings.MaxTokenAgeMin > 0 {
+		maxAge = time.Duration(settings.MaxTokenAgeMin) * time.Minute
+	}
 	g, gctx := errgroup.WithContext(ctx)
 
 	var (
@@ -135,7 +147,7 @@ func (e *Engine) Analyze(ctx context.Context, token string, chain model.Chain, k
 		if err != nil {
 			return fmt.Errorf("market: %w", err)
 		}
-		if err := e.gateMarket(m, time.Now()); err != nil {
+		if err := e.gateMarket(m, time.Now(), maxAge); err != nil {
 			return err
 		}
 		mu.Lock()
@@ -204,7 +216,7 @@ func (e *Engine) Analyze(ctx context.Context, token string, chain model.Chain, k
 		}, nil
 	}
 
-	score := Score(kolCount, market, bub, vir, e.cfg.Limits)
+	score := Score(kolCount, market, bub, vir, limits)
 	reasons = append(reasons, fmt.Sprintf("%d KOL wallets in %ds", kolCount, e.cfg.Limits.WindowSeconds))
 
 	return &model.Signal{
@@ -242,10 +254,13 @@ func Score(kolCount int, m model.MarketMetrics, b model.BubbleReport, v model.Vi
 	return total
 }
 
-func (e *Engine) gateMarket(m *model.MarketMetrics, now time.Time) error {
+func (e *Engine) gateMarket(m *model.MarketMetrics, now time.Time, maxAge time.Duration) error {
 	l := e.cfg.Limits
-	if age := m.Age(now); age > time.Duration(l.MaxTokenAgeMin)*time.Minute {
-		return fmt.Errorf("market: token too old (%s > %dm)", age.Round(time.Minute), l.MaxTokenAgeMin)
+	if m.PriceUSD <= 0 {
+		return fmt.Errorf("market: no price available")
+	}
+	if age := m.Age(now); age > maxAge {
+		return fmt.Errorf("market: token too old (%s > %s)", age.Round(time.Minute), maxAge)
 	}
 	if m.LiquidityUSD < l.MinLiquidityUSD {
 		return fmt.Errorf("market: liquidity $%.0f below $%.0f", m.LiquidityUSD, l.MinLiquidityUSD)

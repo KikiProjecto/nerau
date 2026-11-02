@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"html"
 	"log/slog"
+	"math"
 	"strconv"
 	"strings"
 	"time"
@@ -88,7 +89,7 @@ func (b *Bot) Run(ctx context.Context) error {
 		{"status", b.onStatus},
 		{"kol_manage", b.onKOLManage},
 	} {
-		dispatcher.AddHandler(handlers.NewCommand(h.cmd, h.fn))
+		dispatcher.AddHandler(handlers.NewCommand(h.cmd, b.guarded(h.fn)))
 	}
 	dispatcher.AddHandler(handlers.NewCallback(callbackquery.Prefix("set:"), b.onSettingButton))
 
@@ -127,17 +128,32 @@ func (b *Bot) Notify(ctx context.Context, n model.Notification) error {
 }
 
 func render(n model.Notification) string {
-	if n.Trade != nil && n.Signal != nil {
-		t, s := n.Trade, n.Signal
-		link := explorer(t.Chain, t.Token)
+	t := n.Trade
+	if t != nil && n.Signal != nil {
+		s := n.Signal
 		return fmt.Sprintf(
-			"<b>%s %s</b>\nScore <b>%d</b>/100 — %d KOLs\nAmount <b>%.3f SOL</b> (tip %.4f)\nSignature <code>%s</code>\n%s\n\n<b>Why:</b> %s",
-			strings.ToUpper(string(t.Side)), html.EscapeString(short(t.Token)), s.Score, s.KOLCount,
-			t.AmountSOL, t.TipSOL, html.EscapeString(t.Signature), link,
+			"<b>%s %s</b>%s\nScore <b>%d</b>/100 — %d KOLs\nAmount <b>%.3f SOL</b> (tip %.4f)\nSignature <code>%s</code>\n%s\n\n<b>Why:</b> %s",
+			strings.ToUpper(string(t.Side)), html.EscapeString(short(t.Token)), simulated(t), s.Score, s.KOLCount,
+			t.AmountSOL, t.TipSOL, html.EscapeString(t.Signature), explorer(t.Chain, t.Token),
 			html.EscapeString(strings.Join(s.Reasons, " • ")),
 		)
 	}
+	if t != nil {
+		return fmt.Sprintf(
+			"<b>%s %s</b>%s\n%s\nSize <b>%.3f SOL</b>\nP&amp;L <b>%+.4f SOL</b>\nSignature <code>%s</code>\n\n<b>Why:</b> %s",
+			strings.ToUpper(string(t.Side)), html.EscapeString(short(t.Token)), simulated(t),
+			explorer(t.Chain, t.Token), t.AmountSOL, t.PnLSOL, html.EscapeString(t.Signature),
+			html.EscapeString(n.Text),
+		)
+	}
 	return html.EscapeString(n.Text)
+}
+
+func simulated(t *model.TradeResult) string {
+	if t.Simulated {
+		return " <b>SIMULATED</b>"
+	}
+	return ""
 }
 
 func explorer(chain model.Chain, token string) string {
@@ -216,10 +232,10 @@ func settingsKeyboard(s model.Settings) gotgbot.InlineKeyboardMarkup {
 		toggle = "Stop engine"
 	}
 	return gotgbot.InlineKeyboardMarkup{InlineKeyboard: [][]gotgbot.InlineKeyboardButton{
-		row("buy:", "0.05 SOL", "0.05", "0.1 SOL", "0.1", "0.5 SOL", "0.5"),
-		row("slip:", "5%", "5", "10%", "10", "15%", "15"),
-		row("tip:", "0.001", "0.001", "0.005", "0.005", "0.01", "0.01"),
-		row("score:", "80", "80", "85", "85", "90", "90"),
+		row("set:buy:", "0.05 SOL", "0.05", "0.1 SOL", "0.1", "0.5 SOL", "0.5"),
+		row("set:slip:", "5%", "5", "10%", "10", "15%", "15"),
+		row("set:tip:", "0.001", "0.001", "0.005", "0.005", "0.01", "0.01"),
+		row("set:score:", "80", "80", "85", "85", "90", "90"),
 		{{Text: toggle, CallbackData: "set:toggle"}},
 	}}
 }
@@ -231,7 +247,6 @@ func (b *Bot) onSettingButton(bot *gotgbot.Bot, ctx *ext.Context) error {
 	if cq == nil {
 		return nil
 	}
-	_, _ = cq.Answer(bot, nil)
 
 	chatID := ctx.EffectiveChat.Id
 	if err := b.authorize(chatID); err != nil {
@@ -240,6 +255,14 @@ func (b *Bot) onSettingButton(bot *gotgbot.Bot, ctx *ext.Context) error {
 	}
 
 	key, value, _ := strings.Cut(strings.TrimPrefix(cq.Data, "set:"), ":")
+	if !validSetting(key, value) {
+		_, err := cq.Answer(bot, &gotgbot.AnswerCallbackQueryOpts{Text: "invalid setting"})
+		return err
+	}
+	_, _ = cq.Answer(bot, nil)
+	if cq.Message == nil {
+		return nil
+	}
 	s := b.settings(context.Background(), chatID)
 
 	switch key {
@@ -270,13 +293,7 @@ func (b *Bot) onSettingButton(bot *gotgbot.Bot, ctx *ext.Context) error {
 
 func (b *Bot) onKOLManage(bot *gotgbot.Bot, ctx *ext.Context) error {
 	args := ctx.Args()
-	chatID := ctx.EffectiveChat.Id
 	state := context.Background()
-
-	if err := b.authorize(chatID); err != nil {
-		_, err2 := ctx.EffectiveMessage.Reply(bot, err.Error(), nil)
-		return err2
-	}
 
 	if len(args) == 0 || args[0] == "list" {
 		wallets, err := b.state.Wallets(state)
@@ -342,12 +359,50 @@ func validWallet(w string) bool {
 	return true
 }
 
+// guarded restricts a command to the configured operator chat. Control is
+// fail-closed: with no TELEGRAM_ADMIN_CHAT_ID nobody can drive the bot.
+func (b *Bot) guarded(fn func(*gotgbot.Bot, *ext.Context) error) func(*gotgbot.Bot, *ext.Context) error {
+	return func(bot *gotgbot.Bot, ctx *ext.Context) error {
+		if err := b.authorize(ctx.EffectiveChat.Id); err != nil {
+			_, replyErr := ctx.EffectiveMessage.Reply(bot, err.Error(), nil)
+			return replyErr
+		}
+		return fn(bot, ctx)
+	}
+}
+
 // authorize restricts control commands to the configured operator chat.
 func (b *Bot) authorize(chatID int64) error {
-	if b.chatID == 0 || chatID == b.chatID {
+	if b.chatID == 0 {
+		return fmt.Errorf("TELEGRAM_ADMIN_CHAT_ID not set: control commands are disabled")
+	}
+	if chatID == b.chatID {
 		return nil
 	}
 	return fmt.Errorf("not authorized")
+}
+
+// validSetting bounds every value reachable through a callback payload; the
+// inline keyboard is not the only way to send one.
+func validSetting(key, value string) bool {
+	if key == "toggle" {
+		return true
+	}
+	f, err := strconv.ParseFloat(value, 64)
+	if err != nil || math.IsNaN(f) || math.IsInf(f, 0) {
+		return false
+	}
+	switch key {
+	case "buy":
+		return f > 0 && f <= 10
+	case "slip":
+		return f > 0 && f <= 50
+	case "tip":
+		return f >= 0 && f <= 0.1
+	case "score":
+		return f >= 0 && f <= 100
+	}
+	return false
 }
 
 func (b *Bot) settings(ctx context.Context, chatID int64) model.Settings {

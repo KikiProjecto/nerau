@@ -24,14 +24,14 @@ type BuyEvent struct {
 
 // MarketMetrics is Pillar 1 output (Birdeye / DexScreener).
 type MarketMetrics struct {
-	Token        string    `json:"token"`
-	Chain        Chain     `json:"chain"`
-	CreatedAt    time.Time `json:"created_at"`
-	LiquidityUSD float64   `json:"liquidity_usd"`
-	Volume5mUSD  float64   `json:"volume_5m_usd"`
-	PrevVolumeUSD float64  `json:"prev_volume_usd"`
-	LPLockedPct  float64   `json:"lp_locked_pct"`
-	PriceUSD     float64   `json:"price_usd"`
+	Token         string    `json:"token"`
+	Chain         Chain     `json:"chain"`
+	CreatedAt     time.Time `json:"created_at"`
+	LiquidityUSD  float64   `json:"liquidity_usd"`
+	Volume5mUSD   float64   `json:"volume_5m_usd"`
+	PrevVolumeUSD float64   `json:"prev_volume_usd"`
+	LPLockedPct   float64   `json:"lp_locked_pct"`
+	PriceUSD      float64   `json:"price_usd"`
 }
 
 // Age returns how long the token has existed.
@@ -71,27 +71,27 @@ type ViralityReport struct {
 
 // PillarResult carries one pillar's data plus why it passed or failed.
 type PillarResult[T any] struct {
-	Name   string   `json:"name"`
-	Passed bool     `json:"passed"`
-	Reason string   `json:"reason"`
-	Data   T        `json:"data"`
-	Millis int64    `json:"millis"`
+	Name   string `json:"name"`
+	Passed bool   `json:"passed"`
+	Reason string `json:"reason"`
+	Data   T      `json:"data"`
+	Millis int64  `json:"millis"`
 }
 
 // Signal is the Module 3 verdict for one token.
 type Signal struct {
-	Token       string        `json:"token"`
-	Chain       Chain         `json:"chain"`
-	Score       int           `json:"score"`
-	Approved    bool          `json:"approved"`
-	Reasons     []string      `json:"reasons"`
-	KOLCount    int           `json:"kol_count"`
-	Market      *MarketMetrics `json:"market,omitempty"`
-	Security    *SecurityReport `json:"security,omitempty"`
-	Bubble      *BubbleReport `json:"bubble,omitempty"`
-	Virality    *ViralityReport `json:"virality,omitempty"`
-	DetectedAt  time.Time     `json:"detected_at"`
-	DecidedAt   time.Time     `json:"decided_at"`
+	Token      string          `json:"token"`
+	Chain      Chain           `json:"chain"`
+	Score      int             `json:"score"`
+	Approved   bool            `json:"approved"`
+	Reasons    []string        `json:"reasons"`
+	KOLCount   int             `json:"kol_count"`
+	Market     *MarketMetrics  `json:"market,omitempty"`
+	Security   *SecurityReport `json:"security,omitempty"`
+	Bubble     *BubbleReport   `json:"bubble,omitempty"`
+	Virality   *ViralityReport `json:"virality,omitempty"`
+	DetectedAt time.Time       `json:"detected_at"`
+	DecidedAt  time.Time       `json:"decided_at"`
 }
 
 // Side is buy or sell.
@@ -108,6 +108,8 @@ type TradeRequest struct {
 	Token       string  `json:"token"`
 	Side        Side    `json:"side"`
 	AmountSOL   float64 `json:"amount_sol"`
+	AmountToken float64 `json:"amount_token"`
+	PriceUSD    float64 `json:"price_usd"`
 	SlippagePct float64 `json:"slippage_pct"`
 	TipSOL      float64 `json:"tip_sol"`
 	Score       int     `json:"score"`
@@ -116,39 +118,54 @@ type TradeRequest struct {
 
 // TradeResult is the executor's receipt.
 type TradeResult struct {
-	Chain     Chain     `json:"chain"`
-	Token     string    `json:"token"`
-	Side      Side      `json:"side"`
-	Signature string    `json:"signature"`
-	AmountSOL float64   `json:"amount_sol"`
-	AmountUSD float64   `json:"amount_usd"`
-	PriceUSD  float64   `json:"price_usd"`
-	TipSOL    float64   `json:"tip_sol"`
-	BundleID  string    `json:"bundle_id,omitempty"`
-	Simulated bool      `json:"simulated"`
-	At        time.Time `json:"at"`
+	Chain       Chain     `json:"chain"`
+	Token       string    `json:"token"`
+	Side        Side      `json:"side"`
+	Signature   string    `json:"signature"`
+	AmountSOL   float64   `json:"amount_sol"`
+	AmountUSD   float64   `json:"amount_usd"`
+	AmountToken float64   `json:"amount_token"`
+	PriceUSD    float64   `json:"price_usd"`
+	PnLSOL      float64   `json:"pnl_sol"`
+	TipSOL      float64   `json:"tip_sol"`
+	BundleID    string    `json:"bundle_id,omitempty"`
+	Simulated   bool      `json:"simulated"`
+	At          time.Time `json:"at"`
+}
+
+// Position is an open buy managed by the exit engine.
+type Position struct {
+	ID            int64     `json:"id"`
+	ChatID        int64     `json:"chat_id"`
+	Chain         Chain     `json:"chain"`
+	Token         string    `json:"token"`
+	EntryPriceUSD float64   `json:"entry_price_usd"`
+	Quantity      float64   `json:"quantity"`
+	CostSOL       float64   `json:"cost_sol"`
+	PeakPriceUSD  float64   `json:"peak_price_usd"`
+	OpenedAt      time.Time `json:"opened_at"`
 }
 
 // Notification is what Module 5 pushes to Telegram.
 type Notification struct {
-	Kind    string        `json:"kind"`
-	Text    string        `json:"text"`
-	Signal  *Signal       `json:"signal,omitempty"`
-	Trade   *TradeResult  `json:"trade,omitempty"`
-	At      time.Time     `json:"at"`
+	Kind   string       `json:"kind"`
+	Text   string       `json:"text"`
+	Signal *Signal      `json:"signal,omitempty"`
+	Trade  *TradeResult `json:"trade,omitempty"`
+	At     time.Time    `json:"at"`
 }
 
 // Settings are the user-tunable parameters stored in Postgres.
 type Settings struct {
-	ChatID        int64   `json:"chat_id"`
-	EngineRunning bool    `json:"engine_running"`
-	AutoBuyAmount float64 `json:"auto_buy_amount"`
-	SlippagePct   float64 `json:"slippage_pct"`
-	JitoTipSOL    float64 `json:"jito_tip_sol"`
-	MinScore      int     `json:"min_score"`
-	MaxTokenAgeMin int    `json:"max_token_age_min"`
-	MinKOLs       int     `json:"min_kols"`
-	UpdatedAt     time.Time `json:"updated_at"`
+	ChatID         int64     `json:"chat_id"`
+	EngineRunning  bool      `json:"engine_running"`
+	AutoBuyAmount  float64   `json:"auto_buy_amount"`
+	SlippagePct    float64   `json:"slippage_pct"`
+	JitoTipSOL     float64   `json:"jito_tip_sol"`
+	MinScore       int       `json:"min_score"`
+	MaxTokenAgeMin int       `json:"max_token_age_min"`
+	MinKOLs        int       `json:"min_kols"`
+	UpdatedAt      time.Time `json:"updated_at"`
 }
 
 // DefaultSettings mirrors the thresholds in nerau.md Module 5.

@@ -4,6 +4,7 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"os"
 	"os/signal"
@@ -36,6 +37,12 @@ func run() error {
 	setupLogging(cfg.LogLevel)
 	if err := cfg.Validate(); err != nil {
 		return err
+	}
+	// A Solana transaction builder (swap instruction, Jito tip, signature) is
+	// not shipped with this repo. Refuse to arm live trading rather than fail
+	// at the first signal, or worse, report simulated fills as real.
+	if cfg.Trade.Enabled && !cfg.Trade.DryRun {
+		return fmt.Errorf("live trading is not wired: no Solana TxBuilder is configured; keep TRADE_DRY_RUN=true")
 	}
 
 	state, err := store.NewRedis(ctx, cfg.Redis.Addr, cfg.Redis.Password, cfg.Redis.DB)

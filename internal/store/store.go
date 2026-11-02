@@ -144,7 +144,9 @@ CREATE TABLE IF NOT EXISTS trades (
     bundle_id  TEXT,
     amount_sol DOUBLE PRECISION NOT NULL,
     amount_usd DOUBLE PRECISION NOT NULL DEFAULT 0,
+    amount_token DOUBLE PRECISION NOT NULL DEFAULT 0,
     price_usd  DOUBLE PRECISION NOT NULL DEFAULT 0,
+    pnl_sol    DOUBLE PRECISION NOT NULL DEFAULT 0,
     tip_sol    DOUBLE PRECISION NOT NULL DEFAULT 0,
     score      INTEGER     NOT NULL DEFAULT 0,
     reason     TEXT,
@@ -152,7 +154,23 @@ CREATE TABLE IF NOT EXISTS trades (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+ALTER TABLE trades ADD COLUMN IF NOT EXISTS amount_token DOUBLE PRECISION NOT NULL DEFAULT 0;
+ALTER TABLE trades ADD COLUMN IF NOT EXISTS pnl_sol DOUBLE PRECISION NOT NULL DEFAULT 0;
+
 CREATE INDEX IF NOT EXISTS trades_token_idx ON trades (token, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS positions (
+    id              BIGSERIAL PRIMARY KEY,
+    chat_id         BIGINT NOT NULL,
+    chain           TEXT   NOT NULL,
+    token           TEXT   NOT NULL,
+    entry_price_usd DOUBLE PRECISION NOT NULL,
+    quantity        DOUBLE PRECISION NOT NULL,
+    cost_sol        DOUBLE PRECISION NOT NULL,
+    peak_price_usd  DOUBLE PRECISION NOT NULL,
+    opened_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (chat_id, chain, token)
+);
 `
 
 // NewPostgres connects and applies the schema.
@@ -228,15 +246,84 @@ func (p *Postgres) SaveSettings(ctx context.Context, s model.Settings) error {
 // SaveTrade persists a fill for history and PnL tracking.
 func (p *Postgres) SaveTrade(ctx context.Context, chatID int64, req model.TradeRequest, res model.TradeResult) error {
 	const q = `INSERT INTO trades (chat_id, chain, token, side, signature, bundle_id,
-	                              amount_sol, amount_usd, price_usd, tip_sol, score, reason, simulated)
-	           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`
+	                              amount_sol, amount_usd, amount_token, price_usd, pnl_sol,
+	                              tip_sol, score, reason, simulated)
+	           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`
 	_, err := p.pool.Exec(ctx, q, chatID, string(res.Chain), res.Token, string(res.Side),
-		res.Signature, res.BundleID, res.AmountSOL, res.AmountUSD, res.PriceUSD,
-		res.TipSOL, req.Score, req.Reason, res.Simulated)
+		res.Signature, res.BundleID, res.AmountSOL, res.AmountUSD, res.AmountToken,
+		res.PriceUSD, res.PnLSOL, res.TipSOL, req.Score, req.Reason, res.Simulated)
 	if err != nil {
 		return fmt.Errorf("save trade: %w", err)
 	}
 	return nil
+}
+
+// Positions lists every open position for a chat.
+func (p *Postgres) Positions(ctx context.Context, chatID int64) ([]model.Position, error) {
+	const q = `SELECT id, chat_id, chain, token, entry_price_usd, quantity, cost_sol,
+	                  peak_price_usd, opened_at
+	           FROM positions WHERE chat_id = $1 ORDER BY opened_at`
+	rows, err := p.pool.Query(ctx, q, chatID)
+	if err != nil {
+		return nil, fmt.Errorf("list positions: %w", err)
+	}
+	defer rows.Close()
+
+	var out []model.Position
+	for rows.Next() {
+		var pos model.Position
+		if err := rows.Scan(&pos.ID, &pos.ChatID, &pos.Chain, &pos.Token, &pos.EntryPriceUSD,
+			&pos.Quantity, &pos.CostSOL, &pos.PeakPriceUSD, &pos.OpenedAt); err != nil {
+			return nil, fmt.Errorf("scan position: %w", err)
+		}
+		out = append(out, pos)
+	}
+	return out, rows.Err()
+}
+
+// OpenPosition records a new position. It reports false when the token is
+// already open, so a duplicate buy intent cannot double the exposure.
+func (p *Postgres) OpenPosition(ctx context.Context, pos model.Position) (bool, error) {
+	const q = `INSERT INTO positions (chat_id, chain, token, entry_price_usd, quantity,
+	                                  cost_sol, peak_price_usd, opened_at)
+	           VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+	           ON CONFLICT (chat_id, chain, token) DO NOTHING`
+	tag, err := p.pool.Exec(ctx, q, pos.ChatID, string(pos.Chain), pos.Token, pos.EntryPriceUSD,
+		pos.Quantity, pos.CostSOL, pos.PeakPriceUSD, pos.OpenedAt)
+	if err != nil {
+		return false, fmt.Errorf("open position: %w", err)
+	}
+	return tag.RowsAffected() == 1, nil
+}
+
+// UpdatePositionPeak raises a position's high-water price.
+func (p *Postgres) UpdatePositionPeak(ctx context.Context, id int64, peak float64) error {
+	_, err := p.pool.Exec(ctx, `UPDATE positions SET peak_price_usd = $2 WHERE id = $1`, id, peak)
+	if err != nil {
+		return fmt.Errorf("update position peak: %w", err)
+	}
+	return nil
+}
+
+// ClosePosition removes a filled position. The realised PnL already lives on
+// the sell row in trades, so the value is not stored here.
+func (p *Postgres) ClosePosition(ctx context.Context, id int64, _ float64, _ time.Time) error {
+	_, err := p.pool.Exec(ctx, `DELETE FROM positions WHERE id = $1`, id)
+	if err != nil {
+		return fmt.Errorf("close position: %w", err)
+	}
+	return nil
+}
+
+// RealizedPnL sums the realised PnL of sells since the given instant.
+func (p *Postgres) RealizedPnL(ctx context.Context, chatID int64, since time.Time) (float64, error) {
+	const q = `SELECT COALESCE(SUM(pnl_sol), 0) FROM trades
+	           WHERE chat_id = $1 AND side = 'sell' AND created_at >= $2`
+	var pnl float64
+	if err := p.pool.QueryRow(ctx, q, chatID, since).Scan(&pnl); err != nil {
+		return 0, fmt.Errorf("realized pnl: %w", err)
+	}
+	return pnl, nil
 }
 
 // PnL summarises realised and open exposure for a chat.

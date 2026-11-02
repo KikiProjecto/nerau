@@ -121,8 +121,8 @@ func TestClaimHoldsCooldownAcrossSequentialEvents(t *testing.T) {
 
 func TestGateMarketRejectsStaleToken(t *testing.T) {
 	e := &Engine{cfg: &config.Config{Limits: testLimits()}}
-	old := model.MarketMetrics{CreatedAt: time.Now().Add(-48 * time.Hour), LiquidityUSD: 1e6, Volume5mUSD: 1e6}
-	if err := e.gateMarket(&old, time.Now()); err == nil {
+	old := model.MarketMetrics{CreatedAt: time.Now().Add(-48 * time.Hour), LiquidityUSD: 1e6, Volume5mUSD: 1e6, PriceUSD: 1}
+	if err := e.gateMarket(&old, time.Now(), 24*time.Hour); err == nil {
 		t.Fatal("48h old token passed the age gate")
 	}
 }
