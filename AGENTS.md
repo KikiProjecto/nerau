@@ -44,8 +44,9 @@ diligence, scoring, timing, execution, portfolio accounting, or exits.
 7. **Execution must be verified.** A submitted bundle is not a fill. Report
    success only after the transaction is confirmed or finalized, error-free, and
    the token balance delta matches the order within tolerance. Never fabricate
-   a signature, price, or PnL. `exec.UnimplementedBuilder` stays the default
-   until a real signer exists.
+   a signature, price, or PnL. `exec.UnimplementedBuilder` is the fallback
+   whenever no builder is wired; live execution requires `exec.NewSolanaBuilder`
+   and `exec.NewRPCVerifier`, both refused at startup when misconfigured.
 
 8. **Risk and exits are never paused.** Stopping new buys must not stop the
    position monitor. Keep the stop-loss, take-profit, trailing stop, max-hold,

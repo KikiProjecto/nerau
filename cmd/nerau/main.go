@@ -4,7 +4,6 @@ package main
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log/slog"
 	"os"
 	"os/signal"
@@ -38,13 +37,6 @@ func run() error {
 	if err := cfg.Validate(); err != nil {
 		return err
 	}
-	// A Solana transaction builder (swap instruction, Jito tip, signature) is
-	// not shipped with this repo. Refuse to arm live trading rather than fail
-	// at the first signal, or worse, report simulated fills as real.
-	if cfg.Trade.Enabled && !cfg.Trade.DryRun {
-		return fmt.Errorf("live trading is not wired: no Solana TxBuilder is configured; keep TRADE_DRY_RUN=true")
-	}
-
 	state, err := store.NewRedis(ctx, cfg.Redis.Addr, cfg.Redis.Password, cfg.Redis.DB)
 	if err != nil {
 		return err
@@ -72,7 +64,19 @@ func run() error {
 
 	var executor pipeline.Executor = exec.MockExecutor{}
 	if cfg.Trade.Enabled {
-		executor = exec.NewJitoExecutor(cfg, nil)
+		var builder exec.TxBuilder
+		var verifier exec.FillVerifier
+		if !cfg.Trade.DryRun {
+			builder, err = exec.NewSolanaBuilder(cfg)
+			if err != nil {
+				return err
+			}
+			verifier, err = exec.NewRPCVerifier(cfg.Solana.RPCURL, cfg.Trade.SubWallet)
+			if err != nil {
+				return err
+			}
+		}
+		executor = exec.NewJitoExecutor(cfg, builder, verifier)
 	}
 	switch {
 	case !cfg.Trade.Enabled:

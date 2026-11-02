@@ -129,6 +129,7 @@ type TradeResult struct {
 	PnLSOL      float64   `json:"pnl_sol"`
 	TipSOL      float64   `json:"tip_sol"`
 	BundleID    string    `json:"bundle_id,omitempty"`
+	Verified    bool      `json:"verified"`
 	Simulated   bool      `json:"simulated"`
 	At          time.Time `json:"at"`
 }

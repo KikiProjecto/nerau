@@ -151,11 +151,13 @@ CREATE TABLE IF NOT EXISTS trades (
     score      INTEGER     NOT NULL DEFAULT 0,
     reason     TEXT,
     simulated  BOOLEAN     NOT NULL DEFAULT FALSE,
+    verified   BOOLEAN     NOT NULL DEFAULT FALSE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 ALTER TABLE trades ADD COLUMN IF NOT EXISTS amount_token DOUBLE PRECISION NOT NULL DEFAULT 0;
 ALTER TABLE trades ADD COLUMN IF NOT EXISTS pnl_sol DOUBLE PRECISION NOT NULL DEFAULT 0;
+ALTER TABLE trades ADD COLUMN IF NOT EXISTS verified BOOLEAN NOT NULL DEFAULT FALSE;
 
 CREATE INDEX IF NOT EXISTS trades_token_idx ON trades (token, created_at DESC);
 
@@ -247,11 +249,11 @@ func (p *Postgres) SaveSettings(ctx context.Context, s model.Settings) error {
 func (p *Postgres) SaveTrade(ctx context.Context, chatID int64, req model.TradeRequest, res model.TradeResult) error {
 	const q = `INSERT INTO trades (chat_id, chain, token, side, signature, bundle_id,
 	                              amount_sol, amount_usd, amount_token, price_usd, pnl_sol,
-	                              tip_sol, score, reason, simulated)
-	           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`
+	                              tip_sol, score, reason, simulated, verified)
+	           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`
 	_, err := p.pool.Exec(ctx, q, chatID, string(res.Chain), res.Token, string(res.Side),
 		res.Signature, res.BundleID, res.AmountSOL, res.AmountUSD, res.AmountToken,
-		res.PriceUSD, res.PnLSOL, res.TipSOL, req.Score, req.Reason, res.Simulated)
+		res.PriceUSD, res.PnLSOL, res.TipSOL, req.Score, req.Reason, res.Simulated, res.Verified)
 	if err != nil {
 		return fmt.Errorf("save trade: %w", err)
 	}

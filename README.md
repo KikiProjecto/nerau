@@ -1,36 +1,83 @@
-Concurrent Solana meme-coin sniper. Watches a set of KOL wallets, triggers when
-several of them buy the same token inside a short window, scores that token
-against four independent pillars, and only then trades.
+# nerau
+
+Autonomous Solana memecoin agent. Watches a set of KOL wallets, triggers when
+several of them buy the same token inside a short window, runs deterministic
+safety gates and a four-pillar score, then buys, monitors, and sells through a
+verified execution path.
+
+Solana only. No EVM, no MetaMask wallet, no cross-chain path in this repo.
 
 ```
 KOL wallet buys ──► Redis sliding window ──► trigger (N distinct KOLs / window)
                                                     │
                      ┌──────────────┬───────────────┼───────────────┬──────────────┐
                      ▼              ▼               ▼               ▼              │
-                  market        security         bubbles        virality           │  (errgroup,
-                 (Birdeye)     (RugCheck)      (Bubblemaps)      (X/Dex)           │  first failure
-                     └──────────────┴───────────────┼───────────────┴──────────────┘  cancels rest)
+                  market        security         bubbles        virality           │  (parallel,
+                 (Birdeye)     (RugCheck)      (Bubblemaps)      (X/Dex)           │  one slow
+                     └──────────────┴───────────────┼───────────────┴──────────────┘  source only
+                                                    ▼                              blocks its
+                                          deterministic hard gates                 own worker)
                                                     ▼
                                             score = Σ weights
                                  KOL 30 · Volume 20 · Bubbles 30 · Virality 20
                                                     ▼
-                             gate: score ≥ LIMIT_MIN_SCORE and every pillar clean
+                                          min score + risk caps + fresh price
                                                     ▼
-                                    Jito bundle ──► Postgres ──► Telegram
+                 Jupiter quote ──► swap + Jito tip ──► ed25519 sign ──► Jito bundle
+                                                    ▼
+                              RPC getTransaction ──► balance-delta fill check
+                                                    ▼
+                                   Postgres + Telegram ──► position monitor + exits
 ```
+
+## Status
+
+Pipeline and execution are built and tested offline. Defaults keep it inert:
+`USE_MOCK_SOURCES=true`, `TRADE_ENABLED=false`, `TRADE_DRY_RUN=true`.
+
+The live path now exists end to end (`internal/exec/solana.go`,
+`internal/exec/verify.go`) but has not been exercised against mainnet. It arms
+only with `TRADE_ENABLED=true`, `TRADE_DRY_RUN=false`, `USE_MOCK_SOURCES=false`,
+plus `TRADE_WALLET`, `TRADE_PRIVATE_KEY`, and a real `SOLANA_RPC_URL`. Startup
+refuses any partial combination. Full inventory: [`PROGRESS.md`](PROGRESS.md).
 
 ## Modules
 
 | Module | Package | Job |
 | --- | --- | --- |
-| 1 — Ingestion & KOL tracking | `internal/source` (`listener.go`), `internal/store` | `logsSubscribe` over WebSocket per tracked wallet, resolve via `getTransaction`, dedupe by signature, count distinct KOLs in a Redis sorted set |
+| 1 — Ingestion & KOL tracking | `internal/source` (`listener.go`), `internal/store` | `logsSubscribe` per tracked wallet over WebSocket, resolve via `getTransaction` jsonParsed, dedupe by signature, count distinct KOLs in a Redis sorted set |
 | 2 — Parallel analysis | `internal/engine` (`Analyze`) | four pillars in parallel goroutines under one `errgroup` context |
-| 3 — Decision & scoring | `internal/engine` (`Score`, gate methods) | deterministic 0–100 score plus hard safety gates |
-| 4 — Execution | `internal/exec` | Jito bundle submission behind a `TxBuilder` interface |
-| 5 — Telegram | `internal/telegram` | `/start`, `/status`, `/settings` (inline keyboard), `/kol_manage` |
+| 3 — Decision & scoring | `internal/engine` (`Score`, gate methods) | deterministic 0–100 score; hard gates reject before the score is read |
+| 4 — Execution | `internal/exec` | Jupiter quote + swap, Jito tip, ed25519 signing, Jito `sendBundle`, `getBundleStatuses`, RPC fill verification |
+| 5 — Telegram | `internal/telegram` | long polling; `/start`, `/status`, `/settings` (inline keyboard), `/kol_manage` |
+| Wiring | `internal/pipeline` | one listener goroutine, buffered channel, `ANALYSIS_WORKERS` consumers, position ledger, exit loop, persistence, notification |
 
-`internal/pipeline` wires them: one listener goroutine feeding a buffered
-channel, `ANALYSIS_WORKERS` consumers, Postgres persistence, Telegram notify.
+Gate policy: missing safety data fails closed. A failed gate cannot be rescued
+by a high score.
+
+## Execution path
+
+A live order runs in this order; any failure stops it:
+
+1. **Quote** — Jupiter `/swap/v1/quote` for the exact size. `priceImpactPct`
+   is rejected above `JUPITER_MAX_PRICE_IMPACT_PCT`.
+2. **Swap** — Jupiter `/swap/v1/swap` with the quote forwarded verbatim
+   (`routePlan` preserved), `wrapAndUnwrapSol`, dynamic compute limit, and the
+   Jito tip in `prioritizationFeeLamports.jitoTipLamports`. A non-empty
+   `simulationError` or empty `swapTransaction` aborts.
+3. **Sign** — the returned transaction must have the configured wallet as fee
+   payer and exactly one required signature. Any other shape is refused, so a
+   manipulated swap response cannot make the bot sign for a foreign account.
+4. **Bundle** — `sendBundle`, then poll `getBundleStatuses` up to 30 s. A bundle
+   ID is not a signature and is never reported as proof of a fill.
+5. **Verify** — `getTransaction` on the returned signature: confirmed, no
+   error, fee payer matches, token delta present and in the expected direction.
+   Buys must credit at least the quote's `otherAmountThreshold`; sells must
+   debit the requested amount. Only then is the result marked `verified`.
+6. **Persist** — the trade row (including `verified`) and the position ledger.
+
+Sell size comes from the on-chain token account balance, not the ledger, so a
+stale position cannot request tokens that are not there.
 
 ## Quick start
 
@@ -39,49 +86,69 @@ docker run -d --name nerau-redis -p 6379:6379 redis:7-alpine
 go build ./... && go test ./...
 
 # mock sources, trading disarmed — no API keys, no funds at risk
-SEED_KOL_WALLETS='kol1,kol2,kol3,kol4' ./nerau
+SEED_KOL_WALLETS='kol1,kol2,kol3,kol4' go run ./cmd/nerau
 ```
 
-Defaults are already the safe ones: `USE_MOCK_SOURCES=true`, `TRADE_ENABLED=false`.
-Copy `.env.example` to `.env` to change anything. Every external data source sits
-behind an interface (`source.Set`) with a deterministic mock and a real HTTP
+Copy `.env.example` to `.env` to change anything. `config.Load()` reads `.env`
+when present; real environment variables win. Every external source sits behind
+an interface (`source.Set`) with a deterministic mock and an HTTP
 implementation, selected by `USE_MOCK_SOURCES`.
+
+Postgres is optional (`POSTGRES_ENABLED=false`). Without it, settings are
+read-only defaults and the position ledger is in memory.
+
+## Telegram control
+
+Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_ADMIN_CHAT_ID`. Control is fail-closed:
+with no admin chat ID, every command is refused.
+
+| Command | Effect |
+| --- | --- |
+| `/start` | engine state, tracked wallets, auto-buy size, min score |
+| `/status` | uptime, wallet count, Redis/Postgres ping, events, signals, approvals, trades |
+| `/settings` | inline keyboard: buy size, slippage, Jito tip, min score, engine on/off |
+| `/kol_manage` | list, `add <wallet>`, `remove <wallet>` (shape check only; restart to resubscribe) |
+
+Every trade and error is pushed to the admin chat. Simulated trades are labelled
+`SIMULATED` in the message.
+
+Not yet implemented: `/positions`, `/pnl`, `/pause`, and risk-management
+buttons.
 
 ## Safety
 
 - `config.Validate()` refuses to start when `TRADE_ENABLED=true` and
-  `TRADE_PRIVATE_KEY`/`TRADE_WALLET` are missing.
-- Live trading (`TRADE_ENABLED=true` with `TRADE_DRY_RUN=false`) is refused while
-  `USE_MOCK_SOURCES=true` — synthetic signals can never spend real SOL.
-- `exec.UnimplementedBuilder` returns an error instead of faking a signature.
-  Swap it for a real signer before going live; until then a build never
-  broadcasts.
-- Per-token cooldown (30s) stops one signal from being re-bought on every
-  subsequent KOL event.
+  `TRADE_PRIVATE_KEY`/`TRADE_WALLET` are missing, when live trading is combined
+  with `USE_MOCK_SOURCES=true`, or when price impact, slippage, tax, score,
+  and risk bounds are out of range.
+- A submitted transaction is not a fill. Success requires confirmed or
+  finalized status, no error, a matching fee payer, and the expected balance
+  delta.
+- Risk caps are enforced before every buy: max open positions, total exposure,
+  per-position size, daily loss headroom, one position per token.
+- Exits run on their own timer, independently of the engine pause state:
+  stop-loss, take-profit, trailing stop, max hold, stale price.
+- Exits are idempotent: no second sell after a ledger close failure, no
+  averaging down.
+- Secrets (`TRADE_PRIVATE_KEY`, API keys, Telegram token) live only in `.env`,
+  which is git-ignored. Never commit or log them.
 
 ## Skills and rules
 
-Project rules live in `AGENTS.md`. The combined GMGN-derived playbook is
-`.agents/skills/nerau/SKILL.md`, also linked as `.claude/skills/nerau`. It needs
-no GMGN API key: the original `gmgn-*` skills are method reference only, and
-`gmgn-cli` is never on nerau's runtime path.
+- `AGENTS.md` — repo rules and definition of done.
+- `.agents/skills/nerau/SKILL.md` — the combined trading playbook, also linked
+  as `.claude/skills/nerau`. Read it before changing discovery, scoring, gates,
+  timing, sizing, execution, or exits.
+- The playbook merges all 19 GMGN skills into deterministic rules that use
+  nerau's own sources. No `GMGN_API_KEY` and no `gmgn-cli` on the runtime path.
+  The original `gmgn-*` skills stay as method reference only.
+- Hard gates, score weights, sizing, and exit rules come from that playbook;
+  `config.Validate()` is the source of truth for every bound.
 
 ## Chain boundary
 
-Solana is the only ingestion and execution chain in this repo. MetaMask Agent
-Wallet (`mm`) is EVM-only (`eip155`, Hyperliquid, Polymarket) and has no Solana
-signing path, so it must never receive `TRADE_PRIVATE_KEY`, Solana mints, or
-Solana wallet addresses. Any EVM trading added later gets a separate executor,
-wallet, and USD-denominated risk ledger.
-
-## Not production-ready yet
-
-- The HTTP field mappings in `internal/source/http.go` follow the vendors'
-  documented response shapes but have not been exercised against live keys.
-  Verify each one before setting `USE_MOCK_SOURCES=false`.
-- The cooldown map and the trigger window are single-instance. Running more than
-  one bot against the same Redis needs a Redis `SETNX` lock instead.
-- One WebSocket carries every tracked wallet; large wallet sets want sharding or
-  a Yellowstone gRPC stream.
-- `exec.UnimplementedBuilder` is the default: no transaction signing or
-  serialization is implemented.
+Solana is the only ingestion and execution chain here. MetaMask Agent Wallet
+(`mm`) is EVM-only (`eip155`, Hyperliquid, Polymarket) and has no Solana signing
+path. It must never receive `TRADE_PRIVATE_KEY`, Solana mints, or Solana wallet
+addresses. Any EVM trading added later gets a separate executor, wallet, and
+USD-denominated risk ledger.

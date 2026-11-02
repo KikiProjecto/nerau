@@ -2,11 +2,15 @@
 package config
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/joho/godotenv"
 
 	"nerau/internal/model"
 )
@@ -66,14 +70,17 @@ type APIs struct {
 
 // Trade holds execution settings.
 type Trade struct {
-	Enabled     bool
-	DryRun      bool
-	SubWallet   string
-	PrivateKey  string
-	JitoURL     string
-	AmountSOL   float64
-	SlippagePct float64
-	TipSOL      float64
+	Enabled           bool
+	DryRun            bool
+	SubWallet         string
+	PrivateKey        string
+	JitoURL           string
+	JupiterBaseURL    string
+	JupiterAPIKey     string
+	MaxPriceImpactPct float64
+	AmountSOL         float64
+	SlippagePct       float64
+	TipSOL            float64
 }
 
 // Limits are the hard gates used by the analysis engine.
@@ -119,6 +126,9 @@ type Telegram struct {
 // Load reads configuration from the process environment, applying defaults
 // that match the thresholds documented in nerau.md.
 func Load() (*Config, error) {
+	if err := godotenv.Load(); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return nil, fmt.Errorf("load .env: %w", err)
+	}
 	c := &Config{
 		Env:      env("NERAU_ENV", "dev"),
 		LogLevel: env("NERAU_LOG_LEVEL", "info"),
@@ -149,14 +159,17 @@ func Load() (*Config, error) {
 			Timeout:       envDuration("HTTP_TIMEOUT", 4*time.Second),
 		},
 		Trade: Trade{
-			Enabled:     envBool("TRADE_ENABLED", false),
-			DryRun:      envBool("TRADE_DRY_RUN", true),
-			SubWallet:   env("TRADE_WALLET", ""),
-			PrivateKey:  env("TRADE_PRIVATE_KEY", ""),
-			JitoURL:     env("JITO_BLOCK_ENGINE_URL", "https://mainnet.block-engine.jito.wtf"),
-			AmountSOL:   envFloat("TRADE_AMOUNT_SOL", 0.1),
-			SlippagePct: envFloat("TRADE_SLIPPAGE_PCT", 5),
-			TipSOL:      envFloat("TRADE_JITO_TIP_SOL", 0.005),
+			Enabled:           envBool("TRADE_ENABLED", false),
+			DryRun:            envBool("TRADE_DRY_RUN", true),
+			SubWallet:         env("TRADE_WALLET", ""),
+			PrivateKey:        env("TRADE_PRIVATE_KEY", ""),
+			JitoURL:           env("JITO_BLOCK_ENGINE_URL", "https://mainnet.block-engine.jito.wtf"),
+			JupiterBaseURL:    env("JUPITER_BASE_URL", "https://lite-api.jup.ag"),
+			JupiterAPIKey:     env("JUPITER_API_KEY", ""),
+			MaxPriceImpactPct: envFloat("JUPITER_MAX_PRICE_IMPACT_PCT", 15),
+			AmountSOL:         envFloat("TRADE_AMOUNT_SOL", 0.1),
+			SlippagePct:       envFloat("TRADE_SLIPPAGE_PCT", 5),
+			TipSOL:            envFloat("TRADE_JITO_TIP_SOL", 0.005),
 		},
 		Limits: Limits{
 			WindowSeconds:   envInt("TRIGGER_WINDOW_SECONDS", 60),
@@ -263,6 +276,9 @@ func (c *Config) Validate() error {
 	}
 	if c.Trade.SlippagePct < 0 || c.Trade.SlippagePct > 100 {
 		return fmt.Errorf("TRADE_SLIPPAGE_PCT must be 0..100, got %v", c.Trade.SlippagePct)
+	}
+	if c.Trade.MaxPriceImpactPct < 0 || c.Trade.MaxPriceImpactPct > 100 {
+		return fmt.Errorf("JUPITER_MAX_PRICE_IMPACT_PCT must be 0..100, got %v", c.Trade.MaxPriceImpactPct)
 	}
 	if c.Trade.TipSOL < 0 {
 		return fmt.Errorf("TRADE_JITO_TIP_SOL must be >= 0, got %v", c.Trade.TipSOL)

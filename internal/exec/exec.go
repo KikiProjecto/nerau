@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"math"
 	"net/http"
 	"time"
 
@@ -16,13 +17,32 @@ import (
 	"nerau/internal/model"
 )
 
+// BuiltTransaction is a signed swap together with the bounds its quote
+// guarantees, so the fill can be checked against the order that was sent.
+type BuiltTransaction struct {
+	Base64    string
+	InRaw     uint64 // buy: lamports spent; sell: token base units sold
+	MinOutRaw uint64 // buy: minimum token base units the quote guarantees
+}
+
 // TxBuilder turns a trade intent into a signed, base64-encoded transaction.
-// Building a Solana transaction requires assembling the pump.fun/AMM swap
-// instruction, the Jito tip transfer, the slippage guard and the signature —
-// that is the one piece a live deployment must supply.
 type TxBuilder interface {
-	BuildBuy(ctx context.Context, req model.TradeRequest) (base64Tx string, err error)
-	BuildSell(ctx context.Context, req model.TradeRequest) (base64Tx string, err error)
+	BuildBuy(ctx context.Context, req model.TradeRequest) (BuiltTransaction, error)
+	BuildSell(ctx context.Context, req model.TradeRequest) (BuiltTransaction, error)
+}
+
+// Fill is the on-chain result of a landed transaction.
+type Fill struct {
+	TokenRaw uint64 // base units credited (buy) or debited (sell)
+	Decimals uint8
+	SOLDelta int64 // fee payer lamport change, signed
+	Slot     uint64
+}
+
+// FillVerifier reads the landed transaction and reports the wallet's balance
+// deltas. A confirmed status alone is not a fill.
+type FillVerifier interface {
+	VerifyFill(ctx context.Context, signature, mint string, side model.Side) (Fill, error)
 }
 
 // UnimplementedBuilder refuses to build transactions. It exists so the
@@ -31,33 +51,37 @@ type TxBuilder interface {
 type UnimplementedBuilder struct{}
 
 // BuildBuy implements TxBuilder.
-func (UnimplementedBuilder) BuildBuy(context.Context, model.TradeRequest) (string, error) {
-	return "", fmt.Errorf("no transaction builder configured: wire a solana-go builder before setting TRADE_DRY_RUN=false")
+func (UnimplementedBuilder) BuildBuy(context.Context, model.TradeRequest) (BuiltTransaction, error) {
+	return BuiltTransaction{}, fmt.Errorf("no transaction builder configured: wire a solana-go builder before setting TRADE_DRY_RUN=false")
 }
 
 // BuildSell implements TxBuilder.
-func (UnimplementedBuilder) BuildSell(context.Context, model.TradeRequest) (string, error) {
-	return "", fmt.Errorf("no transaction builder configured: wire a solana-go builder before setting TRADE_DRY_RUN=false")
+func (UnimplementedBuilder) BuildSell(context.Context, model.TradeRequest) (BuiltTransaction, error) {
+	return BuiltTransaction{}, fmt.Errorf("no transaction builder configured: wire a solana-go builder before setting TRADE_DRY_RUN=false")
 }
 
 // JitoExecutor submits transactions as Jito bundles so they reach the
 // validator directly, skipping the public mempool and sandwich bots.
 type JitoExecutor struct {
-	cfg     *config.Config
-	builder TxBuilder
-	http    *http.Client
+	cfg      *config.Config
+	builder  TxBuilder
+	verifier FillVerifier
+	http     *http.Client
 }
 
 // NewJitoExecutor builds the executor. A nil builder falls back to
-// UnimplementedBuilder, which keeps dry-run safe and live trading loud.
-func NewJitoExecutor(cfg *config.Config, builder TxBuilder) *JitoExecutor {
+// UnimplementedBuilder, which keeps dry-run safe and live trading loud. A nil
+// verifier makes live execution fail after landing instead of reporting an
+// unverified fill.
+func NewJitoExecutor(cfg *config.Config, builder TxBuilder, verifier FillVerifier) *JitoExecutor {
 	if builder == nil {
 		builder = UnimplementedBuilder{}
 	}
 	return &JitoExecutor{
-		cfg:     cfg,
-		builder: builder,
-		http:    &http.Client{Timeout: 5 * time.Second},
+		cfg:      cfg,
+		builder:  builder,
+		verifier: verifier,
+		http:     &http.Client{Timeout: 5 * time.Second},
 	}
 }
 
@@ -71,7 +95,7 @@ func (j *JitoExecutor) Sell(ctx context.Context, req model.TradeRequest) (*model
 	return j.execute(ctx, req, j.builder.BuildSell)
 }
 
-func (j *JitoExecutor) execute(ctx context.Context, req model.TradeRequest, build func(context.Context, model.TradeRequest) (string, error)) (*model.TradeResult, error) {
+func (j *JitoExecutor) execute(ctx context.Context, req model.TradeRequest, build func(context.Context, model.TradeRequest) (BuiltTransaction, error)) (*model.TradeResult, error) {
 	res := &model.TradeResult{
 		Chain:       req.Chain,
 		Token:       req.Token,
@@ -95,11 +119,11 @@ func (j *JitoExecutor) execute(ctx context.Context, req model.TradeRequest, buil
 		return res, nil
 	}
 
-	tx, err := build(ctx, req)
+	built, err := build(ctx, req)
 	if err != nil {
 		return nil, err
 	}
-	bundleID, err := j.sendBundle(ctx, tx)
+	bundleID, err := j.sendBundle(ctx, built.Base64)
 	if err != nil {
 		return nil, err
 	}
@@ -109,7 +133,41 @@ func (j *JitoExecutor) execute(ctx context.Context, req model.TradeRequest, buil
 	}
 	res.BundleID = bundleID
 	res.Signature = status.Signature
+	if j.verifier == nil {
+		return nil, fmt.Errorf("transaction %s landed but no fill verifier is configured; not reporting an unverified fill", status.Signature)
+	}
+	fill, err := j.verifier.VerifyFill(ctx, status.Signature, req.Token, req.Side)
+	if err != nil {
+		return nil, fmt.Errorf("verify fill %s: %w", status.Signature, err)
+	}
+	switch req.Side {
+	case model.SideBuy:
+		if fill.TokenRaw < built.MinOutRaw {
+			return nil, fmt.Errorf("fill %s underfilled: received %d raw token units, quote minimum %d", status.Signature, fill.TokenRaw, built.MinOutRaw)
+		}
+		res.AmountToken = uiAmount(fill.TokenRaw, fill.Decimals)
+		if fill.SOLDelta < 0 {
+			res.AmountSOL = uiAmount(uint64(-fill.SOLDelta), 9)
+		}
+	case model.SideSell:
+		if fill.TokenRaw < built.InRaw {
+			return nil, fmt.Errorf("fill %s sold %d raw token units, order was for %d", status.Signature, fill.TokenRaw, built.InRaw)
+		}
+		res.AmountToken = uiAmount(built.InRaw, fill.Decimals)
+		if fill.SOLDelta > 0 {
+			res.AmountSOL = uiAmount(uint64(fill.SOLDelta), 9)
+		}
+	}
+	if res.AmountToken > 0 {
+		res.PriceUSD = res.AmountSOL / res.AmountToken
+	}
+	res.Verified = true
 	return res, nil
+}
+
+// uiAmount converts base units to whole units.
+func uiAmount(raw uint64, decimals uint8) float64 {
+	return float64(raw) / math.Pow10(int(decimals))
 }
 
 type bundleStatus struct {
