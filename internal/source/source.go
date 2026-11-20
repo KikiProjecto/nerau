@@ -59,8 +59,11 @@ func New(cfg *config.Config, api *APIClient) Set {
 		}
 	}
 	return Set{
-		Market:   &HTTPMarket{api: api, cfg: cfg},
-		Security: &HTTPSecurity{api: api, cfg: cfg},
+		Market: &HTTPMarket{api: api, cfg: cfg},
+		Security: &CompositeSecurity{
+			Report:      &HTTPSecurity{api: api, cfg: cfg},
+			Authorities: &RPCMintSecurity{api: api, endpoint: cfg.Solana.RPCURL},
+		},
 		Bubble:   &HTTPBubble{api: api, cfg: cfg},
 		Virality: &HTTPVirality{api: api, cfg: cfg},
 		Listener: NewSolanaListener(cfg),

@@ -1,6 +1,7 @@
 package source
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -54,7 +55,63 @@ func (c *APIClient) getJSON(ctx context.Context, rawURL string, headers map[stri
 	if res.StatusCode/100 != 2 {
 		return fmt.Errorf("GET %s: HTTP %d", redact(rawURL), res.StatusCode)
 	}
-	return json.NewDecoder(io.LimitReader(res.Body, 1<<20)).Decode(out)
+	return decodeJSONBody(res.Body, out)
+}
+
+// postJSON sends a bounded JSON request and decodes a bounded JSON response.
+// Transport errors intentionally omit their underlying text because it may
+// contain credentials embedded in a provider URL.
+func (c *APIClient) postJSON(ctx context.Context, rawURL string, headers map[string]string, body, out any) error {
+	payload, err := json.Marshal(body)
+	if err != nil {
+		return fmt.Errorf("encode JSON request: %w", err)
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, rawURL, bytes.NewReader(payload))
+	if err != nil {
+		return fmt.Errorf("create POST request: invalid URL")
+	}
+	req.Header.Set("Accept", "application/json")
+	req.Header.Set("Content-Type", "application/json")
+	for k, v := range headers {
+		if v != "" {
+			req.Header.Set(k, v)
+		}
+	}
+	res, err := c.HTTP.Do(req)
+	if err != nil {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		return fmt.Errorf("POST request failed")
+	}
+	defer func() { _ = res.Body.Close() }()
+	if res.StatusCode/100 != 2 {
+		return fmt.Errorf("POST request: HTTP %d", res.StatusCode)
+	}
+	return decodeJSONBody(res.Body, out)
+}
+
+func decodeJSONBody(body io.Reader, out any) error {
+	const maxResponseBytes = 1 << 20
+	data, err := io.ReadAll(io.LimitReader(body, maxResponseBytes+1))
+	if err != nil {
+		return fmt.Errorf("read JSON response: %w", err)
+	}
+	if len(data) > maxResponseBytes {
+		return fmt.Errorf("JSON response exceeds %d bytes", maxResponseBytes)
+	}
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	if err := decoder.Decode(out); err != nil {
+		return err
+	}
+	var trailing any
+	if err := decoder.Decode(&trailing); err != io.EOF {
+		if err == nil {
+			return fmt.Errorf("response contains trailing JSON")
+		}
+		return fmt.Errorf("response contains trailing data")
+	}
+	return nil
 }
 
 // redact strips query strings so keys never reach the logs.

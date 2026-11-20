@@ -13,7 +13,7 @@ KOL wallet buys ──► Redis sliding window ──► trigger (N distinct KOL
                      ┌──────────────┬───────────────┼───────────────┬──────────────┐
                      ▼              ▼               ▼               ▼              │
                   market        security         bubbles        virality           │  (parallel,
-                 (Birdeye)     (RugCheck)      (Bubblemaps)      (X/Dex)           │  one slow
+                 (Birdeye)  (RugCheck + RPC)  (Bubblemaps)      (X/Dex)           │  one slow
                      └──────────────┴───────────────┼───────────────┴──────────────┘  source only
                                                     ▼                              blocks its
                                           deterministic hard gates                 own worker)
@@ -46,7 +46,7 @@ refuses any partial combination. Full inventory: [`PROGRESS.md`](PROGRESS.md).
 | Module | Package | Job |
 | --- | --- | --- |
 | 1 — Ingestion & KOL tracking | `internal/source` (`listener.go`), `internal/store` | `logsSubscribe` per tracked wallet over WebSocket, resolve via `getTransaction` jsonParsed, dedupe by signature, count distinct KOLs in a Redis sorted set |
-| 2 — Parallel analysis | `internal/engine` (`Analyze`) | four pillars in parallel goroutines under one `errgroup` context |
+| 2 — Parallel analysis | `internal/engine` (`Analyze`) | four pillars in parallel goroutines under one `errgroup` context; live security cross-checks mint and freeze authority through public Solana RPC |
 | 3 — Decision & scoring | `internal/engine` (`Score`, gate methods) | deterministic 0–100 score; hard gates reject before the score is read |
 | 4 — Execution | `internal/exec` | Jupiter quote + swap, Jito tip, ed25519 signing, Jito `sendBundle`, `getBundleStatuses`, RPC fill verification |
 | 5 — Telegram | `internal/telegram`, `internal/render` | long polling; `/start`, `/status`, `/settings` (inline keyboard), `/positions`, `/pnl`, `/pause`, `/resume`, `/kol_manage`; PNG PnL cards for exits |
@@ -54,6 +54,22 @@ refuses any partial combination. Full inventory: [`PROGRESS.md`](PROGRESS.md).
 
 Gate policy: missing safety data fails closed. A failed gate cannot be rescued
 by a high score.
+
+Live contract checks now require both RugCheck's risk report and a direct
+`getAccountInfo` read from `SOLANA_RPC_URL`. The RPC read verifies the mint
+account is owned by SPL Token or Token-2022 and reads explicit mint/freeze
+authority values; an RPC error, missing field, unsupported owner, or malformed
+mint response rejects analysis. This cross-check uses the configured Solana
+RPC and requires no additional provider key. Production RPC URLs must use
+HTTPS; HTTP is accepted only for loopback development/tests. Public RPC
+capacity is rate limited, so production operators should monitor their chosen
+endpoint.
+
+This is one no-cost on-chain source improvement, not yet a complete migration
+to a free-only data stack: the existing BubbleMaps and X integrations remain
+configured analysis pillars and may require provider credentials or paid
+access. That migration is not complete. No Xingchi/Codex model call is made by
+the bot; Xingchi Codex is for development work only.
 
 ## Execution path
 

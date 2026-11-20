@@ -1,6 +1,6 @@
 # nerau — current progress
 
-Snapshot: 2026-11-02. Solana-only autonomous memecoin agent in Go 1.27.
+Snapshot: 2026-11-20. Solana-only autonomous memecoin agent in Go 1.27.
 This file records verified state, not intentions. Anything listed as missing is
 not implemented, even if the playbook describes it.
 
@@ -16,6 +16,9 @@ go test ./...    ok — internal/engine, internal/exec, internal/pipeline,
 
 The test suite runs fully offline: Jupiter, Jito, and Solana RPC are replaced
 by `httptest` servers and generated keypairs. No mainnet call has been made.
+
+The current uncommitted RPC-authority change is verified with `go build ./...`,
+`go vet ./...`, `go test ./...`, `gofmt`, and `git diff --check` using Go 1.27.4.
 
 ## Shipped
 
@@ -43,8 +46,13 @@ by `httptest` servers and generated keypairs. No mainnet call has been made.
 
 ### Module 2/3 — analysis, gates, score
 - Four pillars in parallel under one `errgroup`: market (Birdeye, DexScreener
-  fallback), security (RugCheck), bubbles (BubbleMaps), virality (X API v2 +
-  DexScreener boosts).
+  fallback), security (RugCheck plus direct Solana JSON-RPC mint-account
+  verification), bubbles (BubbleMaps), virality (X API v2 + DexScreener
+  boosts).
+- Live security analysis verifies mint and freeze authority from `getAccountInfo`
+  (`jsonParsed`) against legacy SPL Token and Token-2022 mint accounts. Missing,
+  malformed, unsupported, or unavailable chain data rejects analysis. The
+  public RPC path needs no additional provider key.
 - Deterministic hard gates run before scoring; a failed gate cannot be rescued
   by score.
 - Weights: KOL 30, volume 20, bubbles 30, virality 20. Threshold default 85.
@@ -198,11 +206,14 @@ Ordered by what blocks a hardened live run.
    only priority mechanism. No field was invented to fill the gap.
 8. **HTTP mappings unverified live.** `internal/source/http.go` follows
    documented vendor shapes but has not been exercised with real API keys.
-9. **Single-instance state.** Cooldown and trigger window are in-process. More
+9. **Public RPC capacity.** The new authority check depends on the configured
+   `SOLANA_RPC_URL` rate limits; use a suitable endpoint for production and
+   monitor RPC failures. No paid provider is required by this code path.
+10. **Single-instance state.** Cooldown and trigger window are in-process. More
    than one bot on the same Redis needs a `SETNX` lock.
-10. **One WebSocket for all wallets.** Large wallet sets want sharding or a
+11. **One WebSocket for all wallets.** Large wallet sets want sharding or a
     Yellowstone gRPC stream.
-11. **No live-run telemetry or alerting beyond Telegram.** No metrics endpoint,
+12. **No live-run telemetry or alerting beyond Telegram.** No metrics endpoint,
     no dashboards, no alert dedupe.
 
 ## Chain boundary
