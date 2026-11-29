@@ -167,16 +167,205 @@ func TestTokenTotalSumsAccountsAndSkipsOtherOwners(t *testing.T) {
 		return &rpc.UiTokenAmount{Amount: raw, Decimals: 6}
 	}
 	balances := []rpc.TokenBalance{
-		{Owner: &wallet, Mint: mint, UiTokenAmount: amount("100")},
-		{Owner: &wallet, Mint: mint, UiTokenAmount: amount("250")},
-		{Owner: &other, Mint: mint, UiTokenAmount: amount("999")},
-		{Mint: mint, UiTokenAmount: amount("777")},
+		{AccountIndex: 0, Owner: &wallet, Mint: mint, UiTokenAmount: amount("100")},
+		{AccountIndex: 1, Owner: &wallet, Mint: mint, UiTokenAmount: amount("250")},
+		{AccountIndex: 2, Owner: &other, Mint: mint, UiTokenAmount: amount("999")},
+		{AccountIndex: 3, Mint: other, UiTokenAmount: amount("777")},
 	}
-	total, decimals, found, err := tokenTotal(balances, wallet, mint)
+	observation, err := tokenTotal(balances, wallet, mint)
 	if err != nil {
 		t.Fatalf("tokenTotal: %v", err)
 	}
-	if !found || total != 350 || decimals != 6 {
-		t.Errorf("tokenTotal = %d/%d/%v, want 350/6/true", total, decimals, found)
+	if !observation.walletKnown || !observation.mintKnown || observation.total != 350 || observation.decimals != 6 {
+		t.Errorf("tokenTotal = %+v, want 350/6/known mint and wallet", observation)
+	}
+}
+
+func TestTokenTotalRejectsAmbiguousBalances(t *testing.T) {
+	wallet, mint := solana.PublicKey{1}, solana.PublicKey{2}
+	for _, reversed := range []bool{false, true} {
+		for _, kind := range []string{"decimals", "foreign owner decimals", "duplicate account", "noncanonical amount", "missing owner", "missing amount", "overflow"} {
+			t.Run(fmt.Sprintf("%s/reversed=%t", kind, reversed), func(t *testing.T) {
+				balances := []rpc.TokenBalance{
+					{AccountIndex: 1, Owner: &wallet, Mint: mint, UiTokenAmount: &rpc.UiTokenAmount{Amount: "100", Decimals: 6}},
+					{AccountIndex: 2, Owner: &wallet, Mint: mint, UiTokenAmount: &rpc.UiTokenAmount{Amount: "250", Decimals: 6}},
+				}
+				switch kind {
+				case "decimals":
+					balances[1].UiTokenAmount.Decimals = 9
+				case "foreign owner decimals":
+					other := solana.PublicKey{4}
+					balances[1].Owner = &other
+					balances[1].UiTokenAmount.Decimals = 9
+				case "duplicate account":
+					balances[1].AccountIndex = 1
+				case "noncanonical amount":
+					balances[1].UiTokenAmount.Amount = "0250"
+				case "missing owner":
+					balances[1].Owner = nil
+				case "missing amount":
+					balances[1].UiTokenAmount = nil
+				case "overflow":
+					balances[1].UiTokenAmount.Amount = "18446744073709551615"
+				}
+				if reversed {
+					balances[0], balances[1] = balances[1], balances[0]
+				}
+				observation, err := tokenTotal(balances, wallet, mint)
+				if err == nil || observation != (tokenBalanceObservation{}) {
+					t.Fatalf("ambiguous balances produced usable totals: %+v, %v", observation, err)
+				}
+			})
+		}
+	}
+}
+
+func TestVerifyRequiresConsistentTokenDecimals(t *testing.T) {
+	wallet, key := newTestWallet(t)
+	mint := solana.PublicKey{3}
+	tx := signedTx(t, wallet, key)
+	for _, side := range []model.Side{model.SideBuy, model.SideSell} {
+		for _, conflict := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/conflict=%t", side, conflict), func(t *testing.T) {
+				pre, post := "0", "5"
+				if side == model.SideSell {
+					pre, post = post, pre
+				}
+				postDecimals := 0
+				if conflict {
+					postDecimals = 6
+				}
+				meta := fmt.Sprintf(`{"err":null,"fee":0,"preBalances":[100],"postBalances":[90],
+					"preTokenBalances":[{"accountIndex":1,"owner":"%s","mint":"%s","uiTokenAmount":{"amount":"%s","decimals":0}}],
+					"postTokenBalances":[{"accountIndex":1,"owner":"%s","mint":"%s","uiTokenAmount":{"amount":"%s","decimals":%d}}]}`,
+					wallet, mint, pre, wallet, mint, post, postDecimals)
+				srv, sig := verifyServer(t, tx, meta)
+				defer srv.Close()
+				v, err := NewRPCVerifier(srv.URL, wallet.String())
+				if err != nil {
+					t.Fatal(err)
+				}
+				fill, err := v.VerifyFill(context.Background(), sig, mint.String(), side)
+				if conflict {
+					if err == nil || fill != (Fill{}) || !strings.Contains(err.Error(), "decimals") {
+						t.Fatalf("conflicting decimals accepted: %+v %v", fill, err)
+					}
+				} else if err != nil || fill.Decimals != 0 || fill.TokenRaw != 5 {
+					t.Fatalf("consistent zero decimals refused: %+v %v", fill, err)
+				}
+			})
+		}
+	}
+}
+
+func TestVerifyTokenAccountCreationAndClosure(t *testing.T) {
+	wallet, key := newTestWallet(t)
+	mint := solana.PublicKey{3}
+	tx := signedTx(t, wallet, key)
+	for _, side := range []model.Side{model.SideBuy, model.SideSell} {
+		t.Run(string(side), func(t *testing.T) {
+			balances := fmt.Sprintf(`[{"accountIndex":1,"owner":"%s","mint":"%s","uiTokenAmount":{"amount":"5","decimals":0}}]`, wallet, mint)
+			pre, post := "[]", balances
+			if side == model.SideSell {
+				pre, post = balances, "[]"
+			}
+			meta := fmt.Sprintf(`{"err":null,"fee":0,"preBalances":[100],"postBalances":[90],"preTokenBalances":%s,"postTokenBalances":%s}`, pre, post)
+			srv, sig := verifyServer(t, tx, meta)
+			defer srv.Close()
+			v, err := NewRPCVerifier(srv.URL, wallet.String())
+			if err != nil {
+				t.Fatal(err)
+			}
+			fill, err := v.VerifyFill(context.Background(), sig, mint.String(), side)
+			if err != nil || fill.TokenRaw != 5 || fill.Decimals != 0 {
+				t.Fatalf("valid one-sided account history refused: %+v %v", fill, err)
+			}
+		})
+	}
+}
+
+func TestVerifyForeignOwnerMintDecimalsRemainBinding(t *testing.T) {
+	wallet, key := newTestWallet(t)
+	other, mint := solana.PublicKey{4}, solana.PublicKey{3}
+	tx := signedTx(t, wallet, key)
+	for _, side := range []model.Side{model.SideBuy, model.SideSell} {
+		for _, conflict := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/conflict=%t", side, conflict), func(t *testing.T) {
+				preOwner, postOwner := other, wallet
+				preAmount, postAmount := "0", "5"
+				if side == model.SideSell {
+					preOwner, postOwner = wallet, other
+					preAmount, postAmount = "5", "0"
+				}
+				postDecimals := 0
+				if conflict {
+					postDecimals = 6
+				}
+				meta := fmt.Sprintf(`{"err":null,"fee":0,"preBalances":[100],"postBalances":[90],
+					"preTokenBalances":[{"accountIndex":1,"owner":"%s","mint":"%s","uiTokenAmount":{"amount":"%s","decimals":0}}],
+					"postTokenBalances":[{"accountIndex":2,"owner":"%s","mint":"%s","uiTokenAmount":{"amount":"%s","decimals":%d}}]}`,
+					preOwner, mint, preAmount, postOwner, mint, postAmount, postDecimals)
+				srv, sig := verifyServer(t, tx, meta)
+				defer srv.Close()
+				v, err := NewRPCVerifier(srv.URL, wallet.String())
+				if err != nil {
+					t.Fatal(err)
+				}
+				fill, err := v.VerifyFill(context.Background(), sig, mint.String(), side)
+				if conflict {
+					if err == nil || fill != (Fill{}) || !strings.Contains(err.Error(), "decimals") {
+						t.Fatalf("foreign-owner decimal contradiction accepted: %+v %v", fill, err)
+					}
+				} else if err != nil || fill.Decimals != 0 || fill.TokenRaw != 5 {
+					t.Fatalf("consistent foreign-owner mint facts refused: %+v %v", fill, err)
+				}
+			})
+		}
+	}
+}
+
+func TestVerifyBindsReturnedSignatureAndMessage(t *testing.T) {
+	wallet, key := newTestWallet(t)
+	mint := solana.PublicKey{3}
+	original := signedTx(t, wallet, key)
+	encoded, err := original.ToBase64()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, change := range []string{"requested signature", "message", "signature", "extra signature", "matching"} {
+		t.Run(change, func(t *testing.T) {
+			tx, err := solana.TransactionFromBase64(encoded)
+			if err != nil {
+				t.Fatal(err)
+			}
+			requested := original.Signatures[0].String()
+			switch change {
+			case "requested signature":
+				requested = (solana.Signature{1}).String()
+			case "message":
+				tx.Message.RecentBlockhash[0]++
+			case "signature":
+				tx.Signatures[0][0]++
+				requested = tx.Signatures[0].String()
+			case "extra signature":
+				tx.Signatures = append(tx.Signatures, tx.Signatures[0])
+			}
+			meta := fmt.Sprintf(`{"err":null,"fee":0,"preBalances":[100],"postBalances":[90],"preTokenBalances":[],
+				"postTokenBalances":[{"accountIndex":1,"owner":"%s","mint":"%s","uiTokenAmount":{"amount":"5","decimals":0}}]}`, wallet, mint)
+			srv, _ := verifyServer(t, tx, meta)
+			defer srv.Close()
+			v, err := NewRPCVerifier(srv.URL, wallet.String())
+			if err != nil {
+				t.Fatal(err)
+			}
+			fill, err := v.VerifyFill(context.Background(), requested, mint.String(), model.SideBuy)
+			if change == "matching" {
+				if err != nil || fill.TokenRaw != 5 {
+					t.Fatalf("matching signed message refused: %+v %v", fill, err)
+				}
+			} else if err == nil || fill != (Fill{}) || !strings.Contains(err.Error(), "signature") {
+				t.Fatalf("substituted signature/message accepted: %+v %v", fill, err)
+			}
+		})
 	}
 }

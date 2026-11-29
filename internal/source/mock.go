@@ -28,17 +28,25 @@ func fraction(token string, salt uint64) float64 {
 // default gates pass.
 type MockMarket struct{}
 
+// MockNativePrice is synthetic, just like every explicitly selected mock.
+type MockNativePrice struct{}
+
+func (MockNativePrice) SOLUSD(context.Context) (*model.NativePrice, error) {
+	return &model.NativePrice{USDPerSOL: 150, ObservedAt: time.Now().UTC().Truncate(time.Microsecond)}, nil
+}
+
 // Metrics implements MarketSource.
 func (MockMarket) Metrics(_ context.Context, token string, chain model.Chain) (*model.MarketMetrics, error) {
 	age := time.Duration(fraction(token, 1)*90+5) * time.Minute
 	return &model.MarketMetrics{
-		Token:         token,
-		Chain:         chain,
+		Token: token,
+		Chain: chain,
+		Name:  "Synthetic fixture", Symbol: "MOCK", Source: "synthetic_mock", ObservedAt: time.Now().UTC(),
+		AgeBasis: "synthetic", LiquidityScope: "synthetic_pool",
 		CreatedAt:     time.Now().Add(-age),
 		LiquidityUSD:  45_000 + fraction(token, 2)*180_000,
 		Volume5mUSD:   90_000 + fraction(token, 3)*400_000,
-		PrevVolumeUSD: 20_000 + fraction(token, 4)*30_000,
-		LPLockedPct:   92 + fraction(token, 5)*7,
+		PrevVolumeUSD: model.Ptr(20_000 + fraction(token, 4)*30_000),
 		PriceUSD:      0.00012 + fraction(token, 6)*0.001,
 	}, nil
 }
@@ -50,12 +58,12 @@ type MockSecurity struct{}
 func (MockSecurity) Check(_ context.Context, token string, _ model.Chain) (*model.SecurityReport, error) {
 	devHold := 1 + fraction(token, 10)*4
 	return &model.SecurityReport{
-		MintRevoked:   true,
-		FreezeRevoked: true,
-		Honeypot:      false,
-		BuyTaxPct:     1,
-		SellTaxPct:    1,
-		LPLockedPct:   95,
+		MintRevoked:   model.Ptr(true),
+		FreezeRevoked: model.Ptr(true),
+		Honeypot:      model.Ptr(false),
+		BuyTaxPct:     model.Ptr(1.0),
+		SellTaxPct:    model.Ptr(1.0),
+		LPLockedPct:   model.Ptr(95.0),
 		DevHoldPct:    &devHold,
 	}, nil
 }
@@ -66,10 +74,13 @@ type MockBubble struct{}
 // Analyze implements BubbleSource.
 func (MockBubble) Analyze(_ context.Context, token string, _ model.Chain) (*model.BubbleReport, error) {
 	return &model.BubbleReport{
-		Top10Pct:      8 + fraction(token, 7)*8,
-		InsiderPct:    1 + fraction(token, 8)*3,
-		MaxClusterPct: 4 + fraction(token, 9)*7,
+		Top10Pct:      model.Ptr(8 + fraction(token, 7)*8),
+		InsiderPct:    model.Ptr(1 + fraction(token, 8)*3),
+		MaxClusterPct: model.Ptr(4 + fraction(token, 9)*7),
 		ClusterCount:  3,
+		HolderCount:   model.Ptr(1000),
+		ObservedAt:    time.Now().UTC(),
+		SupplyRaw:     "1000000000000", SupplyDecimals: model.Ptr(6),
 	}, nil
 }
 
@@ -79,8 +90,8 @@ type MockVirality struct{}
 // Signal implements ViralitySource.
 func (MockVirality) Signal(_ context.Context, token string, _ model.Chain) (*model.ViralityReport, error) {
 	return &model.ViralityReport{
-		Mentions15m: 25 + int(fraction(token, 10)*60),
-		DexPaid:     fraction(token, 11) > 0.5,
+		Mentions15m: model.Ptr(25 + int(fraction(token, 10)*60)),
+		DexPaid:     model.Ptr(fraction(token, 11) > 0.5),
 	}, nil
 }
 

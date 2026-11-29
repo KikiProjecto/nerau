@@ -1,17 +1,21 @@
-// Package exec implements Module 4: raw transaction submission through a
-// private order flow (Jito bundles on Solana, Flashbots on EVM) instead of a
-// public DEX router.
+// Package exec implements Module 4: Solana transaction submission through
+// Jito bundles, with fill accounting verified from chain balance deltas.
 package exec
 
 import (
 	"bytes"
 	"context"
+	"crypto/ed25519"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"log/slog"
 	"math"
 	"net/http"
+	"strings"
 	"time"
+
+	"github.com/gagliardetto/solana-go"
 
 	"nerau/internal/config"
 	"nerau/internal/model"
@@ -33,10 +37,11 @@ type TxBuilder interface {
 
 // Fill is the on-chain result of a landed transaction.
 type Fill struct {
-	TokenRaw uint64 // base units credited (buy) or debited (sell)
-	Decimals uint8
-	SOLDelta int64 // fee payer lamport change, signed
-	Slot     uint64
+	TokenRaw      uint64 // base units credited (buy) or debited (sell)
+	Decimals      uint8
+	SOLDelta      int64 // fee payer lamport change, signed
+	Slot          uint64
+	MessageDigest string
 }
 
 // FillVerifier reads the landed transaction and reports the wallet's balance
@@ -71,8 +76,7 @@ type JitoExecutor struct {
 
 // NewJitoExecutor builds the executor. A nil builder falls back to
 // UnimplementedBuilder, which keeps dry-run safe and live trading loud. A nil
-// verifier makes live execution fail after landing instead of reporting an
-// unverified fill.
+// verifier refuses live execution before submission.
 func NewJitoExecutor(cfg *config.Config, builder TxBuilder, verifier FillVerifier) *JitoExecutor {
 	if builder == nil {
 		builder = UnimplementedBuilder{}
@@ -96,76 +100,143 @@ func (j *JitoExecutor) Sell(ctx context.Context, req model.TradeRequest) (*model
 }
 
 func (j *JitoExecutor) execute(ctx context.Context, req model.TradeRequest, build func(context.Context, model.TradeRequest) (BuiltTransaction, error)) (*model.TradeResult, error) {
-	res := &model.TradeResult{
-		Chain:       req.Chain,
-		Token:       req.Token,
-		Side:        req.Side,
-		AmountSOL:   req.AmountSOL,
-		AmountToken: req.AmountToken,
-		PriceUSD:    req.PriceUSD,
-		TipSOL:      req.TipSOL,
-		Simulated:   j.cfg.Trade.DryRun,
-		At:          time.Now().UTC(),
+	if req.Chain != model.ChainSolana || (req.Side != model.SideBuy && req.Side != model.SideSell) {
+		return nil, fmt.Errorf("invalid Solana trade intent")
 	}
-	if res.AmountToken <= 0 && res.PriceUSD > 0 {
-		res.AmountToken = res.AmountSOL / res.PriceUSD
+	// Freeze the observation before building. A slow confirmation must not
+	// silently change the rate or its timestamp on the resulting receipt.
+	var quote *model.NativePrice
+	if err := req.USDQuote.Validate(time.Now().UTC(), config.NativePriceMaxAge); err != nil {
+		if req.Side == model.SideBuy {
+			return nil, fmt.Errorf("buy accounting: %w", err)
+		}
+	} else {
+		copy := *req.USDQuote
+		quote = &copy
 	}
-	if res.PriceUSD <= 0 && res.AmountToken > 0 {
-		res.PriceUSD = res.AmountSOL / res.AmountToken
-	}
+	req.USDQuote = quote
 	if j.cfg.Trade.DryRun {
-		res.Signature = "dryrun-" + req.Token
+		res, err := simulatedResult(req, "dryrun-")
+		if err != nil {
+			return nil, err
+		}
 		slog.Info("dry-run execution", "side", req.Side, "token", req.Token, "amount_sol", req.AmountSOL)
 		return res, nil
+	}
+	if j.verifier == nil {
+		return nil, fmt.Errorf("no fill verifier configured; refusing to submit")
 	}
 
 	built, err := build(ctx, req)
 	if err != nil {
 		return nil, err
 	}
+	if built.InRaw == 0 || (req.Side == model.SideBuy && built.MinOutRaw == 0) {
+		return nil, fmt.Errorf("transaction builder returned missing fill bounds")
+	}
+	binding, err := bindSignedTransaction(built.Base64)
+	if err != nil || binding.payer.String() != j.cfg.Trade.SubWallet {
+		return nil, fmt.Errorf("transaction builder returned an invalid signed transaction identity")
+	}
+	if req.Side == model.SideBuy {
+		if err := quote.Validate(time.Now().UTC(), config.NativePriceMaxAge); err != nil {
+			return nil, fmt.Errorf("buy accounting before submission: %w", err)
+		}
+	}
 	bundleID, err := j.sendBundle(ctx, built.Base64)
 	if err != nil {
-		return nil, err
+		return nil, &UncertainOutcome{Signature: binding.signature, Cause: err}
 	}
 	status, err := j.awaitBundle(ctx, bundleID)
 	if err != nil {
-		return nil, err
+		return nil, &UncertainOutcome{BundleID: bundleID, Signature: binding.signature, Cause: err}
 	}
-	res.BundleID = bundleID
-	res.Signature = status.Signature
-	if j.verifier == nil {
-		return nil, fmt.Errorf("transaction %s landed but no fill verifier is configured; not reporting an unverified fill", status.Signature)
+	unverified := func(cause error) (*model.TradeResult, error) {
+		return nil, &UncertainOutcome{BundleID: bundleID, Signature: binding.signature, Cause: cause}
 	}
-	fill, err := j.verifier.VerifyFill(ctx, status.Signature, req.Token, req.Side)
+	if status.Signature != binding.signature {
+		return unverified(fmt.Errorf("bundle status does not match the submitted transaction signature"))
+	}
+	fill, err := j.verifier.VerifyFill(ctx, binding.signature, req.Token, req.Side)
 	if err != nil {
-		return nil, fmt.Errorf("verify fill %s: %w", status.Signature, err)
+		return unverified(fmt.Errorf("verify fill: %w", err))
+	}
+	if fill.MessageDigest != binding.messageDigest {
+		return unverified(fmt.Errorf("fill does not match the submitted transaction message"))
+	}
+	res := &model.TradeResult{
+		Chain: req.Chain, Token: req.Token, Side: req.Side,
+		BundleID: bundleID, Signature: status.Signature, TipSOL: req.TipSOL,
+		At: time.Now().UTC(),
+	}
+	if fill.TokenRaw == 0 {
+		return unverified(fmt.Errorf("fill moved no tokens"))
 	}
 	switch req.Side {
 	case model.SideBuy:
 		if fill.TokenRaw < built.MinOutRaw {
-			return nil, fmt.Errorf("fill %s underfilled: received %d raw token units, quote minimum %d", status.Signature, fill.TokenRaw, built.MinOutRaw)
+			return unverified(fmt.Errorf("underfilled: received %d raw token units, quote minimum %d", fill.TokenRaw, built.MinOutRaw))
 		}
 		res.AmountToken = uiAmount(fill.TokenRaw, fill.Decimals)
-		if fill.SOLDelta < 0 {
-			res.AmountSOL = uiAmount(uint64(-fill.SOLDelta), 9)
+		if fill.SOLDelta >= 0 {
+			return unverified(fmt.Errorf("no verified SOL debit for buy"))
 		}
+		res.AmountSOL = -float64(fill.SOLDelta) / 1e9
 	case model.SideSell:
-		if fill.TokenRaw < built.InRaw {
-			return nil, fmt.Errorf("fill %s sold %d raw token units, order was for %d", status.Signature, fill.TokenRaw, built.InRaw)
+		if fill.TokenRaw != built.InRaw {
+			return unverified(fmt.Errorf("sold %d raw token units, order was for %d", fill.TokenRaw, built.InRaw))
 		}
-		res.AmountToken = uiAmount(built.InRaw, fill.Decimals)
-		// Proceeds come from the chain, never from the quote: a sell that nets
-		// no SOL must not book the estimate as realised.
-		res.AmountSOL = 0
-		if fill.SOLDelta > 0 {
-			res.AmountSOL = uiAmount(uint64(fill.SOLDelta), 9)
-		}
+		res.AmountToken = uiAmount(fill.TokenRaw, fill.Decimals)
+		// Preserve negative net proceeds too: fees can exceed a dust sale.
+		res.AmountSOL = float64(fill.SOLDelta) / 1e9
 	}
-	if res.AmountToken > 0 {
-		res.PriceUSD = res.AmountSOL / res.AmountToken
+	res.PriceSOL = res.AmountSOL / res.AmountToken
+	if err := res.ValidateNative(); err != nil {
+		return unverified(err)
+	}
+	if err := res.ValueUSD(quote); err != nil {
+		// The fill already happened. Keep its verified native accounting even
+		// if a USD mark cannot be represented; never substitute a request price.
+		slog.Warn("fill USD valuation unavailable", "token", req.Token)
 	}
 	res.Verified = true
 	return res, nil
+}
+
+type transactionBinding struct {
+	signature     string
+	messageDigest string
+	payer         solana.PublicKey
+}
+
+func bindSignedTransaction(encoded string) (transactionBinding, error) {
+	if len(encoded) > base64.StdEncoding.EncodedLen(stageWireLimit) {
+		return transactionBinding{}, fmt.Errorf("signed transaction exceeds the local decode limit")
+	}
+	raw, err := base64.StdEncoding.Strict().DecodeString(encoded)
+	if err != nil || len(raw) == 0 || base64.StdEncoding.EncodeToString(raw) != encoded {
+		return transactionBinding{}, fmt.Errorf("signed transaction encoding is not canonical")
+	}
+	tx, err := solana.TransactionFromBase64(encoded)
+	if err != nil {
+		return transactionBinding{}, fmt.Errorf("signed transaction cannot be decoded")
+	}
+	canonical, err := tx.MarshalBinary()
+	if err != nil || !bytes.Equal(raw, canonical) {
+		return transactionBinding{}, fmt.Errorf("signed transaction bytes are not canonical")
+	}
+	return bindTransaction(tx)
+}
+
+func bindTransaction(tx *solana.Transaction) (transactionBinding, error) {
+	if tx == nil || len(tx.Message.AccountKeys) == 0 || tx.Message.Header.NumRequiredSignatures != 1 || len(tx.Signatures) != 1 {
+		return transactionBinding{}, fmt.Errorf("transaction signature count is invalid")
+	}
+	message, err := tx.Message.MarshalBinary()
+	if err != nil || !ed25519.Verify(ed25519.PublicKey(tx.Message.AccountKeys[0][:]), message, tx.Signatures[0][:]) {
+		return transactionBinding{}, fmt.Errorf("transaction signature does not authenticate its message")
+	}
+	return transactionBinding{signature: tx.Signatures[0].String(), messageDigest: stageMessageDigest(string(message)), payer: tx.Message.AccountKeys[0]}, nil
 }
 
 // uiAmount converts base units to whole units.
@@ -249,11 +320,17 @@ func (j *JitoExecutor) bundleStatus(ctx context.Context, bundleID string) (bundl
 	if len(body.Result.Value) == 0 {
 		return bundleStatus{}, nil // still pending
 	}
+	if len(body.Result.Value) != 1 {
+		return bundleStatus{}, fmt.Errorf("bundle status returned multiple bundle results")
+	}
 	v := body.Result.Value[0]
 	if failure := bundleFailure(v.Err); failure != "" {
 		return bundleStatus{}, fmt.Errorf("bundle %s landed with error: %s", bundleID, failure)
 	}
 	out := bundleStatus{ConfirmationStatus: v.ConfirmationStatus}
+	if len(v.Transactions) > 1 {
+		return bundleStatus{}, fmt.Errorf("bundle status returned multiple transaction signatures")
+	}
 	if len(v.Transactions) > 0 {
 		out.Signature = v.Transactions[0]
 	}
@@ -282,7 +359,7 @@ func (j *JitoExecutor) sendBundle(ctx context.Context, base64Tx string) (string,
 		"jsonrpc": "2.0",
 		"id":      1,
 		"method":  "sendBundle",
-		"params":  []any{[]string{base64Tx}},
+		"params":  []any{[]string{base64Tx}, map[string]string{"encoding": "base64"}},
 	})
 	if err != nil {
 		return "", err
@@ -310,7 +387,14 @@ func (j *JitoExecutor) sendBundle(ctx context.Context, base64Tx string) (string,
 	if body.Error != nil {
 		return "", fmt.Errorf("jito sendBundle: %s", body.Error.Message)
 	}
-	return body.Result, nil
+	bundleID := strings.TrimSpace(body.Result)
+	if bundleID == "" {
+		return "", fmt.Errorf("jito sendBundle: missing bundle ID")
+	}
+	if bundleID != body.Result {
+		return "", fmt.Errorf("jito sendBundle: malformed bundle ID")
+	}
+	return bundleID, nil
 }
 
 // MockExecutor records intents without touching the network. It is the
@@ -319,23 +403,41 @@ type MockExecutor struct{}
 
 // Buy implements the pipeline's executor contract.
 func (MockExecutor) Buy(_ context.Context, req model.TradeRequest) (*model.TradeResult, error) {
-	return mockResult(req), nil
+	return simulatedResult(req, "mock-")
 }
 
 // Sell implements the pipeline's executor contract.
 func (MockExecutor) Sell(_ context.Context, req model.TradeRequest) (*model.TradeResult, error) {
-	return mockResult(req), nil
+	return simulatedResult(req, "mock-")
 }
 
-func mockResult(req model.TradeRequest) *model.TradeResult {
+// simulatedResult estimates spot quantities with an explicit conversion. Fees,
+// slippage and account rent are not modelled; it can never be a verified fill.
+func simulatedResult(req model.TradeRequest, prefix string) (*model.TradeResult, error) {
+	if req.Chain != model.ChainSolana || !model.Finite(req.PriceUSD) || req.PriceUSD <= 0 {
+		return nil, fmt.Errorf("simulation requires a positive Solana token USD price")
+	}
+	if err := req.USDQuote.Validate(time.Now().UTC(), config.NativePriceMaxAge); err != nil {
+		return nil, fmt.Errorf("simulation accounting: %w", err)
+	}
 	res := &model.TradeResult{
 		Chain: req.Chain, Token: req.Token, Side: req.Side,
-		Signature: "mock-" + req.Token, AmountSOL: req.AmountSOL,
-		AmountToken: req.AmountToken, PriceUSD: req.PriceUSD,
-		TipSOL: req.TipSOL, Simulated: true, At: time.Now().UTC(),
+		Signature: prefix + req.Token,
+		TipSOL:    req.TipSOL, Simulated: true, At: time.Now().UTC(),
 	}
-	if res.AmountToken <= 0 && res.PriceUSD > 0 {
-		res.AmountToken = res.AmountSOL / res.PriceUSD
+	switch req.Side {
+	case model.SideBuy:
+		res.AmountSOL = req.AmountSOL
+		res.AmountToken = req.AmountSOL * req.USDQuote.USDPerSOL / req.PriceUSD
+	case model.SideSell:
+		res.AmountToken = req.AmountToken
+		res.AmountSOL = req.AmountToken * req.PriceUSD / req.USDQuote.USDPerSOL
+	default:
+		return nil, fmt.Errorf("unknown simulated trade side")
 	}
-	return res
+	res.PriceSOL = res.AmountSOL / res.AmountToken
+	if err := res.ValueUSD(req.USDQuote); err != nil {
+		return nil, err
+	}
+	return res, nil
 }

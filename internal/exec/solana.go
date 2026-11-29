@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -22,9 +23,12 @@ import (
 
 const jupiterTimeout = 15 * time.Second
 
-// SolanaBuilder quotes swaps on Jupiter for the configured wallet, has Jupiter
-// add the Jito tip to the transaction, and signs it with TRADE_PRIVATE_KEY.
-// Nothing here broadcasts; the executor submits the result as a bundle.
+var errJupiterV1IntentUnavailable = errors.New("Jupiter V1 assembled transaction refused: deterministic intent validation unavailable")
+
+// SolanaBuilder quotes swaps on Jupiter for the configured wallet and has
+// Jupiter add the Jito tip to the assembled transaction. Signing is currently
+// refused until deterministic transaction-intent validation is implemented;
+// nothing here broadcasts, and the executor submits only a validated result.
 type SolanaBuilder struct {
 	cfg     *config.Config
 	http    *http.Client
@@ -55,20 +59,31 @@ func NewSolanaBuilder(cfg *config.Config) (*SolanaBuilder, error) {
 func newSolanaBuilder(cfg *config.Config, wallet solana.PublicKey, key solana.PrivateKey, client *rpc.Client) *SolanaBuilder {
 	b := &SolanaBuilder{
 		cfg:     cfg,
-		http:    &http.Client{Timeout: jupiterTimeout},
+		http:    builderHTTPClient(jupiterTimeout),
 		rpc:     client,
 		wallet:  wallet,
 		key:     key,
 		balance: &BalanceReader{rpc: client, wallet: wallet},
 	}
 	if cfg.Trade.JitoTipFloorURL != "" {
-		b.fees = &tipFloorOracle{http: &http.Client{Timeout: tipFloorTimeout}, url: cfg.Trade.JitoTipFloorURL}
+		b.fees = &tipFloorOracle{http: builderHTTPClient(tipFloorTimeout), url: cfg.Trade.JitoTipFloorURL}
 	}
 	return b
 }
 
+func builderHTTPClient(timeout time.Duration) *http.Client {
+	return &http.Client{
+		Timeout: timeout,
+		// Custom credentials and request bodies must not follow redirects.
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+	}
+}
+
 // BuildBuy swaps SOL for req.Token.
 func (b *SolanaBuilder) BuildBuy(ctx context.Context, req model.TradeRequest) (BuiltTransaction, error) {
+	if err := validateSwapParameters(req.SlippagePct, req.TipSOL); err != nil {
+		return BuiltTransaction{}, err
+	}
 	lamports, err := toRaw(req.AmountSOL, 9, "TRADE_AMOUNT_SOL")
 	if err != nil {
 		return BuiltTransaction{}, err
@@ -98,6 +113,9 @@ func (b *SolanaBuilder) BuildBuy(ctx context.Context, req model.TradeRequest) (B
 // requested size is ignored so a stale ledger quantity cannot ask the chain for
 // tokens that are not there.
 func (b *SolanaBuilder) BuildSell(ctx context.Context, req model.TradeRequest) (BuiltTransaction, error) {
+	if err := validateSwapParameters(req.SlippagePct, req.TipSOL); err != nil {
+		return BuiltTransaction{}, err
+	}
 	mint, err := solana.PublicKeyFromBase58(req.Token)
 	if err != nil {
 		return BuiltTransaction{}, fmt.Errorf("token %q is not a Solana mint: %w", req.Token, err)
@@ -132,6 +150,9 @@ type jupiterQuote struct {
 // multiplied by 100 to compare with the percent limit. The raw body is
 // returned because Jupiter needs fields the builder does not model.
 func (b *SolanaBuilder) quote(ctx context.Context, inputMint, outputMint string, amount uint64, slippagePct float64) (jupiterQuote, json.RawMessage, error) {
+	if err := validateSwapParameters(slippagePct, 0); err != nil {
+		return jupiterQuote{}, nil, err
+	}
 	params := url.Values{}
 	params.Set("inputMint", inputMint)
 	params.Set("outputMint", outputMint)
@@ -153,6 +174,9 @@ func (b *SolanaBuilder) quote(ctx context.Context, inputMint, outputMint string,
 	if err != nil {
 		return jupiterQuote{}, nil, fmt.Errorf("jupiter quote price impact %q: %w", quote.PriceImpactPct, err)
 	}
+	if !model.Finite(impact) || impact < 0 || !model.Finite(impact*100) {
+		return jupiterQuote{}, nil, fmt.Errorf("jupiter quote price impact must be finite and nonnegative")
+	}
 	if impactPct := impact * 100; impactPct > b.cfg.Trade.MaxPriceImpactPct {
 		return jupiterQuote{}, nil, fmt.Errorf("quote price impact %.2f%% exceeds limit %.2f%%", impactPct, b.cfg.Trade.MaxPriceImpactPct)
 	}
@@ -161,6 +185,9 @@ func (b *SolanaBuilder) quote(ctx context.Context, inputMint, outputMint string,
 
 // swap builds and signs the transaction.
 func (b *SolanaBuilder) swap(ctx context.Context, rawQuote json.RawMessage, tipSOL float64) (BuiltTransaction, error) {
+	if err := validateSwapParameters(0, tipSOL); err != nil {
+		return BuiltTransaction{}, err
+	}
 	payload := map[string]any{
 		"quoteResponse":             rawQuote,
 		"userPublicKey":             b.wallet.String(),
@@ -234,8 +261,10 @@ func (b *SolanaBuilder) tipLamports(ctx context.Context, tipSOL float64) (uint64
 	return floor, nil
 }
 
-// sign refuses a transaction that was not built for this wallet and requires
-// exactly one signer, then signs the message with TRADE_PRIVATE_KEY.
+// sign checks basic message structure, then refuses until Jupiter's assembled
+// V1 message has a deterministic intent verifier. Payer and signer-count
+// checks alone do not prove route mints, token-account authorities,
+// debit/output bounds, fees, lookup-table keys, or blockhash freshness.
 func (b *SolanaBuilder) sign(encoded string) (string, error) {
 	tx, err := solana.TransactionFromBase64(encoded)
 	if err != nil {
@@ -247,15 +276,13 @@ func (b *SolanaBuilder) sign(encoded string) (string, error) {
 	if n := tx.Message.Header.NumRequiredSignatures; n != 1 {
 		return "", fmt.Errorf("jupiter transaction requires %d signers, want exactly 1", n)
 	}
-	if _, err := tx.Sign(func(key solana.PublicKey) *solana.PrivateKey {
-		if key.Equals(b.wallet) {
-			return &b.key
-		}
-		return nil
-	}); err != nil {
-		return "", fmt.Errorf("sign jupiter transaction: %w", err)
+	if tx.Message.RecentBlockhash == (solana.Hash{}) {
+		return "", fmt.Errorf("jupiter transaction has a zero recent blockhash")
 	}
-	return tx.ToBase64()
+	if len(tx.Message.AddressTableLookups) != 0 {
+		return "", fmt.Errorf("jupiter transaction refused: address lookup tables are not resolved and validated")
+	}
+	return "", errJupiterV1IntentUnavailable
 }
 
 // tokenBalanceRaw reads the wallet's associated token account balance in base
@@ -288,16 +315,32 @@ func (b *SolanaBuilder) do(req *http.Request) ([]byte, error) {
 	return body, nil
 }
 
+func validateSwapParameters(slippagePct, tipSOL float64) error {
+	if !model.Finite(slippagePct) || slippagePct < 0 || slippagePct > 100 {
+		return fmt.Errorf("slippage must be finite and within 0..100 percent")
+	}
+	if !model.Finite(tipSOL) || tipSOL < 0 {
+		return fmt.Errorf("TRADE_JITO_TIP_SOL must be finite and nonnegative")
+	}
+	if tipSOL > 0 {
+		_, err := toRaw(tipSOL, 9, "TRADE_JITO_TIP_SOL")
+		return err
+	}
+	return nil
+}
+
 // toRaw converts a whole-unit amount to base units, rejecting values that are
 // zero, non-positive, or too large to represent.
 func toRaw(amount float64, decimals int, name string) (uint64, error) {
-	scale := math.Pow10(decimals)
-	if !(amount > 0) || amount*scale > float64(math.MaxUint64) {
+	if !model.Finite(amount) || amount <= 0 || decimals < 0 || decimals > math.MaxUint8 {
 		return 0, fmt.Errorf("%s must be a positive amount in range, got %v", name, amount)
 	}
-	raw := uint64(math.Round(amount * scale))
-	if raw == 0 {
+	rounded := math.Round(amount * math.Pow10(decimals))
+	if !model.Finite(rounded) || rounded >= math.Exp2(64) {
+		return 0, fmt.Errorf("%s exceeds the base-unit range", name)
+	}
+	if rounded == 0 {
 		return 0, fmt.Errorf("%s rounds to zero base units", name)
 	}
-	return raw, nil
+	return uint64(rounded), nil
 }

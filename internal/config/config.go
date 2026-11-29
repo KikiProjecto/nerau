@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"math"
 	"net/url"
 	"os"
 	"strconv"
@@ -15,6 +16,10 @@ import (
 
 	"nerau/internal/model"
 )
+
+// NativePriceMaxAge bounds conversion observations used before new orders.
+// Historical entry snapshots retain their original timestamp across restarts.
+const NativePriceMaxAge = 30 * time.Second
 
 // Config is the full runtime configuration.
 type Config struct {
@@ -27,6 +32,7 @@ type Config struct {
 	Trade    Trade
 	Limits   Limits
 	Risk     Risk
+	AI       AI
 
 	// SeedWallets are KOL addresses inserted into Redis on first boot when
 	// the tracked set is empty.
@@ -57,16 +63,23 @@ type Solana struct {
 	ReconnectMaxMs int
 }
 
-// APIs holds every third-party data provider credential.
+// APIs holds keyless data-source endpoints. Credentialed data adapters are
+// deliberately absent from the runtime, even when legacy keys exist in .env.
 type APIs struct {
-	HeliusKey     string
-	BirdeyeKey    string
-	DexScreener   string
-	RugCheck      string
-	BubbleMapsKey string
-	XBearer       string
-	UseMocks      bool
-	Timeout       time.Duration
+	DexScreener string
+	RugCheck    string
+	UseMocks    bool
+	Timeout     time.Duration
+}
+
+// AI uses the existing Xingchi Responses endpoint for explanations only.
+// It is opt-in and has no paid-provider fallback or CLI/tool execution path.
+type AI struct {
+	Enabled bool
+	BaseURL string
+	APIKey  string
+	Model   string
+	Timeout time.Duration
 }
 
 // Trade holds execution settings.
@@ -129,8 +142,23 @@ type Telegram struct {
 // Load reads configuration from the process environment, applying defaults
 // that match the thresholds documented in nerau.md.
 func Load() (*Config, error) {
-	if err := godotenv.Load(); err != nil && !errors.Is(err, fs.ErrNotExist) {
-		return nil, fmt.Errorf("load .env: %w", err)
+	return load(true)
+}
+
+// LoadWithoutDotEnv reads configuration from the process environment without
+// importing values from a project-local .env file.
+func LoadWithoutDotEnv() (*Config, error) {
+	return load(false)
+}
+
+func load(loadDotEnv bool) (*Config, error) {
+	if loadDotEnv {
+		if err := godotenv.Load(); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return nil, fmt.Errorf("load .env: %w", err)
+		}
+	}
+	if err := validateNumericEnvironment(); err != nil {
+		return nil, err
 	}
 	c := &Config{
 		Env:      env("NERAU_ENV", "dev"),
@@ -152,14 +180,17 @@ func Load() (*Config, error) {
 			ReconnectMaxMs: envInt("SOLANA_RECONNECT_MAX_MS", 15000),
 		},
 		APIs: APIs{
-			HeliusKey:     env("HELIUS_API_KEY", ""),
-			BirdeyeKey:    env("BIRDEYE_API_KEY", ""),
-			DexScreener:   env("DEXSCREENER_BASE_URL", "https://api.dexscreener.com"),
-			RugCheck:      env("RUGCHECK_BASE_URL", "https://api.rugcheck.xyz"),
-			BubbleMapsKey: env("BUBBLEMAPS_API_KEY", ""),
-			XBearer:       env("X_BEARER_TOKEN", ""),
-			UseMocks:      envBool("USE_MOCK_SOURCES", true),
-			Timeout:       envDuration("HTTP_TIMEOUT", 4*time.Second),
+			DexScreener: env("DEXSCREENER_BASE_URL", "https://api.dexscreener.com"),
+			RugCheck:    env("RUGCHECK_BASE_URL", "https://api.rugcheck.xyz"),
+			UseMocks:    envBool("USE_MOCK_SOURCES", true),
+			Timeout:     envDuration("HTTP_TIMEOUT", 4*time.Second),
+		},
+		AI: AI{
+			Enabled: envBool("XINGCHI_AI_ENABLED", false),
+			BaseURL: env("XINGCHI_UPSTREAM", "https://api.xingchiapi.com/v1"),
+			APIKey:  env("XINGCHI_API_KEY", ""),
+			Model:   env("XINGCHI_MODEL", "gpt-6.1-sol"),
+			Timeout: envDuration("XINGCHI_TIMEOUT", 8*time.Second),
 		},
 		Trade: Trade{
 			Enabled:           envBool("TRADE_ENABLED", false),
@@ -237,6 +268,29 @@ func TelegramConfig() Telegram {
 // Validate fails fast on configurations that cannot work, rather than
 // silently running a sniper bot with a broken safety gate.
 func (c *Config) Validate() error {
+	// IEEE NaN passes ordinary comparison checks; reject it before any bounds.
+	for name, value := range map[string]float64{
+		"LIMIT_MIN_LIQUIDITY_USD": c.Limits.MinLiquidityUSD, "LIMIT_MIN_VOLUME_5M_USD": c.Limits.MinVolume5mUSD,
+		"LIMIT_VOLUME_SURGE_PCT": c.Limits.VolumeSurgePct, "LIMIT_MIN_LP_LOCKED_PCT": c.Limits.MinLPLockedPct,
+		"LIMIT_MAX_TAX_PCT": c.Limits.MaxTaxPct, "LIMIT_MAX_DEV_HOLD_PCT": c.Limits.MaxDevHoldPct,
+		"LIMIT_MAX_TOP10_PCT": c.Limits.MaxTop10Pct, "LIMIT_MAX_INSIDER_PCT": c.Limits.MaxInsiderPct, "LIMIT_MAX_CLUSTER_PCT": c.Limits.MaxClusterPct,
+		"TRADE_AMOUNT_SOL": c.Trade.AmountSOL, "TRADE_SLIPPAGE_PCT": c.Trade.SlippagePct, "TRADE_JITO_TIP_SOL": c.Trade.TipSOL, "JUPITER_MAX_PRICE_IMPACT_PCT": c.Trade.MaxPriceImpactPct,
+		"RISK_MAX_EXPOSURE_SOL": c.Risk.MaxExposureSOL, "RISK_MAX_POSITION_SOL": c.Risk.MaxPositionSOL, "RISK_MAX_DAILY_LOSS_SOL": c.Risk.MaxDailyLossSOL,
+		"RISK_STOP_LOSS_PCT": c.Risk.StopLossPct, "RISK_TAKE_PROFIT_PCT": c.Risk.TakeProfitPct, "RISK_TRAILING_STOP_PCT": c.Risk.TrailingStopPct,
+	} {
+		if math.IsNaN(value) || math.IsInf(value, 0) {
+			return fmt.Errorf("%s must be finite", name)
+		}
+	}
+	if c.Limits.MinLiquidityUSD <= 0 || c.Limits.MinVolume5mUSD <= 0 || c.Limits.VolumeSurgePct < 0 || c.Limits.MinMentions15m < 1 || c.Limits.MinLPLockedPct < 0 || c.Limits.MinLPLockedPct > 100 {
+		return fmt.Errorf("invalid liquidity, volume, mentions or LP gate bounds")
+	}
+	if c.APIs.Timeout <= 0 || c.APIs.Timeout > time.Minute {
+		return fmt.Errorf("HTTP_TIMEOUT must be >0 and <=1m")
+	}
+	if err := c.AI.Validate(); err != nil {
+		return err
+	}
 	if c.Limits.MinKOLs < 1 {
 		return fmt.Errorf("TRIGGER_MIN_KOLS must be >= 1, got %d", c.Limits.MinKOLs)
 	}
@@ -277,6 +331,9 @@ func (c *Config) Validate() error {
 	if c.Trade.Enabled && !c.Trade.DryRun && c.APIs.UseMocks {
 		return fmt.Errorf("refusing to arm live trading (TRADE_DRY_RUN=false) while USE_MOCK_SOURCES=true")
 	}
+	if c.Trade.Enabled && !c.Trade.DryRun && (!c.Postgres.Enabled || strings.TrimSpace(c.Postgres.DSN) == "") {
+		return fmt.Errorf("live trading requires enabled Postgres with a DSN")
+	}
 	if c.Trade.AmountSOL <= 0 {
 		return fmt.Errorf("TRADE_AMOUNT_SOL must be > 0, got %v", c.Trade.AmountSOL)
 	}
@@ -306,6 +363,20 @@ func (c *Config) Validate() error {
 	}
 	if err := c.Risk.validate(); err != nil {
 		return err
+	}
+	return nil
+}
+
+func (a AI) Validate() error {
+	if !a.Enabled {
+		return nil
+	}
+	u, err := url.Parse(a.BaseURL)
+	if err != nil || u.Scheme != "https" || u.Hostname() != "api.xingchiapi.com" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || strings.TrimRight(u.Path, "/") != "/v1" || u.Port() != "" {
+		return fmt.Errorf("XINGCHI_UPSTREAM must be the Xingchi HTTPS /v1 endpoint")
+	}
+	if strings.TrimSpace(a.APIKey) == "" || strings.ContainsAny(a.APIKey, "\r\n") || strings.TrimSpace(a.Model) == "" || a.Timeout <= 0 || a.Timeout > 30*time.Second {
+		return fmt.Errorf("Xingchi requires an environment key, model and timeout >0 and <=30s")
 	}
 	return nil
 }
@@ -377,4 +448,41 @@ func envDuration(k string, def time.Duration) time.Duration {
 		return v
 	}
 	return def
+}
+
+// Reject malformed settings rather than silently reverting a tighter operator
+// limit to a wider default. Error messages deliberately omit raw values.
+func validateNumericEnvironment() error {
+	integers := []string{"REDIS_DB", "SOLANA_RECONNECT_MIN_MS", "SOLANA_RECONNECT_MAX_MS", "TRIGGER_WINDOW_SECONDS", "TRIGGER_MIN_KOLS", "LIMIT_MAX_TOKEN_AGE_MIN", "LIMIT_MIN_MENTIONS_15M", "LIMIT_MIN_SCORE", "ANALYSIS_WORKERS", "RISK_MAX_OPEN_POSITIONS", "RISK_MAX_HOLD_MINUTES", "RISK_MONITOR_SECONDS", "RISK_STALE_DATA_MINUTES", "TELEGRAM_ADMIN_CHAT_ID"}
+	floats := []string{"JUPITER_MAX_PRICE_IMPACT_PCT", "TRADE_AMOUNT_SOL", "TRADE_SLIPPAGE_PCT", "TRADE_JITO_TIP_SOL", "LIMIT_MIN_LIQUIDITY_USD", "LIMIT_MIN_VOLUME_5M_USD", "LIMIT_VOLUME_SURGE_PCT", "LIMIT_MIN_LP_LOCKED_PCT", "LIMIT_MAX_TAX_PCT", "LIMIT_MAX_DEV_HOLD_PCT", "LIMIT_MAX_TOP10_PCT", "LIMIT_MAX_INSIDER_PCT", "LIMIT_MAX_CLUSTER_PCT", "RISK_MAX_EXPOSURE_SOL", "RISK_MAX_DAILY_LOSS_SOL", "RISK_MAX_POSITION_SOL", "RISK_STOP_LOSS_PCT", "RISK_TAKE_PROFIT_PCT", "RISK_TRAILING_STOP_PCT"}
+	for _, name := range integers {
+		if raw := os.Getenv(name); raw != "" {
+			if _, err := strconv.Atoi(raw); err != nil {
+				return fmt.Errorf("%s must be an integer", name)
+			}
+		}
+	}
+	for _, name := range floats {
+		if raw := os.Getenv(name); raw != "" {
+			value, err := strconv.ParseFloat(raw, 64)
+			if err != nil || !model.Finite(value) {
+				return fmt.Errorf("%s must be a finite number", name)
+			}
+		}
+	}
+	for _, name := range []string{"HTTP_TIMEOUT", "XINGCHI_TIMEOUT"} {
+		if raw := os.Getenv(name); raw != "" {
+			if _, err := time.ParseDuration(raw); err != nil {
+				return fmt.Errorf("%s must be a duration", name)
+			}
+		}
+	}
+	for _, name := range []string{"USE_MOCK_SOURCES", "TRADE_ENABLED", "TRADE_DRY_RUN", "POSTGRES_ENABLED", "XINGCHI_AI_ENABLED"} {
+		if raw := os.Getenv(name); raw != "" {
+			if _, err := strconv.ParseBool(raw); err != nil {
+				return fmt.Errorf("%s must be a boolean", name)
+			}
+		}
+	}
+	return nil
 }

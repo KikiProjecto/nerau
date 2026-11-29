@@ -78,3 +78,47 @@ diligence, scoring, timing, execution, portfolio accounting, or exits.
 - Missing-data and malformed-data paths are tested.
 - No new live-network dependency in tests.
 - The change does not weaken any item in this file.
+
+## Complete roadmap and external CLI handoff — November 29, 2026
+
+All requested roadmap, specialist, and CLI handoff documents must live under `/home/kiki/Developments/nerau` (roadmap/rules at repository root, supporting plans under `docs/`). Treat these in-repository files as the deliverables; attachments or agent-private copies do not complete the documentation task. Readiness must be stated from evidence and open gates; do not promise absolute or error-free readiness.
+
+`ROADMAP.md` is the project-level index for current implementation status,
+G01–G14 dependencies, readiness boundaries and next work. Before a broad
+implementation task, read it and the linked specialized docs:
+
+- `docs/technical-completion-plan-20261129.md` (technical/mechanism plan)
+- `docs/security-completion-plan-20261129.md` (project-wide security plan)
+- `docs/final-goal-and-operations-20261129.md` (Buffey workflow/final goal)
+- `docs/cli-agent-roadmap-handoff-20261129.md` (external CLI procedure and return contract)
+
+These docs are planning/handoff material, not runtime authorization. All three
+specialist files are complete in `docs/`; their verified hashes are indexed in
+`ROADMAP.md` and the CLI handoff. The user has paused implementation; a complete
+document package does not resume it by itself. The user will send the handoff to
+the separate CLI agent. After that agent returns its changes and evidence,
+Kenny, Buffey, Napoleon and TroyHunt review the entire changed project and plan
+the next steps.
+The 2026-11-29 G01 evidence is accepted for its bounded five-phase offline
+packet only. G02–G14 remain as recorded in the unchanged 205-row ledger; G06
+remains open with reviewed documentation corrections and missing actual
+target/principal evidence. The cycle-3 validation allowance (9 exact commands
+cumulative) is exhausted; do not rerun, retry, rewrap, cache-reuse or subdivide
+that same validation. Any distinct future validation scope must be explicit
+and separately approved where required.
+
+The Nerau checkout already contains extensive modified and untracked work.
+Before CLI work, record its status and preserve every pre-existing file and
+artifact. Never clean/reset/rewrite shared history or claim untracked files are
+disposable. Work in small owner/path-bounded slices and keep exact source, test,
+receipt and evidence links. Stop on missing scope, unknown target/identity, failed
+safety check, or unapproved external side effect; record the blocker instead of
+widening access.
+
+After the external CLI agent returns its source/diff and test evidence, do not
+promote readiness automatically. Schedule a new explicit review phase with
+Kenny (integration), Napoleon (engineering), TroyHunt (security), and Buffey
+(domain/operations). They review the entire changed Nerau tree and plan the next
+steps. Live signing/trading, funded wallets, paid/provider calls, secrets,
+mutating database operations, and production restart remain separate explicit
+approval gates; none is authorized by this roadmap or CLI handoff.

@@ -4,16 +4,17 @@ package engine
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sync"
 	"time"
 
 	"golang.org/x/sync/errgroup"
 
+	"nerau/internal/ai"
 	"nerau/internal/config"
 	"nerau/internal/model"
 	"nerau/internal/source"
-	"nerau/internal/store"
 )
 
 // Score weights from nerau.md Module 3. They sum to 100.
@@ -24,14 +25,21 @@ const (
 	ScoreVirality = 20
 )
 
+type hotState interface {
+	RecordBuy(context.Context, model.BuyEvent) (bool, error)
+	KOLCount(context.Context, string, time.Duration, time.Time) (int64, error)
+	CacheSignal(context.Context, model.Signal) error
+}
+
 // Engine turns a stream of KOL buy events into scored trade signals.
 type Engine struct {
 	cfg      *config.Config
-	state    *store.Redis
+	state    hotState
 	market   source.MarketSource
 	security source.SecuritySource
 	bubble   source.BubbleSource
 	virality source.ViralitySource
+	advisor  ai.Advisor
 
 	// inflight debounces concurrent analyses of the same token.
 	// ponytail: in-process only; move to a Redis SETNX lock if nerau ever runs
@@ -41,7 +49,11 @@ type Engine struct {
 }
 
 // New wires the engine to its data sources.
-func New(cfg *config.Config, state *store.Redis, m source.MarketSource, s source.SecuritySource, b source.BubbleSource, v source.ViralitySource) *Engine {
+func New(cfg *config.Config, state hotState, m source.MarketSource, s source.SecuritySource, b source.BubbleSource, v source.ViralitySource, advisors ...ai.Advisor) *Engine {
+	var advisor ai.Advisor
+	if len(advisors) > 0 {
+		advisor = advisors[0]
+	}
 	return &Engine{
 		cfg:      cfg,
 		state:    state,
@@ -49,6 +61,7 @@ func New(cfg *config.Config, state *store.Redis, m source.MarketSource, s source
 		security: s,
 		bubble:   b,
 		virality: v,
+		advisor:  advisor,
 		inflight: make(map[string]time.Time),
 	}
 }
@@ -113,126 +126,105 @@ func (e *Engine) claim(token string, now time.Time) bool {
 	return true
 }
 
-// Analyze runs all four pillars concurrently. The first failing pillar
-// cancels the rest so the engine stops spending time and bandwidth.
+// Analyze retains partial observations for diagnostics. All hard gates run
+// before scoring or AI, and failures produce an explicit rejected signal.
 func (e *Engine) Analyze(ctx context.Context, token string, chain model.Chain, kolCount int, settings model.Settings) (*model.Signal, error) {
-	started := time.Now()
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if chain != model.ChainSolana {
+		return nil, fmt.Errorf("Solana is the only supported chain")
+	}
+	sig := &model.Signal{Token: token, Chain: chain, KOLCount: kolCount, DetectedAt: time.Now().UTC()}
 	limits := e.cfg.Limits
 	if settings.MinKOLs > 0 {
 		limits.MinKOLs = settings.MinKOLs
+	}
+	if settings.MinScore > 0 {
+		limits.MinScore = settings.MinScore
 	}
 	maxAge := time.Duration(limits.MaxTokenAgeMin) * time.Minute
 	if settings.MaxTokenAgeMin > 0 {
 		maxAge = time.Duration(settings.MaxTokenAgeMin) * time.Minute
 	}
-	g, gctx := errgroup.WithContext(ctx)
-
-	var (
-		mu      sync.Mutex
-		reasons []string
-		market  model.MarketMetrics
-		sec     model.SecurityReport
-		bub     model.BubbleReport
-		vir     model.ViralityReport
-	)
-
-	addReason := func(format string, args ...any) {
-		mu.Lock()
-		reasons = append(reasons, fmt.Sprintf(format, args...))
-		mu.Unlock()
+	var failures [4]error
+	var g errgroup.Group
+	g.Go(func() error {
+		sig.Market, failures[0] = e.market.Metrics(ctx, token, chain)
+		return nil
+	})
+	g.Go(func() error {
+		sig.Security, failures[1] = e.security.Check(ctx, token, chain)
+		if failures[1] == nil {
+			failures[1] = e.gateSecurity(sig.Security)
+		}
+		return nil
+	})
+	g.Go(func() error {
+		sig.Bubble, failures[2] = e.bubble.Analyze(ctx, token, chain)
+		if failures[2] == nil {
+			failures[2] = e.gateBubble(sig.Bubble)
+		}
+		return nil
+	})
+	g.Go(func() error {
+		sig.Virality, failures[3] = e.virality.Signal(ctx, token, chain)
+		if failures[3] == nil {
+			failures[3] = e.gateVirality(sig.Virality)
+		}
+		return nil
+	})
+	_ = g.Wait()
+	if err := ctx.Err(); err != nil {
+		return nil, err
 	}
-
-	g.Go(func() error {
-		m, err := e.market.Metrics(gctx, token, chain)
-		if err != nil {
-			return fmt.Errorf("market: %w", err)
-		}
-		if err := e.gateMarket(m, time.Now(), maxAge); err != nil {
-			return err
-		}
-		mu.Lock()
-		market = *m
-		mu.Unlock()
-		addReason("liq $%.0f, vol5m $%.0f (+%.0f%%), age %s",
-			m.LiquidityUSD, m.Volume5mUSD, m.VolumeSurgePct(), m.Age(time.Now()).Round(time.Minute))
-		return nil
-	})
-
-	g.Go(func() error {
-		s, err := e.security.Check(gctx, token, chain)
-		if err != nil {
-			return fmt.Errorf("security: %w", err)
-		}
-		if err := e.gateSecurity(s); err != nil {
-			return err
-		}
-		mu.Lock()
-		sec = *s
-		mu.Unlock()
-		addReason("mint/freeze revoked, no honeypot, tax %.1f%%/%.1f%%", s.BuyTaxPct, s.SellTaxPct)
-		return nil
-	})
-
-	g.Go(func() error {
-		b, err := e.bubble.Analyze(gctx, token, chain)
-		if err != nil {
-			return fmt.Errorf("bubble: %w", err)
-		}
-		if err := e.gateBubble(b); err != nil {
-			return err
-		}
-		mu.Lock()
-		bub = *b
-		mu.Unlock()
-		addReason("top10 %.1f%%, insiders %.1f%%, biggest cluster %.1f%%", b.Top10Pct, b.InsiderPct, b.MaxClusterPct)
-		return nil
-	})
-
-	g.Go(func() error {
-		v, err := e.virality.Signal(gctx, token, chain)
-		if err != nil {
-			return fmt.Errorf("virality: %w", err)
-		}
-		if err := e.gateVirality(v); err != nil {
-			return err
-		}
-		mu.Lock()
-		vir = *v
-		mu.Unlock()
-		addReason("%d CA mentions/15m, dexscreener paid=%t", v.Mentions15m, v.DexPaid)
-		return nil
-	})
-
-	if err := g.Wait(); err != nil {
-		return &model.Signal{
-			Token:      token,
-			Chain:      chain,
-			Score:      0,
-			Approved:   false,
-			Reasons:    append([]string{err.Error()}, reasons...),
-			KOLCount:   kolCount,
-			DetectedAt: started,
-			DecidedAt:  time.Now(),
-		}, nil
+	// Approval uses the market age after the slowest pillar finishes.
+	if failures[0] == nil {
+		failures[0] = e.gateMarket(sig.Market, time.Now(), maxAge)
 	}
-
-	score := Score(kolCount, market, bub, vir, limits)
-	reasons = append(reasons, fmt.Sprintf("%d KOL wallets in %ds", kolCount, e.cfg.Limits.WindowSeconds))
-
-	return &model.Signal{
-		Token:      token,
-		Chain:      chain,
-		Score:      score,
-		Approved:   score >= e.cfg.Limits.MinScore,
-		Reasons:    reasons,
-		KOLCount:   kolCount,
-		Market:     &market,
-		Security:   &sec,
-		Bubble:     &bub,
-		Virality:   &vir,
-		DetectedAt: started,
-		DecidedAt:  time.Now(),
-	}, nil
+	failed := kolCount < limits.MinKOLs
+	if failed {
+		sig.Reasons = append(sig.Reasons, fmt.Sprintf("KOL confluence: %d below %d", kolCount, limits.MinKOLs))
+	}
+	kolStatus := "passed"
+	if failed {
+		kolStatus = "failed"
+	}
+	sig.Checks = append(sig.Checks, model.AnalysisCheck{Name: "KOL confluence", Status: kolStatus, Reason: fmt.Sprintf("%d observed; %d required", kolCount, limits.MinKOLs)})
+	for i, err := range failures {
+		check := model.AnalysisCheck{Name: []string{"market", "security", "holders", "virality"}[i], Status: "passed", Reason: "configured deterministic checks passed"}
+		if err != nil {
+			failed = true
+			check.Status = "failed"
+			if errors.Is(err, model.ErrUnavailable) {
+				check.Status = "unavailable"
+			}
+			check.Reason = err.Error()
+			sig.Reasons = append(sig.Reasons, fmt.Sprintf("%s: %v", check.Name, err))
+		}
+		sig.Checks = append(sig.Checks, check)
+	}
+	selectionDiagnostics(sig)
+	sig.DecidedAt = time.Now().UTC()
+	if failed {
+		return sig, nil
+	}
+	sig.Score = Score(kolCount, *sig.Market, *sig.Bubble, *sig.Virality, limits)
+	sig.Approved = sig.Score >= limits.MinScore
+	sig.Reasons = append(sig.Reasons, fmt.Sprintf("all required gates passed; %d KOLs; deterministic score %d", kolCount, sig.Score))
+	if sig.Market.PrevVolumeUSD == nil {
+		sig.Reasons = append(sig.Reasons, "previous five-minute volume unavailable; no volume points awarded")
+	}
+	if sig.Approved && e.advisor != nil {
+		candidate, err := ai.FromApproved(sig)
+		if err == nil {
+			sig.Advice, err = e.advisor.Explain(ctx, candidate)
+		}
+		if err != nil {
+			sig.Reasons = append(sig.Reasons, "AI explanation unavailable; deterministic verdict retained")
+		}
+	}
+	return sig, nil
 }
 
 // Score applies the Module 3 weights: KOLs +30, volume surge +20,
@@ -242,13 +234,13 @@ func Score(kolCount int, m model.MarketMetrics, b model.BubbleReport, v model.Vi
 	if kolCount >= l.MinKOLs {
 		total += ScoreKOLs
 	}
-	if m.VolumeSurgePct() >= l.VolumeSurgePct {
+	if m.PrevVolumeUSD != nil && model.Finite(*m.PrevVolumeUSD) && *m.PrevVolumeUSD > 0 && model.Finite(m.Volume5mUSD) && m.Volume5mUSD >= 0 && model.Finite(m.VolumeSurgePct()) && m.VolumeSurgePct() >= l.VolumeSurgePct {
 		total += ScoreVolume
 	}
-	if b.MaxClusterPct <= l.MaxClusterPct && b.Top10Pct <= l.MaxTop10Pct && b.InsiderPct <= l.MaxInsiderPct {
+	if b.Validate() == nil && *b.MaxClusterPct <= l.MaxClusterPct && *b.Top10Pct <= l.MaxTop10Pct && *b.InsiderPct <= l.MaxInsiderPct {
 		total += ScoreBubbles
 	}
-	if v.DexPaid || v.Mentions15m >= l.MinMentions15m {
+	if (v.DexPaid != nil && *v.DexPaid) || (v.Validate() == nil && *v.Mentions15m >= l.MinMentions15m) {
 		total += ScoreVirality
 	}
 	return total
@@ -256,6 +248,12 @@ func Score(kolCount int, m model.MarketMetrics, b model.BubbleReport, v model.Vi
 
 func (e *Engine) gateMarket(m *model.MarketMetrics, now time.Time, maxAge time.Duration) error {
 	l := e.cfg.Limits
+	if err := m.Validate(now); err != nil {
+		return err
+	}
+	if m.ObservedAt.IsZero() || m.ObservedAt.After(now) || now.Sub(m.ObservedAt) > config.NativePriceMaxAge {
+		return fmt.Errorf("%w: market retrieval timestamp missing, stale or future-dated", model.ErrUnavailable)
+	}
 	if m.PriceUSD <= 0 {
 		return fmt.Errorf("market: no price available")
 	}
@@ -272,18 +270,21 @@ func (e *Engine) gateMarket(m *model.MarketMetrics, now time.Time, maxAge time.D
 }
 
 func (e *Engine) gateSecurity(s *model.SecurityReport) error {
+	if err := s.Validate(); err != nil {
+		return err
+	}
 	l := e.cfg.Limits
 	switch {
-	case !s.MintRevoked:
+	case !*s.MintRevoked:
 		return fmt.Errorf("security: mint authority still live")
-	case !s.FreezeRevoked:
+	case !*s.FreezeRevoked:
 		return fmt.Errorf("security: freeze authority still live")
-	case s.Honeypot:
+	case *s.Honeypot:
 		return fmt.Errorf("security: honeypot detected")
-	case s.BuyTaxPct > l.MaxTaxPct || s.SellTaxPct > l.MaxTaxPct:
-		return fmt.Errorf("security: tax %.1f%%/%.1f%% above %.1f%%", s.BuyTaxPct, s.SellTaxPct, l.MaxTaxPct)
-	case s.LPLockedPct < l.MinLPLockedPct:
-		return fmt.Errorf("security: LP only %.1f%% locked (need %.1f%%)", s.LPLockedPct, l.MinLPLockedPct)
+	case *s.BuyTaxPct > l.MaxTaxPct || *s.SellTaxPct > l.MaxTaxPct:
+		return fmt.Errorf("security: tax %.1f%%/%.1f%% above %.1f%%", *s.BuyTaxPct, *s.SellTaxPct, l.MaxTaxPct)
+	case *s.LPLockedPct < l.MinLPLockedPct:
+		return fmt.Errorf("security: LP only %.1f%% locked (need %.1f%%)", *s.LPLockedPct, l.MinLPLockedPct)
 	case s.DevHoldPct == nil:
 		return fmt.Errorf("security: dev holding unavailable")
 	case *s.DevHoldPct > l.MaxDevHoldPct:
@@ -293,21 +294,27 @@ func (e *Engine) gateSecurity(s *model.SecurityReport) error {
 }
 
 func (e *Engine) gateBubble(b *model.BubbleReport) error {
+	if err := b.Validate(); err != nil {
+		return err
+	}
 	l := e.cfg.Limits
 	switch {
-	case b.MaxClusterPct > l.MaxClusterPct:
-		return fmt.Errorf("bubble: linked cluster holds %.1f%% (max %.1f%%)", b.MaxClusterPct, l.MaxClusterPct)
-	case b.Top10Pct > l.MaxTop10Pct:
-		return fmt.Errorf("bubble: top10 holds %.1f%% (max %.1f%%)", b.Top10Pct, l.MaxTop10Pct)
-	case b.InsiderPct > l.MaxInsiderPct:
-		return fmt.Errorf("bubble: insiders hold %.1f%% (max %.1f%%)", b.InsiderPct, l.MaxInsiderPct)
+	case *b.MaxClusterPct > l.MaxClusterPct:
+		return fmt.Errorf("bubble: linked cluster holds %.1f%% (max %.1f%%)", *b.MaxClusterPct, l.MaxClusterPct)
+	case *b.Top10Pct > l.MaxTop10Pct:
+		return fmt.Errorf("bubble: top10 holds %.1f%% (max %.1f%%)", *b.Top10Pct, l.MaxTop10Pct)
+	case *b.InsiderPct > l.MaxInsiderPct:
+		return fmt.Errorf("bubble: insiders hold %.1f%% (max %.1f%%)", *b.InsiderPct, l.MaxInsiderPct)
 	}
 	return nil
 }
 
 func (e *Engine) gateVirality(v *model.ViralityReport) error {
-	if v.Mentions15m < e.cfg.Limits.MinMentions15m {
-		return fmt.Errorf("virality: %d mentions/15m below %d", v.Mentions15m, e.cfg.Limits.MinMentions15m)
+	if err := v.Validate(); err != nil {
+		return err
+	}
+	if *v.Mentions15m < e.cfg.Limits.MinMentions15m {
+		return fmt.Errorf("virality: %d mentions/15m below %d", *v.Mentions15m, e.cfg.Limits.MinMentions15m)
 	}
 	return nil
 }

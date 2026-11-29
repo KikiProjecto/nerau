@@ -8,14 +8,20 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
+	"strings"
 	"sync/atomic"
 	"time"
+	"unicode"
 
 	"github.com/gorilla/websocket"
 
 	"nerau/internal/config"
 	"nerau/internal/model"
 )
+
+// Bound each whole subscription message, including continuation frames, just
+// as the independently fetched transaction response is bounded to 1 MiB.
+const maxSolanaWSMessageBytes = 1 << 20
 
 // SolanaListener tracks KOL wallets over the JSON-RPC WebSocket endpoint.
 //
@@ -38,8 +44,11 @@ type SolanaListener struct {
 // NewSolanaListener builds the WebSocket listener.
 func NewSolanaListener(cfg *config.Config) *SolanaListener {
 	return &SolanaListener{
-		cfg:     cfg,
-		rpc:     &http.Client{Timeout: cfg.APIs.Timeout},
+		cfg: cfg,
+		rpc: &http.Client{
+			Timeout:       cfg.APIs.Timeout,
+			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+		},
 		backoff: time.Duration(cfg.Solana.ReconnectMinMs) * time.Millisecond,
 	}
 }
@@ -73,19 +82,24 @@ func (l *SolanaListener) session(ctx context.Context, wallets []string, out chan
 	if err != nil {
 		return fmt.Errorf("ws dial: %w", err)
 	}
-	defer func() { _ = conn.Close() }()
+	conn.SetReadLimit(maxSolanaWSMessageBytes)
+	closed := make(chan struct{})
+	stop := context.AfterFunc(ctx, func() {
+		defer close(closed)
+		_ = conn.Close()
+	})
+	defer func() {
+		if !stop() {
+			<-closed
+		}
+		_ = conn.Close()
+	}()
 
 	if err := l.subscribe(ctx, conn, wallets); err != nil {
 		return err
 	}
 	l.backoff = time.Duration(l.cfg.Solana.ReconnectMinMs) * time.Millisecond
 	slog.Info("solana listener subscribed", "wallets", len(wallets))
-
-	// Close the socket when the context is cancelled so the read loop unblocks.
-	go func() {
-		<-ctx.Done()
-		_ = conn.Close()
-	}()
 
 	tracked := make(map[string]struct{}, len(wallets))
 	for _, w := range wallets {
@@ -124,8 +138,11 @@ func (l *SolanaListener) session(ctx context.Context, wallets []string, out chan
 	}
 }
 
-func (l *SolanaListener) subscribe(_ context.Context, conn *websocket.Conn, wallets []string) error {
+func (l *SolanaListener) subscribe(ctx context.Context, conn *websocket.Conn, wallets []string) error {
 	for _, w := range wallets {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		req := map[string]any{
 			"jsonrpc": "2.0",
 			"id":      l.nextID.Add(1),
@@ -200,26 +217,28 @@ type accountKey struct {
 }
 
 type txMeta struct {
-	Err               any            `json:"err"`
-	Fee               uint64         `json:"fee"`
-	PreBalances       []uint64       `json:"preBalances"`
-	PostBalances      []uint64       `json:"postBalances"`
-	PreTokenBalances  []tokenBalance `json:"preTokenBalances"`
-	PostTokenBalances []tokenBalance `json:"postTokenBalances"`
+	Err               json.RawMessage `json:"err"`
+	Fee               uint64          `json:"fee"`
+	PreBalances       []uint64        `json:"preBalances"`
+	PostBalances      []uint64        `json:"postBalances"`
+	PreTokenBalances  []tokenBalance  `json:"preTokenBalances"`
+	PostTokenBalances []tokenBalance  `json:"postTokenBalances"`
 }
 
 type parsedTx struct {
+	Version     json.RawMessage `json:"version"`
 	Transaction struct {
-		Message struct {
+		Signatures []string `json:"signatures"`
+		Message    struct {
 			AccountKeys []accountKey `json:"accountKeys"`
 		} `json:"message"`
 	} `json:"transaction"`
 	Meta *txMeta `json:"meta"`
 }
 
-// resolve fetches the transaction and returns the (mint, raw delta) for the
-// first tracked wallet whose token balance grew. Raw integer amounts are
-// compared rather than floats, so no precision is lost.
+// resolve reads parsed balances and keys for a heuristic buy candidate;
+// version compatibility and matching signature do not authenticate RPC data
+// or validate instruction semantics. Raw integer deltas remain exact.
 func (l *SolanaListener) resolve(ctx context.Context, sig string, wallets map[string]struct{}) (mint, wallet string, delta uint64, err error) {
 	payload, err := json.Marshal(map[string]any{
 		"jsonrpc": "2.0",
@@ -228,7 +247,7 @@ func (l *SolanaListener) resolve(ctx context.Context, sig string, wallets map[st
 		"params": []any{sig, map[string]any{
 			"encoding":                       "jsonParsed",
 			"commitment":                     "confirmed",
-			"maxSupportedTransactionVersion": 0,
+			"maxSupportedTransactionVersion": 1,
 		}},
 	})
 	if err != nil {
@@ -241,18 +260,103 @@ func (l *SolanaListener) resolve(ctx context.Context, sig string, wallets map[st
 	req.Header.Set("Content-Type", "application/json")
 	res, err := l.rpc.Do(req)
 	if err != nil {
-		return "", "", 0, err
+		if ctx.Err() != nil {
+			return "", "", 0, ctx.Err()
+		}
+		return "", "", 0, fmt.Errorf("solana RPC getTransaction transport failed")
 	}
 	defer func() { _ = res.Body.Close() }()
-
-	var envelope struct {
-		Result *parsedTx `json:"result"`
+	if res.StatusCode/100 != 2 {
+		return "", "", 0, fmt.Errorf("solana RPC getTransaction HTTP %d", res.StatusCode)
 	}
-	if err := json.NewDecoder(res.Body).Decode(&envelope); err != nil {
+
+	var raw json.RawMessage
+	if err := decodeJSONBody(res.Body, &raw); err != nil {
 		return "", "", 0, err
 	}
-	if envelope.Result == nil || envelope.Result.Meta == nil || envelope.Result.Meta.Err != nil {
-		return "", "", 0, fmt.Errorf("transaction %s not found or failed", sig)
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.UseNumber()
+	tokens := 0
+	var scan func(int) bool
+	scan = func(depth int) bool {
+		tokens++
+		if depth > 64 || tokens > 100000 {
+			return false
+		}
+		token, err := decoder.Token()
+		if err != nil {
+			return false
+		}
+		delim, ok := token.(json.Delim)
+		if !ok {
+			return true
+		}
+		if delim != '{' && delim != '[' {
+			return false
+		}
+		seen := make(map[string]struct{})
+		for decoder.More() {
+			if delim == '{' {
+				tokens++
+				keyToken, err := decoder.Token()
+				key, ok := keyToken.(string)
+				if err != nil || !ok || tokens > 100000 {
+					return false
+				}
+				key = strings.Map(func(r rune) rune {
+					for {
+						next := unicode.SimpleFold(r)
+						if next <= r {
+							return next
+						}
+						r = next
+					}
+				}, key)
+				if _, duplicate := seen[key]; duplicate {
+					return false
+				}
+				seen[key] = struct{}{}
+			}
+			if !scan(depth + 1) {
+				return false
+			}
+		}
+		tokens++
+		_, err = decoder.Token()
+		return err == nil && tokens <= 100000
+	}
+	if !scan(0) {
+		return "", "", 0, fmt.Errorf("ambiguous or excessive solana RPC getTransaction JSON")
+	}
+	var envelope struct {
+		JSONRPC string `json:"jsonrpc"`
+		ID      *int   `json:"id"`
+		Error   *struct {
+			Code int `json:"code"`
+		} `json:"error"`
+		Result *parsedTx `json:"result"`
+	}
+	if err := json.Unmarshal(raw, &envelope); err != nil {
+		return "", "", 0, fmt.Errorf("malformed solana RPC getTransaction JSON")
+	}
+	if envelope.JSONRPC != "2.0" || envelope.ID == nil || *envelope.ID != 1 {
+		return "", "", 0, fmt.Errorf("malformed solana RPC getTransaction envelope")
+	}
+	if envelope.Error != nil {
+		return "", "", 0, fmt.Errorf("solana RPC getTransaction failed (code %d)", envelope.Error.Code)
+	}
+	if envelope.Result == nil || envelope.Result.Meta == nil || !bytes.Equal(bytes.TrimSpace(envelope.Result.Meta.Err), []byte("null")) {
+		return "", "", 0, fmt.Errorf("transaction not found or failed")
+	}
+	version := bytes.TrimSpace(envelope.Result.Version)
+	if !bytes.Equal(version, []byte("0")) && !bytes.Equal(version, []byte("1")) {
+		var legacy string
+		if json.Unmarshal(version, &legacy) != nil || legacy != "legacy" {
+			return "", "", 0, fmt.Errorf("unsupported or missing transaction version")
+		}
+	}
+	if sig == "" || len(envelope.Result.Transaction.Signatures) == 0 || envelope.Result.Transaction.Signatures[0] != sig {
+		return "", "", 0, fmt.Errorf("transaction signature does not match request")
 	}
 	mint, wallet, delta, err = diffBalances(envelope.Result.Meta.PreTokenBalances, envelope.Result.Meta.PostTokenBalances, wallets)
 	if err != nil {
@@ -267,14 +371,21 @@ func (l *SolanaListener) resolve(ctx context.Context, sig string, wallets map[st
 // spentQuote reports whether the wallet paid SOL or a stablecoin in the same
 // transaction. A wallet that only received tokens was transferred to, not buying.
 func spentQuote(meta *txMeta, keys []accountKey, wallet string) bool {
-	before := make(map[string]uint64, len(meta.PreTokenBalances))
-	for _, b := range meta.PreTokenBalances {
-		if b.Owner == wallet && isQuoteMint(b.Mint) {
-			before[b.Mint] = parseAmount(b.UI.Amount)
-		}
+	if meta == nil {
+		return false
 	}
-	for _, b := range meta.PostTokenBalances {
-		if b.Owner == wallet && isQuoteMint(b.Mint) && before[b.Mint] > parseAmount(b.UI.Amount) {
+	wallets := map[string]struct{}{wallet: {}}
+	decimals := make(map[string]int)
+	before, err := tokenBalanceTotals(meta.PreTokenBalances, wallets, true, decimals)
+	if err != nil {
+		return false
+	}
+	after, err := tokenBalanceTotals(meta.PostTokenBalances, wallets, true, decimals)
+	if err != nil {
+		return false
+	}
+	for key, had := range before {
+		if had > after[key] {
 			return true
 		}
 	}
@@ -292,18 +403,19 @@ func spentQuote(meta *txMeta, keys []accountKey, wallet string) bool {
 // diffBalances reports the largest positive non-quote token delta among
 // tracked wallets.
 func diffBalances(pre, post []tokenBalance, wallets map[string]struct{}) (mint, wallet string, delta uint64, err error) {
-	before := make(map[string]uint64, len(pre))
-	for _, b := range pre {
-		before[b.Owner+":"+b.Mint] = parseAmount(b.UI.Amount)
+	decimals := make(map[string]int)
+	before, err := tokenBalanceTotals(pre, wallets, false, decimals)
+	if err != nil {
+		return "", "", 0, err
 	}
-	for _, p := range post {
-		if _, tracked := wallets[p.Owner]; !tracked || isQuoteMint(p.Mint) {
-			continue
-		}
-		now := parseAmount(p.UI.Amount)
-		had := before[p.Owner+":"+p.Mint]
-		if now > had && now-had > delta {
-			delta, mint, wallet = now-had, p.Mint, p.Owner
+	after, err := tokenBalanceTotals(post, wallets, false, decimals)
+	if err != nil {
+		return "", "", 0, err
+	}
+	for key, now := range after {
+		had := before[key]
+		if now > had && (now-had > delta || (now-had == delta && (key[0] < wallet || (key[0] == wallet && key[1] < mint)))) {
+			delta, mint, wallet = now-had, key[1], key[0]
 		}
 	}
 	if delta == 0 {
@@ -312,7 +424,28 @@ func diffBalances(pre, post []tokenBalance, wallets map[string]struct{}) (mint, 
 	return mint, wallet, delta, nil
 }
 
-func parseAmount(s string) uint64 {
-	v, _ := strconv.ParseUint(s, 10, 64)
-	return v
+func tokenBalanceTotals(balances []tokenBalance, wallets map[string]struct{}, quote bool, decimals map[string]int) (map[[2]string]uint64, error) {
+	totals := make(map[[2]string]uint64)
+	for _, b := range balances {
+		if _, tracked := wallets[b.Owner]; !tracked || isQuoteMint(b.Mint) != quote {
+			continue
+		}
+		amount, err := strconv.ParseUint(b.UI.Amount, 10, 64)
+		if err != nil {
+			return nil, fmt.Errorf("malformed tracked token amount")
+		}
+		key := [2]string{b.Owner, b.Mint}
+		if b.UI.Decimals < 0 || b.UI.Decimals > 255 {
+			return nil, fmt.Errorf("invalid tracked token decimals")
+		}
+		if known, ok := decimals[b.Mint]; ok && known != b.UI.Decimals {
+			return nil, fmt.Errorf("inconsistent tracked token decimals")
+		}
+		decimals[b.Mint] = b.UI.Decimals
+		if amount > ^uint64(0)-totals[key] {
+			return nil, fmt.Errorf("tracked token total overflows uint64")
+		}
+		totals[key] += amount
+	}
+	return totals, nil
 }

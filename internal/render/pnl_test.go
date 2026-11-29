@@ -3,8 +3,11 @@ package render
 import (
 	"bytes"
 	"image/png"
+	"math"
 	"testing"
 	"time"
+
+	"nerau/internal/model"
 )
 
 func TestPnLCardRendersFixedSizePNG(t *testing.T) {
@@ -12,9 +15,9 @@ func TestPnLCardRendersFixedSizePNG(t *testing.T) {
 	data := PnLData{
 		Token:    "TEST",
 		Mint:     "So11111111111111111111111111111111111111112",
-		EntryUSD: 0.000004,
-		ExitUSD:  0.000010,
-		PnLPct:   150,
+		EntryUSD: model.Ptr(0.000004),
+		ExitUSD:  model.Ptr(0.000010),
+		PnLPct:   model.Ptr(float64(150)),
 		NetSOL:   0.15,
 		Hold:     90 * time.Minute,
 		ClosedAt: closed,
@@ -40,14 +43,28 @@ func TestPnLCardRendersFixedSizePNG(t *testing.T) {
 	}
 
 	losing := data
-	losing.PnLPct = -40
+	losing.PnLPct = model.Ptr(float64(-40))
 	losing.NetSOL = -0.04
-	losing.ExitUSD = 0.0000024
+	losing.ExitUSD = model.Ptr(0.0000024)
 	lossCard, err := PnLCard(losing)
 	if err != nil {
 		t.Fatalf("render loss: %v", err)
 	}
 	if bytes.Equal(card, lossCard) {
 		t.Fatal("profit and loss cards are identical")
+	}
+}
+
+func TestPriceDisplaysMissingAsUnavailable(t *testing.T) {
+	for _, value := range []*float64{nil, model.Ptr(math.NaN()), model.Ptr(math.Inf(1))} {
+		if got := price(value); got != "N/A" {
+			t.Fatalf("missing USD mark rendered as %s", got)
+		}
+	}
+	if got := price(model.Ptr(float64(0))); got != "$0.000000" {
+		t.Fatalf("known zero proceeds rendered as %s", got)
+	}
+	if _, err := PnLCard(PnLData{Token: "TEST", NetSOL: -0.1}); err != nil {
+		t.Fatal(err)
 	}
 }

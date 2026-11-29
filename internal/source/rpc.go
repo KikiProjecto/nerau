@@ -3,10 +3,13 @@ package source
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net"
 	"net/url"
 	"strings"
+
+	"github.com/gagliardetto/solana-go"
 
 	"nerau/internal/model"
 )
@@ -38,11 +41,16 @@ type accountInfoRequest struct {
 }
 
 type accountInfoResponse struct {
-	Error *struct {
+	JSONRPC string `json:"jsonrpc"`
+	ID      *int   `json:"id"`
+	Error   *struct {
 		Code    int    `json:"code"`
 		Message string `json:"message"`
 	} `json:"error"`
 	Result struct {
+		Context struct {
+			Slot uint64 `json:"slot"`
+		} `json:"context"`
 		Value *struct {
 			Owner string `json:"owner"`
 			Data  struct {
@@ -52,6 +60,9 @@ type accountInfoResponse struct {
 					Info struct {
 						MintAuthority   json.RawMessage `json:"mintAuthority"`
 						FreezeAuthority json.RawMessage `json:"freezeAuthority"`
+						Supply          *string         `json:"supply"`
+						Decimals        *int            `json:"decimals"`
+						Initialized     *bool           `json:"isInitialized"`
 					} `json:"info"`
 				} `json:"parsed"`
 			} `json:"data"`
@@ -61,15 +72,32 @@ type accountInfoResponse struct {
 
 // Authorities implements MintAuthoritySource.
 func (s *RPCMintSecurity) Authorities(ctx context.Context, mint string) (bool, bool, error) {
+	response, err := s.readMint(ctx, mint)
+	if err != nil {
+		return false, false, err
+	}
+	account := response.Result.Value
+	mintRevoked, err := rpcAuthorityRevoked(account.Data.Parsed.Info.MintAuthority)
+	if err != nil {
+		return false, false, fmt.Errorf("%w: malformed mint authority", model.ErrUnavailable)
+	}
+	freezeRevoked, err := rpcAuthorityRevoked(account.Data.Parsed.Info.FreezeAuthority)
+	if err != nil {
+		return false, false, fmt.Errorf("%w: malformed freeze authority", model.ErrUnavailable)
+	}
+	return mintRevoked, freezeRevoked, nil
+}
+
+func (s *RPCMintSecurity) readMint(ctx context.Context, mint string) (*accountInfoResponse, error) {
 	if s == nil || s.api == nil || s.api.HTTP == nil || strings.TrimSpace(s.endpoint) == "" {
-		return false, false, fmt.Errorf("solana RPC security source is not configured")
+		return nil, fmt.Errorf("%w: solana RPC security source is not configured", model.ErrUnavailable)
 	}
 	u, err := url.Parse(s.endpoint)
 	if err != nil || u.Hostname() == "" || !secureRPCURL(u) {
-		return false, false, fmt.Errorf("solana RPC security endpoint must use HTTPS (or loopback HTTP for local testing)")
+		return nil, fmt.Errorf("%w: solana RPC endpoint must use HTTPS (or loopback HTTP)", model.ErrUnavailable)
 	}
-	if strings.TrimSpace(mint) == "" {
-		return false, false, fmt.Errorf("mint address is empty")
+	if _, err := solana.PublicKeyFromBase58(mint); err != nil {
+		return nil, fmt.Errorf("%w: mint address is invalid", model.ErrUnavailable)
 	}
 
 	request := accountInfoRequest{
@@ -83,36 +111,30 @@ func (s *RPCMintSecurity) Authorities(ctx context.Context, mint string) (bool, b
 	}
 	var response accountInfoResponse
 	if err := s.api.postJSON(ctx, s.endpoint, nil, request, &response); err != nil {
-		return false, false, fmt.Errorf("solana RPC mint lookup: %w", err)
+		return nil, fmt.Errorf("solana RPC mint lookup: %w", err)
+	}
+	if response.JSONRPC != "2.0" || response.ID == nil || *response.ID != 1 {
+		return nil, fmt.Errorf("%w: malformed RPC envelope", model.ErrUnavailable)
 	}
 	if response.Error != nil {
-		return false, false, fmt.Errorf("solana RPC getAccountInfo failed (code %d)", response.Error.Code)
+		return nil, fmt.Errorf("%w: solana RPC getAccountInfo failed (code %d)", model.ErrUnavailable, response.Error.Code)
 	}
 	if response.Result.Value == nil {
-		return false, false, fmt.Errorf("solana RPC returned no mint account")
+		return nil, fmt.Errorf("%w: solana RPC returned no mint account", model.ErrUnavailable)
 	}
 	account := response.Result.Value
 	switch account.Owner {
 	case splTokenProgramID, splToken2022ProgramID:
 	default:
-		return false, false, fmt.Errorf("account is not owned by a supported SPL Token program")
+		return nil, fmt.Errorf("%w: unsupported SPL Token owner", model.ErrUnavailable)
 	}
 	if account.Data.Parsed.Type != "mint" {
-		return false, false, fmt.Errorf("account is not a parsed SPL Token mint")
+		return nil, fmt.Errorf("%w: account is not a parsed SPL Token mint", model.ErrUnavailable)
 	}
-	if len(account.Data.Parsed.Info.MintAuthority) == 0 || len(account.Data.Parsed.Info.FreezeAuthority) == 0 {
-		return false, false, fmt.Errorf("solana RPC omitted a required mint authority field")
+	if account.Data.Parsed.Info.Initialized == nil || !*account.Data.Parsed.Info.Initialized {
+		return nil, fmt.Errorf("%w: mint initialization unavailable", model.ErrUnavailable)
 	}
-
-	mintRevoked, err := rpcAuthorityRevoked(account.Data.Parsed.Info.MintAuthority)
-	if err != nil {
-		return false, false, fmt.Errorf("solana RPC returned malformed mint authority")
-	}
-	freezeRevoked, err := rpcAuthorityRevoked(account.Data.Parsed.Info.FreezeAuthority)
-	if err != nil {
-		return false, false, fmt.Errorf("solana RPC returned malformed freeze authority")
-	}
-	return mintRevoked, freezeRevoked, nil
+	return &response, nil
 }
 
 func rpcAuthorityRevoked(raw json.RawMessage) (bool, error) {
@@ -126,8 +148,8 @@ func rpcAuthorityRevoked(raw json.RawMessage) (bool, error) {
 	if err := json.Unmarshal(raw, &authority); err != nil {
 		return false, err
 	}
-	if authority == "" {
-		return false, fmt.Errorf("authority string is empty")
+	if _, err := solana.PublicKeyFromBase58(authority); err != nil {
+		return false, fmt.Errorf("authority address is invalid")
 	}
 	return false, nil
 }
@@ -156,21 +178,24 @@ type CompositeSecurity struct {
 
 // Check implements SecuritySource.
 func (s *CompositeSecurity) Check(ctx context.Context, token string, chain model.Chain) (*model.SecurityReport, error) {
+	if chain != model.ChainSolana {
+		return nil, fmt.Errorf("Solana is the only supported chain")
+	}
 	if s == nil || s.Report == nil || s.Authorities == nil {
 		return nil, fmt.Errorf("composite security source is not configured")
 	}
-	report, err := s.Report.Check(ctx, token, chain)
-	if err != nil {
-		return nil, err
-	}
+	report, reportErr := s.Report.Check(ctx, token, chain)
 	if report == nil {
-		return nil, fmt.Errorf("contract-risk source returned no report")
+		report = &model.SecurityReport{}
+		reportErr = errors.Join(reportErr, fmt.Errorf("%w: contract-risk source returned no report", model.ErrUnavailable))
 	}
 	mintRevoked, freezeRevoked, err := s.Authorities.Authorities(ctx, token)
 	if err != nil {
-		return nil, err
+		report.MintRevoked = nil
+		report.FreezeRevoked = nil
+		return report, errors.Join(reportErr, err)
 	}
-	report.MintRevoked = mintRevoked
-	report.FreezeRevoked = freezeRevoked
-	return report, nil
+	report.MintRevoked = model.Ptr(mintRevoked)
+	report.FreezeRevoked = model.Ptr(freezeRevoked)
+	return report, reportErr
 }

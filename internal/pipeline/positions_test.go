@@ -1,6 +1,7 @@
 package pipeline
 
 import (
+	"math"
 	"testing"
 	"time"
 
@@ -40,6 +41,9 @@ func TestCheckBuyEnforcesCaps(t *testing.T) {
 		risk      config.Risk
 	}{
 		{"zero amount", nil, 0, 0, "X", r},
+		{"NaN amount", nil, 0, math.NaN(), "X", r},
+		{"unknown daily PnL", nil, math.NaN(), 0.1, "X", r},
+		{"unknown exposure", []model.Position{{CostSOL: math.NaN()}}, 0, 0.1, "X", r},
 		{"above per-position cap", nil, 0, 0.4, "X", r},
 		{"duplicate token", open, 0, 0.1, "A", r},
 		{"position count cap", []model.Position{
@@ -66,7 +70,7 @@ func TestCheckBuyEnforcesCaps(t *testing.T) {
 func TestExitDecisionOrdering(t *testing.T) {
 	r := testRisk()
 	now := time.Now()
-	entry := model.Position{EntryPriceUSD: 1, PeakPriceUSD: 1, OpenedAt: now}
+	entry := pricedPosition(now)
 
 	cases := []struct {
 		name  string
@@ -76,8 +80,9 @@ func TestExitDecisionOrdering(t *testing.T) {
 	}{
 		{"stop loss", entry, 0.79, "stop loss"},
 		{"take profit", entry, 1.5, "take profit"},
-		{"trailing stop", model.Position{EntryPriceUSD: 1, PeakPriceUSD: 2, OpenedAt: now}, 1.4, "trailing stop"},
-		{"max hold", model.Position{EntryPriceUSD: 1, PeakPriceUSD: 1, OpenedAt: now.Add(-31 * time.Minute)}, 1, "max hold time"},
+		{"trailing stop", func() model.Position { p := entry; p.PeakPriceUSD = 2; return p }(), 1.4, "trailing stop"},
+		{"max hold", pricedPosition(now.Add(-31 * time.Minute)), 1, "max hold time"},
+		{"max hold without price", pricedPosition(now.Add(-31 * time.Minute)), 0, "max hold time"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -93,5 +98,27 @@ func TestExitDecisionOrdering(t *testing.T) {
 	}
 	if reason, exit := exitDecision(entry, 0, now, r); exit {
 		t.Fatalf("missing price triggered exit %q", reason)
+	}
+}
+
+func pricedPosition(at time.Time) model.Position {
+	return model.Position{
+		EntryPriceUSD: 1, EntryPriceSOL: 1.0 / 150,
+		EntryUSDQuote: &model.NativePrice{USDPerSOL: 150, ObservedAt: at},
+		PeakPriceUSD:  1, OpenedAt: at,
+	}
+}
+
+func TestLegacyBasisCannotTriggerUSDPriceExit(t *testing.T) {
+	now := time.Now().UTC()
+	pos := model.Position{EntryPriceUSD: 0.00001, PeakPriceUSD: 1, OpenedAt: now}
+	for _, price := range []float64{1, 0.000001, math.NaN(), math.Inf(1)} {
+		if reason, exit := exitDecision(pos, price, now, testRisk()); exit {
+			t.Fatalf("legacy units triggered %q at %g", reason, price)
+		}
+	}
+	pos.OpenedAt = now.Add(-time.Hour)
+	if reason, exit := exitDecision(pos, 0, now, testRisk()); !exit || reason != "max hold time" {
+		t.Fatal("unknown legacy units disabled max-hold")
 	}
 }

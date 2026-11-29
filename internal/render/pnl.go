@@ -8,6 +8,7 @@ import (
 	"image/color"
 	"image/draw"
 	"image/png"
+	"math"
 	"time"
 
 	"golang.org/x/image/font"
@@ -38,16 +39,18 @@ var (
 	loss       = color.RGBA{192, 71, 90, 255}
 )
 
-// PnLData is everything the card shows. Prices are USD; NetSOL is realised SOL.
+// PnLData is everything the card shows. USD values are wallet-net marks using
+// observed conversions; nil is unavailable. PnLPct is the return on SOL cost.
 type PnLData struct {
-	Token    string
-	Mint     string
-	EntryUSD float64
-	ExitUSD  float64
-	PnLPct   float64
-	NetSOL   float64
-	Hold     time.Duration
-	ClosedAt time.Time
+	Token     string
+	Mint      string
+	EntryUSD  *float64
+	ExitUSD   *float64
+	PnLPct    *float64
+	NetSOL    float64
+	Hold      time.Duration
+	ClosedAt  time.Time
+	Simulated bool
 }
 
 type faceKey struct {
@@ -74,13 +77,17 @@ func PnLCard(d PnLData) ([]byte, error) {
 	draw.Draw(img, panelRect, &image.Uniform{panel}, image.Point{}, draw.Src)
 	stroke(img, panelRect, border)
 
-	r.text(leftPad, 78, "NERAU", 20, true, false, secondary)
+	title := "NERAU"
+	if d.Simulated {
+		title += " | SIMULATED"
+	}
+	r.text(leftPad, 78, title, 20, true, false, secondary)
 	r.text(leftPad, 134, "$"+d.Token, 42, true, false, primary)
 	r.text(leftPad, 164, shortMint(d.Mint), 15, false, true, secondary)
 
-	pct := fmt.Sprintf("%.2f%%", d.PnLPct)
-	if d.PnLPct > 0 {
-		pct = "+" + pct
+	pct := "N/A"
+	if d.PnLPct != nil && !math.IsNaN(*d.PnLPct) && !math.IsInf(*d.PnLPct, 0) {
+		pct = fmt.Sprintf("%+.2f%%", *d.PnLPct)
 	}
 	r.text(leftPad, 252, pct, 72, true, false, accent)
 
@@ -90,8 +97,8 @@ func PnLCard(d PnLData) ([]byte, error) {
 		value string
 		color color.RGBA
 	}{
-		{leftPad, "ENTRY PRICE", price(d.EntryUSD), primary},
-		{246, "EXIT PRICE", price(d.ExitUSD), primary},
+		{leftPad, "NET ENTRY USD", price(d.EntryUSD), primary},
+		{246, "NET EXIT USD", price(d.ExitUSD), primary},
 		{436, "NET SOL", fmt.Sprintf("%+.4f SOL", d.NetSOL), accent},
 		{626, "HOLD", d.Hold.Truncate(time.Second).String(), primary},
 	}
@@ -101,7 +108,7 @@ func PnLCard(d PnLData) ([]byte, error) {
 	}
 
 	stroke(img, image.Rect(leftPad, 360, cardWidth-leftPad, 361), border)
-	r.text(leftPad, 398, "Autonomous Solana execution", 14, false, false, secondary)
+	r.text(leftPad, 398, "Return on SOL cost", 14, false, false, secondary)
 	stamp := d.ClosedAt.UTC().Format("2006-01-02 15:04 MST")
 	r.textRight(cardWidth-leftPad, 398, stamp, 14, false, true, secondary)
 
@@ -177,11 +184,14 @@ func (r *renderer) textRight(right, y float64, s string, size float64, bold, mon
 	r.text(right-float64(w.Ceil()), y, s, size, bold, mono, c)
 }
 
-func price(v float64) string {
-	if v > 0 && v < 0.001 {
-		return fmt.Sprintf("$%.8f", v)
+func price(v *float64) string {
+	if v == nil || math.IsNaN(*v) || math.IsInf(*v, 0) {
+		return "N/A"
 	}
-	return fmt.Sprintf("$%.6f", v)
+	if *v != 0 && math.Abs(*v) < 0.001 {
+		return fmt.Sprintf("$%.8f", *v)
+	}
+	return fmt.Sprintf("$%.6f", *v)
 }
 
 func shortMint(mint string) string {

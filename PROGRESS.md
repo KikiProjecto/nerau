@@ -1,6 +1,6 @@
 # nerau — current progress
 
-Snapshot: 2026-11-20. Solana-only autonomous memecoin agent in Go 1.27.
+Snapshot: 2026-11-22. Solana-only autonomous memecoin agent in Go 1.27.
 This file records verified state, not intentions. Anything listed as missing is
 not implemented, even if the playbook describes it.
 
@@ -10,15 +10,97 @@ not implemented, even if the playbook describes it.
 gofmt -l .       no output
 go build ./...   ok
 go vet ./...     clean
-go test ./...    ok — internal/engine, internal/exec, internal/pipeline,
-                 internal/render, internal/source
+go test ./...    ok — cmd/nerau, internal/ai, internal/config, internal/engine,
+                 internal/exec, internal/model, internal/pipeline,
+                 internal/render, internal/source, internal/store,
+                 internal/telegram
 ```
 
 The test suite runs fully offline: Jupiter, Jito, and Solana RPC are replaced
 by `httptest` servers and generated keypairs. No mainnet call has been made.
 
-The current uncommitted RPC-authority change is verified with `go build ./...`,
-`go vet ./...`, `go test ./...`, `gofmt`, and `git diff --check` using Go 1.27.4.
+Build, test and vet checks pass for the current mechanism upgrade. Earlier
+foundation race checks passed for source, engine, AI and pipeline. The current
+model race check passed. The remaining accounting race checks could not finish
+under severe host storage load; both full and reduced-concurrency runs were
+interrupted during linking. They are not recorded as passing. The inspector's
+offline tests return a labelled simulated report, zero KOLs and an explicit
+rejection. A repeated manual `go run` smoke check was also interrupted during
+linking; no application/network action started from that attempt.
+
+## November 21 mechanism upgrade
+
+- Required security booleans/percentages, holder percentages and mention
+  counts are presence-aware. Missing is `null`; explicit false/zero is distinct.
+  Validation rejects non-finite values, bad percentages and future timestamps.
+- Removed credentialed data adapters from runtime wiring and configuration.
+  Market data uses keyless DexScreener; security combines public RugCheck and
+  direct RPC; holder concentration is calculated by our own RPC scan.
+- Full holder scans aggregate balances by owner, use exact raw integer math,
+  and must reconcile against mint supply. Missing/incomplete/oversized scans
+  are unavailable. Insider and linked-cluster percentages remain unknown.
+- DexScreener requires the exact Solana base mint. A bounded observation history
+  supplies previous-window volume only for the same pool, five to six minutes
+  earlier. The old hourly-average substitute is removed. Pool age still stands
+  in for token age and needs an independent mint-history implementation.
+- Free virality observations expose boost status only. No X call is made and
+  no mention count is invented. The mention gate retains its threshold.
+- Public RugCheck absence of risk text no longer means zero tax or no honeypot.
+  Positive honeypot warnings still feed the escape monitor. LP lock uses the
+  worst reported market; a missing lock in any reported market is unavailable.
+- Bounded HTTP client, per-origin request pacing, 429 cooldown, no redirects,
+  no automatic retries and no request URL/response body in transport errors.
+- `nerau inspect [--mock] <mint>` prints partial evidence and failed gates
+  without Redis, AI or any executor. It supplies zero KOLs, never arms trading,
+  and validates the exact mint address.
+- Optional Xingchi Responses advisor uses the local launcher's default upstream
+  and model. It sees isolated numeric evidence only after deterministic
+  approval, has no tools or action fields, and never affects safety decisions.
+  Default disabled. Vendor compatibility/auth/quota have not been tested live.
+- The pipeline explicitly requires `Signal.Approved`, including when minimum
+  score is zero. Missing KOL confluence cannot approve an inspection.
+- Filled sells are remembered in-process before attempting the ledger close,
+  preventing repeated sells after a close failure. Restart recovery is open.
+- Malformed numeric/boolean environment settings fail instead of silently
+  falling back to a possibly wider default.
+
+### Accounting correction — November 22
+
+- Removed SOL/token values incorrectly labelled as USD/token. Receipts now
+  carry `price_sol`, explicit USD marks and a nullable, timestamped `usd_quote`.
+  Positions retain the corresponding native entry and conversion snapshot.
+- Exact-mint keyless SOL/USD uses the shared market cache without restamping
+  cached observations. New buys require a rate acquired within 30 seconds,
+  checked before building and again before live submission. Acquisition time
+  does not guarantee the provider's underlying update time.
+- Quantity estimates and simulated fills now convert both units explicitly.
+  At $150/SOL, 0.1 SOL at $0.01/token estimates 1,500 tokens. Simulations remain
+  labelled and exclude fees, slippage and rent.
+- Verified native cost/proceeds include wallet-net lamport changes. Zero or
+  negative sell proceeds remain signed, preserving fee losses. Missing USD
+  conversion cannot prevent a live risk sell or fabricate a USD valuation.
+- New position rows require a complete accounted buy receipt. No requested
+  price or quantity is substituted for a missing fill value. Postgres stores
+  native prices, nullable JSONB observations and the receipt completion time.
+  Legacy rows retain unknown units; migrations do not reinterpret them.
+- Legacy USD bases alert once; USD comparisons remain unavailable until
+  reviewed. Security and max-hold checks still run. Fixed max-hold handling so
+  it no longer depends on a working price feed or the buy/pause state.
+- Telegram displays unavailable USD marks as `N/A`. Percentage returns use
+  realized net SOL divided by SOL cost. PNGs preserve the simulated label.
+- Attempted submissions with incomplete verification return a typed uncertain
+  outcome. In-process state blocks new buys and another sell of that token;
+  other positions' exits continue. Invalid receipts cannot close a ledger row.
+- Added offline unit regressions for native/USD arithmetic, conversion age,
+  wrong mint/chain, missing/malformed/non-finite values, negative proceeds,
+  emergency exits, legacy basis, retry suppression, and pgx JSONB round trips.
+  A PostgreSQL server and Docker daemon are unavailable here, so applying the
+  migrations against a running database has not been verified.
+
+**Real-source approval is blocked intentionally by incomplete evidence**:
+sellability/taxes, independent mentions and insider/cluster links are still
+unavailable. There is no complete free-data trading strategy yet. The old
+fallbacks must not be reintroduced to make this path buy tokens.
 
 ## Shipped
 
@@ -35,7 +117,9 @@ The current uncommitted RPC-authority change is verified with `go build ./...`,
   loop, persistence, notification.
 - `internal/store` — Redis (KOL sorted sets, signature dedupe, signal cache,
   wallet set, ping) and Postgres (settings, trades, positions, realized PnL,
-  ping). Schema applied on connect; `trades.verified` is persisted.
+  ping). Schema applied on connect; verification, native price and nullable
+  conversion observations are persisted. New accounting migrations are tested
+  at the codec/validation level; a running-database migration test is pending.
 
 ### Module 1 — ingestion
 - Solana `logsSubscribe` WebSocket listener with reconnect backoff.
@@ -45,10 +129,10 @@ The current uncommitted RPC-authority change is verified with `go build ./...`,
   `getTransaction` (jsonParsed) to identify the buying wallet and token.
 
 ### Module 2/3 — analysis, gates, score
-- Four pillars in parallel under one `errgroup`: market (Birdeye, DexScreener
-  fallback), security (RugCheck plus direct Solana JSON-RPC mint-account
-  verification), bubbles (BubbleMaps), virality (X API v2 + DexScreener
-  boosts).
+- Four pillars in parallel: market (DexScreener), security (public RugCheck plus
+  Solana RPC mint-account verification), holders (our supply-reconciled RPC
+  account scan), virality (public boost observation; mentions unavailable).
+- Each pillar retains partial evidence and a deterministic rejection reason.
 - Live security analysis verifies mint and freeze authority from `getAccountInfo`
   (`jsonParsed`) against legacy SPL Token and Token-2022 mint accounts. Missing,
   malformed, unsupported, or unavailable chain data rejects analysis. The
@@ -56,7 +140,7 @@ The current uncommitted RPC-authority change is verified with `go build ./...`,
 - Deterministic hard gates run before scoring; a failed gate cannot be rescued
   by score.
 - Weights: KOL 30, volume 20, bubbles 30, virality 20. Threshold default 85.
-- Missing safety data fails closed.
+- Missing safety data fails closed, with nullable model fields and validation.
 
 ### Module 4 — execution (new)
 - `internal/exec/solana.go` — `SolanaBuilder`:
@@ -82,8 +166,8 @@ The current uncommitted RPC-authority change is verified with `go build ./...`,
   `getBundleStatuses` → verifier. Buy fill must meet `MinOutRaw`; sell fill must
   debit the requested amount. Only then `Verified=true` and the UI amount/price
   are derived from chain values. Sell proceeds are booked from the verified
-  on-chain SOL delta, never from the quote, so a sell that nets nothing cannot
-  book an estimated gain.
+  on-chain SOL delta, never from the quote, including negative net proceeds
+  when fees exceed a dust sale. Native and USD prices have distinct fields.
 - Offline tests: quote forwarding, tip, signing, foreign payer refusal, price
   impact refusal, on-chain sell sizing, balance-delta verification, failed-tx
   refusal, token-total math.
@@ -159,10 +243,11 @@ against the actual GMGN demo source:
 
 ## Credentials
 
-`.env` is untracked and git-ignored (`.env`, not `.env/`). It currently holds
-`NANSEN_API_KEY` and `TELEGRAM_BOT_TOKEN` for local use. Values are never
-printed in docs, logs, tests, or commits. Nansen has no adapter yet, so the key
-is unused at runtime.
+`.env` is git-ignored. No credential values were displayed or sent to a model
+during this upgrade. The application still loads its normal environment.
+The data adapters require no provider keys. Legacy provider keys in `.env` are
+ignored. Xingchi is opt-in, uses only its environment credential, and has no
+paid-provider fallback. Its account billing/free quota is not assumed.
 
 ## Safety defaults
 
@@ -182,35 +267,49 @@ non-positive sizes, position greater than exposure, or inverted limits.
 
 Ordered by what blocks a hardened live run.
 
+0. **Complete required free evidence.** Current real-source adapters cannot
+   establish sellability/tax safety, social mention counts or wallet linkage.
+   These remain `null`; candidates reject. Free/public access does not imply
+   sufficient coverage. See `ROADMAP.md` for the evidence-first work order.
+   The price-unit bug is fixed with explicit SOL/USD conversion and unit
+   regressions. Historical rows retain unknown USD units and need verified
+   reconstruction before their USD price exits are available. Exact fee,
+   tip and rent attribution still needs its own breakdown; native cost and
+   proceeds already include their net wallet effects.
+
 1. **Mainnet shakeout.** The live path passes offline tests but has not landed
    a real transaction. Needs a funded test wallet, a real RPC endpoint, and a
    staged run with tiny size. An in-flight bundle is not re-checked after a
    crash; startup reconciliation sees only tokens that actually landed.
+   In-process uncertain outcomes now prevent blind retries, but this state is
+   not durable and must not be treated as resolved by restarting.
 2. **Jupiter transaction content is trusted.** The swap transaction is signed
    as returned; only fee payer, signer count, and the HTTPS endpoint are
    validated. A compromised or malicious Jupiter response could contain
    arbitrary instructions. Closing this needs a DEX program/instruction
    whitelist or pre-sign simulation with balance-delta checks. Not fixed; the
    HTTPS-only endpoint validation is the current mitigation.
-3. **Holder, dev, and rug fields in the model.** The playbook gates them, but
-   `internal/model` does not carry them yet. Each needs model + mock + real
-   mapping + gate + test before it counts as an existing check.
+3. **Advanced holder, dev, and rug fields.** Bundler/sniper/fresh-wallet share,
+   creator-history dev score and rug ratio still lack integrated evidence.
+   Existing owner concentration is not a substitute. Each needs model + mock
+   + real mapping + gate/score + test before it counts as implemented.
 4. **Token scanner / discovery.** KOL trigger is the only discovery path. No
    trending-pair, heat, or search adapter (`DiscoverySource`).
-5. **Smart-money and wallet-quality scoring.** No `WalletSource` and no Nansen
-   adapter; KOLs are not scored, promoted, demoted, or reviewed.
+5. **Smart-money and wallet-quality scoring.** No `WalletSource`; KOLs are not
+   scored, promoted, demoted, or reviewed. Build from free on-chain observations.
 6. **Dev and narrative adapters.** No `DevSource` or `NarrativeSource`; the dev
    score formula and narrative modifier have no data path.
-7. **Priority fee.** `HELIUS_API_KEY` is read but unused: there is no verified
-   Jupiter payload field wired for a dynamic priority fee. The Jito tip is the
-   only priority mechanism. No field was invented to fill the gap.
-8. **HTTP mappings unverified live.** `internal/source/http.go` follows
-   documented vendor shapes but has not been exercised with real API keys.
+7. **Priority fee.** No dynamic priority-fee mechanism is wired. The Jito tip
+   is the only priority mechanism. Helius credentials are no longer loaded.
+8. **Public adapters unverified live.** Contracts were checked against official
+   public docs and fixtures. RPC restrictions, provider coverage and the
+   current Jupiter endpoint must be verified before any live deployment.
 9. **Public RPC capacity.** The new authority check depends on the configured
    `SOLANA_RPC_URL` rate limits; use a suitable endpoint for production and
    monitor RPC failures. No paid provider is required by this code path.
-10. **Single-instance state.** Cooldown and trigger window are in-process. More
-   than one bot on the same Redis needs a `SETNX` lock.
+10. **Single-instance state.** Cooldown and filled-sell suppression are
+   in-process. The trigger window is in Redis. More than one bot on the same
+   ledger needs a distributed lock; restart recovery needs durable fill state.
 11. **One WebSocket for all wallets.** Large wallet sets want sharding or a
     Yellowstone gRPC stream.
 12. **No live-run telemetry or alerting beyond Telegram.** No metrics endpoint,

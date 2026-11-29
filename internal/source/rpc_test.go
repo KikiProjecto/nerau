@@ -3,6 +3,7 @@ package source
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -12,189 +13,148 @@ import (
 	"nerau/internal/model"
 )
 
-func TestRPCMintSecurityReadsAuthoritiesFromLegacyTokenProgram(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPost {
-			t.Errorf("method = %q, want POST", r.Method)
-		}
-		if got := r.Header.Get("Content-Type"); got != "application/json" {
-			t.Errorf("Content-Type = %q, want application/json", got)
-		}
-		var request accountInfoRequest
-		if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
-			t.Errorf("decode request: %v", err)
-		}
-		if request.Method != "getAccountInfo" || len(request.Params) != 2 {
-			t.Errorf("request = %+v, want getAccountInfo with params", request)
-		}
-		options, ok := request.Params[1].(map[string]any)
-		if !ok || options["encoding"] != "jsonParsed" || options["commitment"] != "confirmed" {
-			t.Errorf("options = %#v, want jsonParsed/confirmed", request.Params[1])
-		}
-		_, _ = w.Write([]byte(`{
-			"jsonrpc":"2.0","id":1,
-			"result":{"value":{"owner":"` + splTokenProgramID + `","data":{"program":"spl-token","parsed":{"type":"mint","info":{"mintAuthority":null,"freezeAuthority":"FreezeAuthority111111111111111111111111111"}}}}}
-		}`))
-	}))
-	defer server.Close()
+const testMint = "So11111111111111111111111111111111111111112"
 
-	source := &RPCMintSecurity{api: NewAPIClient(time.Second), endpoint: server.URL}
-	mintRevoked, freezeRevoked, err := source.Authorities(context.Background(), "Mint111111111111111111111111111111111111111")
-	if err != nil {
-		t.Fatalf("Authorities: %v", err)
-	}
-	if !mintRevoked || freezeRevoked {
-		t.Fatalf("authorities revoked = %v/%v, want true/false", mintRevoked, freezeRevoked)
+func mintInfo() map[string]any {
+	return map[string]any{"mintAuthority": nil, "freezeAuthority": nil, "isInitialized": true, "supply": "1200", "decimals": 6}
+}
+func mintEnvelope(info map[string]any, program string) map[string]any {
+	return map[string]any{"jsonrpc": "2.0", "id": 1, "result": map[string]any{"context": map[string]any{"slot": 100}, "value": map[string]any{"owner": program, "data": map[string]any{"program": "spl-token", "parsed": map[string]any{"type": "mint", "info": info}}}}}
+}
+
+func TestRPCAuthoritiesAndRequestContract(t *testing.T) {
+	for _, program := range []string{splTokenProgramID, splToken2022ProgramID} {
+		t.Run(program, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Method != "POST" || r.Header.Get("Content-Type") != "application/json" {
+					t.Error("wrong request headers")
+				}
+				var req accountInfoRequest
+				if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+					t.Error(err)
+				}
+				if req.Method != "getAccountInfo" || len(req.Params) != 2 || req.Params[0] != testMint {
+					t.Errorf("request=%+v", req)
+				}
+				opts, ok := req.Params[1].(map[string]any)
+				if !ok || opts["encoding"] != "jsonParsed" || opts["commitment"] != "confirmed" {
+					t.Error("unconfirmed/unparsed request")
+				}
+				info := mintInfo()
+				info["freezeAuthority"] = splTokenProgramID
+				json.NewEncoder(w).Encode(mintEnvelope(info, program))
+			}))
+			defer srv.Close()
+			s := &RPCMintSecurity{api: NewAPIClient(time.Second), endpoint: srv.URL}
+			mint, freeze, err := s.Authorities(context.Background(), testMint)
+			if err != nil || !mint || freeze {
+				t.Fatalf("got %v/%v error=%v", mint, freeze, err)
+			}
+		})
 	}
 }
 
-func TestRPCMintSecurityAcceptsToken2022AndRejectsMissingFields(t *testing.T) {
+func TestRPCMalformedAndMissingDataFailsClosed(t *testing.T) {
 	cases := []struct {
-		name       string
-		owner      string
-		info       string
-		wantMint   bool
-		wantFreeze bool
-		wantErr    bool
+		name   string
+		mutate func(map[string]any, map[string]any)
 	}{
-		{
-			name:       "token 2022 revoked authorities",
-			owner:      splToken2022ProgramID,
-			info:       `"mintAuthority":"Authority111111111111111111111111111111111","freezeAuthority":null`,
-			wantMint:   false,
-			wantFreeze: true,
-		},
-		{
-			name:    "missing freeze authority field",
-			owner:   splTokenProgramID,
-			info:    `"mintAuthority":null`,
-			wantErr: true,
-		},
-		{
-			name:    "unsupported owner",
-			owner:   "UnknownProgram111111111111111111111111111111",
-			info:    `"mintAuthority":null,"freezeAuthority":null`,
-			wantErr: true,
-		},
-		{
-			name:    "empty authority string",
-			owner:   splTokenProgramID,
-			info:    `"mintAuthority":"","freezeAuthority":null`,
-			wantErr: true,
-		},
-		{
-			name:    "malformed authority type",
-			owner:   splTokenProgramID,
-			info:    `"mintAuthority":0,"freezeAuthority":null`,
-			wantErr: true,
-		},
+		{"missing freeze", func(i, e map[string]any) { delete(i, "freezeAuthority") }},
+		{"empty authority", func(i, e map[string]any) { i["mintAuthority"] = "" }},
+		{"whitespace authority", func(i, e map[string]any) { i["mintAuthority"] = "   " }},
+		{"invalid address", func(i, e map[string]any) { i["mintAuthority"] = "fake" }},
+		{"wrong type", func(i, e map[string]any) { i["mintAuthority"] = 1 }},
+		{"uninitialized", func(i, e map[string]any) { i["isInitialized"] = false }},
+		{"unknown init", func(i, e map[string]any) { delete(i, "isInitialized") }},
+		{"wrong id", func(i, e map[string]any) { e["id"] = 2 }},
+		{"missing id", func(i, e map[string]any) { delete(e, "id") }},
+		{"wrong version", func(i, e map[string]any) { e["jsonrpc"] = "1.0" }},
+		{"missing value", func(i, e map[string]any) { e["result"] = map[string]any{"value": nil} }},
+		{"rpc error", func(i, e map[string]any) {
+			e["error"] = map[string]any{"code": -32000, "message": "untrusted provider text"}
+		}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-				_, _ = w.Write([]byte(`{"result":{"value":{"owner":"` + tc.owner + `","data":{"program":"spl-token-2022","parsed":{"type":"mint","info":{` + tc.info + `}}}}}}`))
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				i := mintInfo()
+				e := mintEnvelope(i, splTokenProgramID)
+				tc.mutate(i, e)
+				json.NewEncoder(w).Encode(e)
 			}))
-			defer server.Close()
-
-			source := &RPCMintSecurity{api: NewAPIClient(time.Second), endpoint: server.URL}
-			mintRevoked, freezeRevoked, err := source.Authorities(context.Background(), "Mint111111111111111111111111111111111111111")
-			if (err != nil) != tc.wantErr {
-				t.Fatalf("Authorities error = %v, wantErr %v", err, tc.wantErr)
-			}
-			if err == nil && (mintRevoked != tc.wantMint || freezeRevoked != tc.wantFreeze) {
-				t.Fatalf("authorities revoked = %v/%v, want %v/%v", mintRevoked, freezeRevoked, tc.wantMint, tc.wantFreeze)
+			defer srv.Close()
+			s := &RPCMintSecurity{api: NewAPIClient(time.Second), endpoint: srv.URL}
+			if _, _, err := s.Authorities(context.Background(), testMint); err == nil {
+				t.Fatal("unsafe response accepted")
 			}
 		})
 	}
-}
-
-func TestRPCMintSecurityRejectsTrailingResponseData(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = w.Write([]byte(`{"result":{"value":{"owner":"` + splTokenProgramID + `","data":{"program":"spl-token","parsed":{"type":"mint","info":{"mintAuthority":null,"freezeAuthority":null}}}}}} trailing`))
-	}))
-	defer server.Close()
-
-	source := &RPCMintSecurity{api: NewAPIClient(time.Second), endpoint: server.URL}
-	if _, _, err := source.Authorities(context.Background(), "mint"); err == nil {
-		t.Fatal("Authorities accepted trailing response data")
+	for _, program := range []string{"unknown", "11111111111111111111111111111111"} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			json.NewEncoder(w).Encode(mintEnvelope(mintInfo(), program))
+		}))
+		s := &RPCMintSecurity{api: NewAPIClient(time.Second), endpoint: srv.URL}
+		if _, _, err := s.Authorities(context.Background(), testMint); err == nil {
+			t.Fatal("unsupported owner accepted")
+		}
+		srv.Close()
 	}
 }
 
-func TestRPCMintSecurityRequiresSecureEndpoint(t *testing.T) {
-	for _, endpoint := range []string{
-		"http://rpc.example.invalid",
-		"file:///tmp/rpc",
-		"not a URL",
-	} {
-		t.Run(endpoint, func(t *testing.T) {
-			source := &RPCMintSecurity{api: NewAPIClient(time.Second), endpoint: endpoint}
-			if _, _, err := source.Authorities(context.Background(), "mint"); err == nil {
-				t.Fatal("Authorities accepted a non-HTTPS RPC endpoint")
-			}
-		})
+func TestRPCRequiresSecureEndpoint(t *testing.T) {
+	for _, endpoint := range []string{"http://rpc.example.invalid", "file:///tmp/rpc", "not a URL"} {
+		s := &RPCMintSecurity{api: NewAPIClient(time.Second), endpoint: endpoint}
+		if _, _, err := s.Authorities(context.Background(), testMint); err == nil {
+			t.Fatal("unsafe URL accepted")
+		}
 	}
 }
 
-type securityReportStub struct{ report *model.SecurityReport }
+type securityReportStub struct {
+	report *model.SecurityReport
+	err    error
+}
 
 func (s securityReportStub) Check(context.Context, string, model.Chain) (*model.SecurityReport, error) {
-	copy := *s.report
-	return &copy, nil
+	if s.report == nil {
+		return nil, s.err
+	}
+	r := *s.report
+	return &r, s.err
 }
 
 type mintAuthoritiesStub struct {
-	mintRevoked   bool
-	freezeRevoked bool
-	err           error
+	mintRevoked, freezeRevoked bool
+	err                        error
 }
 
 func (s mintAuthoritiesStub) Authorities(context.Context, string) (bool, bool, error) {
 	return s.mintRevoked, s.freezeRevoked, s.err
 }
 
-func TestCompositeSecurityUsesChainAuthorities(t *testing.T) {
-	devHold := 2.0
-	report := &model.SecurityReport{
-		MintRevoked:   false, // deliberately conflicts with the chain result
-		FreezeRevoked: false,
-		BuyTaxPct:     1,
-		SellTaxPct:    1,
-		LPLockedPct:   95,
-		DevHoldPct:    &devHold,
+func TestCompositeUsesChainAndPreservesOtherFields(t *testing.T) {
+	combined := &CompositeSecurity{Report: securityReportStub{report: &model.SecurityReport{MintRevoked: model.Ptr(false), FreezeRevoked: model.Ptr(false), DevHoldPct: model.Ptr(2.0)}}, Authorities: mintAuthoritiesStub{mintRevoked: true, freezeRevoked: true}}
+	r, err := combined.Check(context.Background(), testMint, model.ChainSolana)
+	if err != nil || r.MintRevoked == nil || !*r.MintRevoked || r.FreezeRevoked == nil || !*r.FreezeRevoked || *r.DevHoldPct != 2 {
+		t.Fatalf("report=%+v err=%v", r, err)
 	}
-	combined := &CompositeSecurity{
-		Report:      securityReportStub{report: report},
-		Authorities: mintAuthoritiesStub{mintRevoked: true, freezeRevoked: true},
-	}
-	got, err := combined.Check(context.Background(), "mint", model.ChainSolana)
-	if err != nil {
-		t.Fatalf("Check: %v", err)
-	}
-	if !got.MintRevoked || !got.FreezeRevoked {
-		t.Fatalf("chain authority state = %v/%v, want true/true", got.MintRevoked, got.FreezeRevoked)
-	}
-	if got.BuyTaxPct != 1 || got.SellTaxPct != 1 || got.LPLockedPct != 95 || got.DevHoldPct == nil || *got.DevHoldPct != 2 {
-		t.Fatalf("non-authority report fields changed: %+v", got)
+	combined.Authorities = mintAuthoritiesStub{err: context.DeadlineExceeded}
+	r, err = combined.Check(context.Background(), testMint, model.ChainSolana)
+	if !errors.Is(err, context.DeadlineExceeded) || r.MintRevoked != nil || r.FreezeRevoked != nil {
+		t.Fatal("RPC failure fell back to third-party authority verdict")
 	}
 }
 
-func TestCompositeSecurityFailsClosedWhenRPCUnavailable(t *testing.T) {
-	combined := &CompositeSecurity{
-		Report:      securityReportStub{report: &model.SecurityReport{MintRevoked: true, FreezeRevoked: true}},
-		Authorities: mintAuthoritiesStub{err: context.DeadlineExceeded},
-	}
-	if _, err := combined.Check(context.Background(), "mint", model.ChainSolana); err == nil {
-		t.Fatal("Check succeeded without the required chain authority read")
-	}
-}
-
-func TestNewUsesRPCMintAuthorityForLiveSources(t *testing.T) {
-	cfg := &config.Config{
-		Solana: config.Solana{RPCURL: "https://rpc.example.invalid"},
-		APIs:   config.APIs{UseMocks: false},
-	}
+func TestLiveSourcesUseOnlyKeylessAdapters(t *testing.T) {
+	cfg := &config.Config{Solana: config.Solana{RPCURL: "https://rpc.example.invalid"}}
 	set := New(cfg, NewAPIClient(time.Second))
 	if _, ok := set.Security.(*CompositeSecurity); !ok {
-		t.Fatalf("live security source type = %T, want *CompositeSecurity", set.Security)
+		t.Fatalf("security=%T", set.Security)
+	}
+	if _, ok := set.Bubble.(*RPCBubble); !ok {
+		t.Fatalf("holders=%T", set.Bubble)
+	}
+	if _, ok := set.Virality.(*FreeVirality); !ok {
+		t.Fatalf("virality=%T", set.Virality)
 	}
 }

@@ -22,16 +22,31 @@ type BuyEvent struct {
 	At        time.Time `json:"at"`
 }
 
-// MarketMetrics is Pillar 1 output (Birdeye / DexScreener).
+// MarketMetrics is Pillar 1 output (keyless markets and local observations).
 type MarketMetrics struct {
-	Token         string    `json:"token"`
-	Chain         Chain     `json:"chain"`
-	CreatedAt     time.Time `json:"created_at"`
-	LiquidityUSD  float64   `json:"liquidity_usd"`
-	Volume5mUSD   float64   `json:"volume_5m_usd"`
-	PrevVolumeUSD float64   `json:"prev_volume_usd"`
-	LPLockedPct   float64   `json:"lp_locked_pct"`
-	PriceUSD      float64   `json:"price_usd"`
+	Token     string `json:"token"`
+	Chain     Chain  `json:"chain"`
+	Name      string `json:"name,omitempty"`
+	Symbol    string `json:"symbol,omitempty"`
+	Source    string `json:"source,omitempty"`
+	SourceURL string `json:"source_url,omitempty"`
+	// ObservedAt is our retrieval time; upstream observation time is unknown.
+	ObservedAt       time.Time `json:"retrieved_at"`
+	PairAddress      string    `json:"pair_address,omitempty"`
+	PairCreatedAt    time.Time `json:"pair_created_at"`
+	AgeBasis         string    `json:"age_basis,omitempty"`
+	LiquidityScope   string    `json:"liquidity_scope,omitempty"`
+	MarketCapUSD     *float64  `json:"provider_market_cap_usd"`
+	FDVUSD           *float64  `json:"fdv_usd"`
+	Buys5m           *int      `json:"buys_5m"`
+	Sells5m          *int      `json:"sells_5m"`
+	PriceChange5mPct *float64  `json:"price_change_5m_pct"`
+	MetadataWarnings []string  `json:"metadata_warnings,omitempty"`
+	CreatedAt        time.Time `json:"created_at"`
+	LiquidityUSD     float64   `json:"liquidity_usd"`
+	Volume5mUSD      float64   `json:"volume_5m_usd"`
+	PrevVolumeUSD    *float64  `json:"prev_volume_usd"`
+	PriceUSD         float64   `json:"price_usd"`
 }
 
 // Age returns how long the token has existed.
@@ -39,37 +54,44 @@ func (m MarketMetrics) Age(now time.Time) time.Duration { return now.Sub(m.Creat
 
 // VolumeSurgePct is 5m volume growth against the previous 5m window, in percent.
 func (m MarketMetrics) VolumeSurgePct() float64 {
-	if m.PrevVolumeUSD <= 0 {
+	if m.PrevVolumeUSD == nil || !Finite(*m.PrevVolumeUSD) || *m.PrevVolumeUSD <= 0 || !Finite(m.Volume5mUSD) {
 		return 0
 	}
-	return (m.Volume5mUSD - m.PrevVolumeUSD) / m.PrevVolumeUSD * 100
+	return (m.Volume5mUSD - *m.PrevVolumeUSD) / *m.PrevVolumeUSD * 100
 }
 
-// SecurityReport is Pillar 2 output (RugCheck / GoPlus).
+// SecurityReport is Pillar 2 output (public reports and Solana RPC).
 type SecurityReport struct {
-	MintRevoked   bool    `json:"mint_revoked"`
-	FreezeRevoked bool    `json:"freeze_revoked"`
-	Honeypot      bool    `json:"honeypot"`
-	BuyTaxPct     float64 `json:"buy_tax_pct"`
-	SellTaxPct    float64 `json:"sell_tax_pct"`
-	LPLockedPct   float64 `json:"lp_locked_pct"`
+	MintRevoked   *bool    `json:"mint_revoked"`
+	FreezeRevoked *bool    `json:"freeze_revoked"`
+	Honeypot      *bool    `json:"honeypot"`
+	BuyTaxPct     *float64 `json:"buy_tax_pct"`
+	SellTaxPct    *float64 `json:"sell_tax_pct"`
+	LPLockedPct   *float64 `json:"lp_locked_pct"`
 	// DevHoldPct is nil when the provider cannot report the creator's share;
 	// nil must fail the gate rather than read as a clean 0%.
 	DevHoldPct *float64 `json:"dev_hold_pct,omitempty"`
 }
 
-// BubbleReport is Pillar 3 output (Bubblemaps).
+// BubbleReport is Pillar 3 output (holder and linkage observations).
 type BubbleReport struct {
-	Top10Pct      float64 `json:"top10_pct"`
-	InsiderPct    float64 `json:"insider_pct"`
-	MaxClusterPct float64 `json:"max_cluster_pct"`
-	ClusterCount  int     `json:"cluster_count"`
+	Top10Pct      *float64 `json:"top10_pct"`
+	InsiderPct    *float64 `json:"insider_pct"`
+	MaxClusterPct *float64 `json:"max_cluster_pct"`
+	ClusterCount  int      `json:"cluster_count,omitempty"`
+	// HolderCount counts owners, rather than token accounts. RPC reports only
+	// set Top10Pct after a full, supply-reconciled account scan.
+	HolderCount    *int      `json:"holder_count"`
+	ObservedAt     time.Time `json:"observed_at"`
+	SupplyRaw      string    `json:"total_supply_raw,omitempty"`
+	SupplyDecimals *int      `json:"supply_decimals"`
+	SupplySlot     uint64    `json:"supply_slot,omitempty"`
 }
 
-// ViralityReport is Pillar 4 output (X API v2 + DexScreener boost).
+// ViralityReport is Pillar 4 output. Boost status never establishes mentions.
 type ViralityReport struct {
-	Mentions15m int  `json:"mentions_15m"`
-	DexPaid     bool `json:"dexscreener_paid"`
+	Mentions15m *int  `json:"mentions_15m"`
+	DexPaid     *bool `json:"dexscreener_paid"`
 }
 
 // PillarResult carries one pillar's data plus why it passed or failed.
@@ -83,18 +105,36 @@ type PillarResult[T any] struct {
 
 // Signal is the Module 3 verdict for one token.
 type Signal struct {
-	Token      string          `json:"token"`
-	Chain      Chain           `json:"chain"`
-	Score      int             `json:"score"`
-	Approved   bool            `json:"approved"`
-	Reasons    []string        `json:"reasons"`
-	KOLCount   int             `json:"kol_count"`
-	Market     *MarketMetrics  `json:"market,omitempty"`
-	Security   *SecurityReport `json:"security,omitempty"`
-	Bubble     *BubbleReport   `json:"bubble,omitempty"`
-	Virality   *ViralityReport `json:"virality,omitempty"`
-	DetectedAt time.Time       `json:"detected_at"`
-	DecidedAt  time.Time       `json:"decided_at"`
+	Token           string          `json:"token"`
+	Chain           Chain           `json:"chain"`
+	Score           int             `json:"score"`
+	Approved        bool            `json:"approved"`
+	Reasons         []string        `json:"reasons"`
+	KOLCount        int             `json:"kol_count"`
+	Market          *MarketMetrics  `json:"market,omitempty"`
+	Security        *SecurityReport `json:"security,omitempty"`
+	Bubble          *BubbleReport   `json:"bubble,omitempty"`
+	Virality        *ViralityReport `json:"virality,omitempty"`
+	Advice          *Advice         `json:"advice,omitempty"`
+	Checks          []AnalysisCheck `json:"checks"`
+	MissingEvidence []string        `json:"missing_evidence"`
+	RiskNotes       []string        `json:"risk_notes"`
+	DetectedAt      time.Time       `json:"detected_at"`
+	DecidedAt       time.Time       `json:"decided_at"`
+}
+
+// AnalysisCheck records a deterministic check, never a probability of profit.
+type AnalysisCheck struct {
+	Name   string `json:"name"`
+	Status string `json:"status"`
+	Reason string `json:"reason"`
+}
+
+// Advice is explanation only. It has no fields that can alter the verdict,
+// deterministic score, size, execution, or exit rules.
+type Advice struct {
+	Summary   string   `json:"summary"`
+	RiskNotes []string `json:"risk_notes"`
 }
 
 // Side is buy or sell.
@@ -107,47 +147,58 @@ const (
 
 // TradeRequest is what Module 4 is asked to execute.
 type TradeRequest struct {
-	Chain       Chain   `json:"chain"`
-	Token       string  `json:"token"`
-	Side        Side    `json:"side"`
-	AmountSOL   float64 `json:"amount_sol"`
-	AmountToken float64 `json:"amount_token"`
-	PriceUSD    float64 `json:"price_usd"`
-	SlippagePct float64 `json:"slippage_pct"`
-	TipSOL      float64 `json:"tip_sol"`
-	Score       int     `json:"score"`
-	Reason      string  `json:"reason"`
+	Chain       Chain        `json:"chain"`
+	Token       string       `json:"token"`
+	Side        Side         `json:"side"`
+	AmountSOL   float64      `json:"amount_sol"`
+	AmountToken float64      `json:"amount_token"`
+	PriceUSD    float64      `json:"price_usd"`
+	USDQuote    *NativePrice `json:"usd_quote"`
+	SlippagePct float64      `json:"slippage_pct"`
+	TipSOL      float64      `json:"tip_sol"`
+	Score       int          `json:"score"`
+	Reason      string       `json:"reason"`
 }
 
 // TradeResult is the executor's receipt.
 type TradeResult struct {
-	Chain       Chain     `json:"chain"`
-	Token       string    `json:"token"`
-	Side        Side      `json:"side"`
-	Signature   string    `json:"signature"`
-	AmountSOL   float64   `json:"amount_sol"`
-	AmountUSD   float64   `json:"amount_usd"`
-	AmountToken float64   `json:"amount_token"`
-	PriceUSD    float64   `json:"price_usd"`
-	PnLSOL      float64   `json:"pnl_sol"`
-	TipSOL      float64   `json:"tip_sol"`
-	BundleID    string    `json:"bundle_id,omitempty"`
-	Verified    bool      `json:"verified"`
-	Simulated   bool      `json:"simulated"`
-	At          time.Time `json:"at"`
+	Chain       Chain   `json:"chain"`
+	Token       string  `json:"token"`
+	Side        Side    `json:"side"`
+	Signature   string  `json:"signature"`
+	AmountSOL   float64 `json:"amount_sol"`
+	AmountUSD   float64 `json:"amount_usd"`
+	AmountToken float64 `json:"amount_token"`
+	PriceUSD    float64 `json:"price_usd"`
+	// PriceSOL is effective wallet-net SOL per token, including the lamport
+	// effects of fees, tips and account creation/closure. It is not a USD price.
+	PriceSOL float64 `json:"price_sol"`
+	// A nil quote means USD valuation is unavailable; zero-valued USD fields
+	// must not be presented as a measured price in that case.
+	USDQuote  *NativePrice `json:"usd_quote"`
+	PnLSOL    float64      `json:"pnl_sol"`
+	TipSOL    float64      `json:"tip_sol"`
+	BundleID  string       `json:"bundle_id,omitempty"`
+	Verified  bool         `json:"verified"`
+	Simulated bool         `json:"simulated"`
+	At        time.Time    `json:"at"`
 }
 
 // Position is an open buy managed by the exit engine.
 type Position struct {
-	ID            int64     `json:"id"`
-	ChatID        int64     `json:"chat_id"`
-	Chain         Chain     `json:"chain"`
-	Token         string    `json:"token"`
-	EntryPriceUSD float64   `json:"entry_price_usd"`
-	Quantity      float64   `json:"quantity"`
-	CostSOL       float64   `json:"cost_sol"`
-	PeakPriceUSD  float64   `json:"peak_price_usd"`
-	OpenedAt      time.Time `json:"opened_at"`
+	ID            int64   `json:"id"`
+	ChatID        int64   `json:"chat_id"`
+	Chain         Chain   `json:"chain"`
+	Token         string  `json:"token"`
+	EntryPriceUSD float64 `json:"entry_price_usd"`
+	EntryPriceSOL float64 `json:"entry_price_sol"`
+	// Legacy rows lack a quote and have ambiguous historical price units.
+	// They cannot be used for automatic USD price comparisons.
+	EntryUSDQuote *NativePrice `json:"entry_usd_quote"`
+	Quantity      float64      `json:"quantity"`
+	CostSOL       float64      `json:"cost_sol"`
+	PeakPriceUSD  float64      `json:"peak_price_usd"`
+	OpenedAt      time.Time    `json:"opened_at"`
 
 	// Entry snapshot for the escape monitor. Rows written before these fields
 	// existed carry EntrySecurityKnown=false and are not compared, because a

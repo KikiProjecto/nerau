@@ -4,11 +4,13 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"os"
 	"os/signal"
 	"syscall"
 
+	"nerau/internal/ai"
 	"nerau/internal/config"
 	"nerau/internal/engine"
 	"nerau/internal/exec"
@@ -26,6 +28,18 @@ func main() {
 }
 
 func run() error {
+	if len(os.Args) > 1 {
+		if os.Args[1] == "wallet-study" {
+			return walletStudy(os.Args[2:], os.Stdout)
+		}
+		if os.Args[1] == "inspect" {
+			return inspect(os.Args[2:], os.Stdout)
+		}
+		if os.Args[1] == "research" {
+			return research(os.Args[2:])
+		}
+		return fmt.Errorf("usage: nerau [inspect [--mock] <mint> | research [--mock] | wallet-study --manifest FILE]")
+	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -70,7 +84,11 @@ func run() error {
 		slog.Warn("USE_MOCK_SOURCES=true: every pillar returns synthetic data")
 	}
 
-	eng := engine.New(cfg, state, sources.Market, sources.Security, sources.Bubble, sources.Virality)
+	advisor, err := ai.New(cfg.AI)
+	if err != nil {
+		return err
+	}
+	eng := engine.New(cfg, state, sources.Market, sources.Security, sources.Bubble, sources.Virality, advisor)
 
 	var executor pipeline.Executor = exec.MockExecutor{}
 	if cfg.Trade.Enabled {
@@ -113,6 +131,7 @@ func run() error {
 
 	tgCfg := config.TelegramConfig()
 	bot := telegram.New(tgCfg.Token, tgCfg.AdminChatID, state, pg, stats)
+	bot.SetAnalyzer(eng)
 	pipe = pipeline.New(cfg, sources, eng, state, pg, executor, bot, balances)
 
 	errs := make(chan error, 2)

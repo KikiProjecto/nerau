@@ -28,9 +28,9 @@ func testLimits() config.Limits {
 
 func TestScoreMaxes100(t *testing.T) {
 	l := testLimits()
-	m := model.MarketMetrics{Volume5mUSD: 300_000, PrevVolumeUSD: 100_000}
-	b := model.BubbleReport{Top10Pct: 12, InsiderPct: 3, MaxClusterPct: 8}
-	v := model.ViralityReport{Mentions15m: 40, DexPaid: true}
+	m := model.MarketMetrics{Volume5mUSD: 300_000, PrevVolumeUSD: model.Ptr(float64(100_000))}
+	b := model.BubbleReport{HolderCount: model.Ptr(1000), Top10Pct: model.Ptr(float64(12)), InsiderPct: model.Ptr(float64(3)), MaxClusterPct: model.Ptr(float64(8))}
+	v := model.ViralityReport{Mentions15m: model.Ptr(40), DexPaid: model.Ptr(true)}
 
 	if got := Score(3, m, b, v, l); got != 100 {
 		t.Fatalf("clean token with 3 KOLs scored %d, want 100", got)
@@ -39,9 +39,9 @@ func TestScoreMaxes100(t *testing.T) {
 
 func TestScoreRequiresEveryPillar(t *testing.T) {
 	l := testLimits()
-	good := model.MarketMetrics{Volume5mUSD: 300_000, PrevVolumeUSD: 100_000}
-	goodBubble := model.BubbleReport{Top10Pct: 12, InsiderPct: 3, MaxClusterPct: 8}
-	goodVirality := model.ViralityReport{Mentions15m: 40}
+	good := model.MarketMetrics{Volume5mUSD: 300_000, PrevVolumeUSD: model.Ptr(float64(100_000))}
+	goodBubble := model.BubbleReport{HolderCount: model.Ptr(1000), Top10Pct: model.Ptr(float64(12)), InsiderPct: model.Ptr(float64(3)), MaxClusterPct: model.Ptr(float64(8))}
+	goodVirality := model.ViralityReport{Mentions15m: model.Ptr(40)}
 
 	cases := []struct {
 		name   string
@@ -52,9 +52,9 @@ func TestScoreRequiresEveryPillar(t *testing.T) {
 		want   int
 	}{
 		{"too few KOLs", 2, good, goodBubble, goodVirality, 70},
-		{"volume flat", 3, model.MarketMetrics{Volume5mUSD: 100_000, PrevVolumeUSD: 100_000}, goodBubble, goodVirality, 80},
-		{"concentrated cluster", 3, good, model.BubbleReport{MaxClusterPct: 30}, goodVirality, 70},
-		{"no virality", 3, good, goodBubble, model.ViralityReport{Mentions15m: 2}, 80},
+		{"volume flat", 3, model.MarketMetrics{Volume5mUSD: 100_000, PrevVolumeUSD: model.Ptr(float64(100_000))}, goodBubble, goodVirality, 80},
+		{"concentrated cluster", 3, good, model.BubbleReport{MaxClusterPct: model.Ptr(float64(30))}, goodVirality, 70},
+		{"no virality", 3, good, goodBubble, model.ViralityReport{Mentions15m: model.Ptr(2)}, 80},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -68,7 +68,7 @@ func TestScoreRequiresEveryPillar(t *testing.T) {
 func TestVolumeSurgeIgnoresMissingBaseline(t *testing.T) {
 	// A brand new token has no previous window; it must not score +20 by
 	// dividing by zero.
-	m := model.MarketMetrics{Volume5mUSD: 500_000, PrevVolumeUSD: 0}
+	m := model.MarketMetrics{Volume5mUSD: 500_000, PrevVolumeUSD: model.Ptr(float64(0))}
 	if surge := m.VolumeSurgePct(); surge != 0 {
 		t.Fatalf("VolumeSurgePct with no baseline = %v, want 0", surge)
 	}
@@ -77,7 +77,7 @@ func TestVolumeSurgeIgnoresMissingBaseline(t *testing.T) {
 func TestGateSecurityRejectsUnsafeContracts(t *testing.T) {
 	e := &Engine{cfg: &config.Config{Limits: testLimits()}}
 	devHold := 2.0
-	safe := model.SecurityReport{MintRevoked: true, FreezeRevoked: true, LPLockedPct: 95, BuyTaxPct: 1, SellTaxPct: 1, DevHoldPct: &devHold}
+	safe := model.SecurityReport{MintRevoked: model.Ptr(true), FreezeRevoked: model.Ptr(true), Honeypot: model.Ptr(false), LPLockedPct: model.Ptr(float64(95)), BuyTaxPct: model.Ptr(float64(1)), SellTaxPct: model.Ptr(float64(1)), DevHoldPct: &devHold}
 	if err := e.gateSecurity(&safe); err != nil {
 		t.Fatalf("clean contract rejected: %v", err)
 	}
@@ -86,11 +86,11 @@ func TestGateSecurityRejectsUnsafeContracts(t *testing.T) {
 		name string
 		mod  func(*model.SecurityReport)
 	}{
-		{"live mint authority", func(s *model.SecurityReport) { s.MintRevoked = false }},
-		{"live freeze authority", func(s *model.SecurityReport) { s.FreezeRevoked = false }},
-		{"honeypot", func(s *model.SecurityReport) { s.Honeypot = true }},
-		{"sell tax 9%", func(s *model.SecurityReport) { s.SellTaxPct = 9 }},
-		{"unlocked LP", func(s *model.SecurityReport) { s.LPLockedPct = 40 }},
+		{"live mint authority", func(s *model.SecurityReport) { s.MintRevoked = model.Ptr(false) }},
+		{"live freeze authority", func(s *model.SecurityReport) { s.FreezeRevoked = model.Ptr(false) }},
+		{"honeypot", func(s *model.SecurityReport) { s.Honeypot = model.Ptr(true) }},
+		{"sell tax 9%", func(s *model.SecurityReport) { s.SellTaxPct = model.Ptr(float64(9)) }},
+		{"unlocked LP", func(s *model.SecurityReport) { s.LPLockedPct = model.Ptr(float64(40)) }},
 		{"dev holds 15%", func(s *model.SecurityReport) { v := 15.0; s.DevHoldPct = &v }},
 		{"dev holding unknown", func(s *model.SecurityReport) { s.DevHoldPct = nil }},
 	}
@@ -125,7 +125,7 @@ func TestClaimHoldsCooldownAcrossSequentialEvents(t *testing.T) {
 
 func TestGateMarketRejectsStaleToken(t *testing.T) {
 	e := &Engine{cfg: &config.Config{Limits: testLimits()}}
-	old := model.MarketMetrics{CreatedAt: time.Now().Add(-48 * time.Hour), LiquidityUSD: 1e6, Volume5mUSD: 1e6, PriceUSD: 1}
+	old := model.MarketMetrics{CreatedAt: time.Now().Add(-48 * time.Hour), ObservedAt: time.Now(), LiquidityUSD: 1e6, Volume5mUSD: 1e6, PriceUSD: 1}
 	if err := e.gateMarket(&old, time.Now(), 24*time.Hour); err == nil {
 		t.Fatal("48h old token passed the age gate")
 	}

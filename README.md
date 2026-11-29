@@ -13,13 +13,15 @@ KOL wallet buys ──► Redis sliding window ──► trigger (N distinct KOL
                      ┌──────────────┬───────────────┼───────────────┬──────────────┐
                      ▼              ▼               ▼               ▼              │
                   market        security         bubbles        virality           │  (parallel,
-                 (Birdeye)  (RugCheck + RPC)  (Bubblemaps)      (X/Dex)           │  one slow
+             (DexScreener) (RugCheck + RPC)   (our RPC scan) (public evidence)     │
                      └──────────────┴───────────────┼───────────────┴──────────────┘  source only
                                                     ▼                              blocks its
                                           deterministic hard gates                 own worker)
                                                     ▼
                                             score = Σ weights
                                  KOL 30 · Volume 20 · Bubbles 30 · Virality 20
+                                                    ▼
+                                   optional Xingchi numeric explanation
                                                     ▼
                                           min score + risk caps + fresh price
                                                     ▼
@@ -32,14 +34,26 @@ KOL wallet buys ──► Redis sliding window ──► trigger (N distinct KOL
 
 ## Status
 
-Pipeline and execution are built and tested offline. Defaults keep it inert:
-`USE_MOCK_SOURCES=true`, `TRADE_ENABLED=false`, `TRADE_DRY_RUN=true`.
+The bounded G01 offline acceptance completed all five authorized phases. This
+does not establish full-system, live-market, funded, or live-trading readiness.
+Defaults keep the bot inert: `USE_MOCK_SOURCES=true`, `TRADE_ENABLED=false`,
+and `TRADE_DRY_RUN=true`.
 
-The live path now exists end to end (`internal/exec/solana.go`,
-`internal/exec/verify.go`) but has not been exercised against mainnet. It arms
-only with `TRADE_ENABLED=true`, `TRADE_DRY_RUN=false`, `USE_MOCK_SOURCES=false`,
-plus `TRADE_WALLET`, `TRADE_PRIVATE_KEY`, and a real `SOLANA_RPC_URL`. Startup
-refuses any partial combination. Full inventory: [`PROGRESS.md`](PROGRESS.md).
+Legacy execution and verification plumbing exists, but every assembled Jupiter
+V1 transaction is deliberately refused before signing. There is no accepted
+live route. Journal-backed runtime recovery, trusted semantic validation and
+atomic buy/sell accounting are unfinished. G02–G14 remain open in the roadmap.
+Live configuration prerequisites are not evidence of funded readiness or
+permission to trade.
+
+Read [ROADMAP.md](ROADMAP.md) for current gate status, dependencies and next
+steps. The specialist plans cover [technical mechanisms](docs/technical-completion-plan-20261129.md),
+[security](docs/security-completion-plan-20261129.md), and
+[operations and the final goal](docs/final-goal-and-operations-20261129.md).
+The [CLI handoff](docs/cli-agent-roadmap-handoff-20261129.md) is a staged
+request for the separate CLI agent. It does not resume paused implementation.
+The [journal integration inventory](docs/journal-integration-20261127.md)
+remains a supporting acceptance reference.
 
 ## Modules
 
@@ -65,11 +79,54 @@ HTTPS; HTTP is accepted only for loopback development/tests. Public RPC
 capacity is rate limited, so production operators should monitor their chosen
 endpoint.
 
-This is one no-cost on-chain source improvement, not yet a complete migration
-to a free-only data stack: the existing BubbleMaps and X integrations remain
-configured analysis pillars and may require provider credentials or paid
-access. That migration is not complete. No Xingchi/Codex model call is made by
-the bot; Xingchi Codex is for development work only.
+The runtime data path now uses only keyless DexScreener, public RugCheck and
+Solana RPC. Birdeye, X, BubbleMaps, Helius and Nansen keys are ignored. There
+is no GMGN CLI or paid data fallback. Inspecting a token incurs no transaction
+fees; actual trading would still spend SOL on fees, tips and swaps.
+
+Required evidence is incomplete: the public report does not prove sellability
+or zero tax, a holder scan does not establish insider/cluster links, and a
+DexScreener boost is not an independent mention. These fields stay `null` and
+their existing gates reject. Real-source auto-buying is therefore currently
+blocked. Completing evidence collection, rather than lowering gates, is the
+next milestone. See [ROADMAP.md](ROADMAP.md).
+
+Our holder mechanism uses a mint-filtered `getProgramAccounts` scan, aggregates
+token accounts by owner and reconciles raw integer balances exactly to supply.
+An incomplete/oversized/unsupported scan is unavailable. Pool/vault addresses
+are included unless an exclusion can be proved. Token-2022 authority/account
+parsing does not establish that its transfer extensions are safe.
+
+Required boolean and percentage readings distinguish `null` from explicit
+`false`/`0`. Adapters and gates reject invalid ranges, non-finite numbers and
+future timestamps. DexScreener market selection requires the exact Solana base
+mint. The previous-volume baseline comes from this process's observations of
+the same pool five to six minutes apart; an hourly average is never used.
+Baselines reset on restart. Pair creation time remains a pool-age proxy, not
+verified token creation history.
+
+The shared data client bounds bodies to 1 MiB, disables redirects, paces remote
+calls to two per second per origin and honors 429 cooldowns without retrying.
+Market/boost reads share a five-second cache. Provider capacity and coverage
+are limitations, not reasons to turn unknown fields into passing values.
+
+### Xingchi AI
+
+`internal/ai` reuses the installed Xingchi-Codex launcher's upstream and model
+defaults through its Responses-compatible HTTP interface. It does not run a
+CLI agent. Enable with `XINGCHI_AI_ENABLED=true` and an environment-provided
+`XINGCHI_API_KEY` only after verifying your existing account's free access.
+The default is disabled; no AI request has been made during this upgrade.
+
+Only already-approved candidates can receive an explanation. The model gets
+copies of numeric/boolean evidence and the mint, with no metadata, provider
+descriptions, wallet credentials or settings. Requests have no tools, request
+`store=false`, use a strict explanation schema and allow at most one attempt
+per minute with an eight-second default timeout. These request options are
+protocol controls; they do not assert a third-party provider's retention policy.
+Malformed responses and tool/action items are rejected. An AI failure leaves
+the deterministic verdict unchanged. Advice is attached to the signal and
+cached; it cannot change a score, gate, size, signature, stop or exit.
 
 ## Execution path
 
@@ -92,7 +149,9 @@ A live order runs in this order; any failure stops it:
    error, fee payer matches, token delta present and in the expected direction.
    Buys must credit at least the quote's `otherAmountThreshold`; sells must
    debit the requested amount. Only then is the result marked `verified`.
-6. **Persist** — the trade row (including `verified`) and the position ledger.
+6. **Account and persist** — native amounts come from verified wallet balance
+   changes. Store effective SOL/token separately from USD/token, together with
+   the timestamped SOL/USD observation used for conversion.
 
 Sell size comes from the on-chain token account balance, not the ledger, so a
 stale position cannot request tokens that are not there. Sell proceeds are
@@ -101,7 +160,62 @@ booked from the verified on-chain SOL delta, never from the quote.
 Jupiter and Jito endpoints must be `https`; startup refuses a plaintext URL,
 because the swap transaction is signed as returned.
 
+### Accounting and unavailable prices
+
+New buys require a SOL/USD observation no older than 30 seconds, checked again
+before live submission. The shared keyless DexScreener adapter reads the exact
+wrapped-SOL base mint and retains the observation's acquisition time through
+its five-second cache. This is a locally acquired provider price, not proof of
+the provider's underlying update time. Mock sources use a synthetic $150/SOL.
+
+For example, a simulated 0.1 SOL buy at $150/SOL and $0.01/token acquires 1,500
+tokens. If SOL later trades at $100 and the token stays at $0.01, selling those
+tokens estimates 0.15 SOL, rather than reusing the entry conversion. Simulations
+are labelled and exclude fees, slippage and account rent.
+
+Live accounting uses the wallet's net lamport changes, including fees, tips
+and account creation/closure effects. These effective entry/exit marks are not
+DEX spot prices. A sell with zero or negative net SOL proceeds retains that
+value, so fees cannot disappear from realized PnL. `tip_sol` retains the
+requested tip ceiling; exact tip/fee/rent attribution remains separate work.
+
+Live risk sells still work without the USD conversion. Their `usd_quote` is
+`null` and USD values are unavailable; no request or entry price is substituted.
+Telegram cards show `N/A` for missing USD marks and calculate return from net
+SOL PnL over SOL cost. Simulated cards remain labelled `SIMULATED`.
+
+Startup migrations add native prices and nullable conversion snapshots without
+rewriting historical prices. Legacy positions with ambiguous units alert once
+and require review; they cannot trigger USD stop/profit/trailing comparisons.
+Security and max-hold checks remain active, including when buying is paused or
+the price feed is down. Restore a price basis only from verified historical
+evidence, never by assuming that a positive legacy number was USD.
+
+An attempted submission with an unverified outcome blocks new buys and further
+sells of that token in this process. Other positions' exits continue. The
+operator must reconcile the transaction; restarting is not reconciliation.
+Persisting this state and recovering it across crashes remains an open task.
+
 ## Quick start
+
+Inspect offline, without Redis, wallet credentials or AI:
+
+```sh
+go run ./cmd/nerau inspect --mock So11111111111111111111111111111111111111112
+```
+
+Read public evidence for an exact mint (no signing or broadcast):
+
+```sh
+go run ./cmd/nerau inspect So11111111111111111111111111111111111111112
+```
+
+The JSON contains partial observations, `null` readings and every failing
+pillar. Inspection supplies zero KOLs and always rejects without confluence.
+It forces trading and AI off even when an existing `.env` enables them.
+RPC restrictions or large account scans are reported as unavailable.
+
+Run the mock stream with Redis:
 
 ```sh
 docker run -d --name nerau-redis -p 6379:6379 redis:7-alpine
@@ -116,9 +230,11 @@ when present; real environment variables win. Every external source sits behind
 an interface (`source.Set`) with a deterministic mock and an HTTP
 implementation, selected by `USE_MOCK_SOURCES`.
 
-Postgres is optional (`POSTGRES_ENABLED=false`). Without it, settings are
-read-only defaults and the position ledger is in memory. With Postgres,
-startup reconciles open ledger rows against on-chain token balances.
+Postgres is optional for research and dry-run runs. Live trading requires
+`POSTGRES_ENABLED=true` and a configured `POSTGRES_DSN`; startup fails closed
+without them. Without Postgres, settings are read-only defaults and the
+position ledger is in memory. With Postgres, startup reconciles open ledger
+rows against on-chain token balances.
 
 `docker compose up -d` runs Redis, Postgres, and the bot from the included
 `Dockerfile`; it requires `POSTGRES_PASSWORD` in `.env`. The image has not been
@@ -126,7 +242,16 @@ built locally.
 
 ## Telegram control
 
-Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_ADMIN_CHAT_ID`. Control is fail-closed:
+For the analysis-only Buffey bot, run `go run ./cmd/nerau research` after setting
+`TELEGRAM_BOT_TOKEN` and the operator's positive private-chat ID in
+`TELEGRAM_ADMIN_CHAT_ID`. This mode starts no Redis, Postgres, wallet listener,
+position monitor, AI advisor, or trading executor. It uses real public data by
+default, regardless of `USE_MOCK_SOURCES`; `research --mock` is an explicitly
+labelled offline-data development mode. `/analyze <exact Solana mint>` runs the
+same deterministic gates, retains missing evidence, and cannot authorize a
+trade. See [Buffey workflow and verification](docs/buffey-workflow-20261126.md).
+
+For the full pipeline, set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_ADMIN_CHAT_ID`. Control is fail-closed:
 with no admin chat ID, every command is refused, and control commands are
 accepted only in a private chat with the bot. In a group every member shares the
 chat ID, so a group match would let any member spend or reconfigure.
@@ -161,16 +286,17 @@ Every trade and error is pushed to the admin chat. Simulated trades are labelled
   the buy, and the position write are serialised, so concurrent workers cannot
   both pass on the same stale snapshot.
 - A buy whose position row cannot be written is sold back immediately.
-- Provider responses are size-bounded. Missing RugCheck authority fields and
-  empty Bubblemaps holder data fail the gate closed instead of reading as safe.
+- Provider responses are size-bounded. Missing safety fields fail the gate
+  closed, including absent taxes, honeypot status, holder links and mentions.
 - Exits run on their own timer, independently of the engine pause state:
   stop-loss, take-profit, trailing stop, max hold, stale price.
 - Each position stores its entry security snapshot; a new honeypot, live mint
   authority, or a >15pp top-10 rise can force an escape exit.
 - Startup reconciliation compares the ledger with on-chain balances without
   inventing a sale, and leaves rows alone when RPC fails.
-- Exits are idempotent: no second sell after a ledger close failure, no
-  averaging down.
+- Filled sells are remembered in-process so a failed ledger close cannot
+  submit the sell again. Durable recovery across a process crash remains open.
+  There is no averaging down.
 - Secrets (`TRADE_PRIVATE_KEY`, API keys, Telegram token) live only in `.env`,
   which is git-ignored. Never commit or log them.
 

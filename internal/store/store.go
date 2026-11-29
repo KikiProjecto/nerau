@@ -5,6 +5,9 @@ package store
 
 import (
 	"context"
+	"crypto/sha256"
+	_ "embed"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -121,6 +124,54 @@ type Postgres struct {
 	pool *pgxpool.Pool
 }
 
+//go:embed migrations/0001_order_journal.sql
+var orderJournalMigration string
+
+// MigrateOrderJournal is an explicit operator/test action. NewPostgres does
+// NOT call it. It must first be rehearsed against a disposable database;
+// adding this method does not authorize migration execution or live wiring.
+func (p *Postgres) MigrateOrderJournal(ctx context.Context) error {
+	if p == nil || p.pool == nil {
+		return ErrJournalOwner
+	}
+	tx, err := p.pool.Begin(ctx)
+	if err != nil {
+		return journalDBError(err)
+	}
+	defer func() {
+		c, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		defer cancel()
+		_ = tx.Rollback(c)
+	}()
+	if _, err = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(5639994051534475844)`); err != nil {
+		return journalDBError(err)
+	}
+	if _, err = tx.Exec(ctx, `CREATE TABLE IF NOT EXISTS nerau_store_migrations(component TEXT NOT NULL,version INTEGER NOT NULL,checksum TEXT NOT NULL,PRIMARY KEY(component,version))`); err != nil {
+		return journalDBError(err)
+	}
+	sum := sha256.Sum256([]byte(orderJournalMigration))
+	checksum := hex.EncodeToString(sum[:])
+	var existing string
+	err = tx.QueryRow(ctx, `SELECT checksum FROM nerau_store_migrations WHERE component='order_journal' AND version=1 FOR UPDATE`).Scan(&existing)
+	if err == nil && existing != checksum {
+		return ErrJournalConflict
+	}
+	if errors.Is(err, pgx.ErrNoRows) {
+		if _, err = tx.Exec(ctx, orderJournalMigration); err != nil {
+			return journalDBError(err)
+		}
+		if _, err = tx.Exec(ctx, `INSERT INTO nerau_store_migrations(component,version,checksum) VALUES('order_journal',1,$1)`, checksum); err != nil {
+			return journalDBError(err)
+		}
+	} else if err != nil {
+		return journalDBError(err)
+	}
+	if err = tx.Commit(ctx); err != nil {
+		return ErrJournalCommitUnknown
+	}
+	return nil
+}
+
 const schema = `
 CREATE TABLE IF NOT EXISTS settings (
     chat_id          BIGINT PRIMARY KEY,
@@ -145,7 +196,9 @@ CREATE TABLE IF NOT EXISTS trades (
     amount_sol DOUBLE PRECISION NOT NULL,
     amount_usd DOUBLE PRECISION NOT NULL DEFAULT 0,
     amount_token DOUBLE PRECISION NOT NULL DEFAULT 0,
+    price_sol  DOUBLE PRECISION NOT NULL DEFAULT 0,
     price_usd  DOUBLE PRECISION NOT NULL DEFAULT 0,
+    usd_quote  JSONB,
     pnl_sol    DOUBLE PRECISION NOT NULL DEFAULT 0,
     tip_sol    DOUBLE PRECISION NOT NULL DEFAULT 0,
     score      INTEGER     NOT NULL DEFAULT 0,
@@ -158,6 +211,8 @@ CREATE TABLE IF NOT EXISTS trades (
 ALTER TABLE trades ADD COLUMN IF NOT EXISTS amount_token DOUBLE PRECISION NOT NULL DEFAULT 0;
 ALTER TABLE trades ADD COLUMN IF NOT EXISTS pnl_sol DOUBLE PRECISION NOT NULL DEFAULT 0;
 ALTER TABLE trades ADD COLUMN IF NOT EXISTS verified BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE trades ADD COLUMN IF NOT EXISTS price_sol DOUBLE PRECISION NOT NULL DEFAULT 0;
+ALTER TABLE trades ADD COLUMN IF NOT EXISTS usd_quote JSONB;
 
 CREATE INDEX IF NOT EXISTS trades_token_idx ON trades (token, created_at DESC);
 
@@ -167,6 +222,8 @@ CREATE TABLE IF NOT EXISTS positions (
     chain           TEXT   NOT NULL,
     token           TEXT   NOT NULL,
     entry_price_usd DOUBLE PRECISION NOT NULL,
+    entry_price_sol DOUBLE PRECISION NOT NULL DEFAULT 0,
+    entry_usd_quote JSONB,
     quantity        DOUBLE PRECISION NOT NULL,
     cost_sol        DOUBLE PRECISION NOT NULL,
     peak_price_usd  DOUBLE PRECISION NOT NULL,
@@ -179,6 +236,8 @@ ALTER TABLE positions ADD COLUMN IF NOT EXISTS entry_mint_revoked BOOLEAN NOT NU
 ALTER TABLE positions ADD COLUMN IF NOT EXISTS entry_freeze_revoked BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE positions ADD COLUMN IF NOT EXISTS entry_top10_pct DOUBLE PRECISION NOT NULL DEFAULT 0;
 ALTER TABLE positions ADD COLUMN IF NOT EXISTS entry_security_known BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE positions ADD COLUMN IF NOT EXISTS entry_price_sol DOUBLE PRECISION NOT NULL DEFAULT 0;
+ALTER TABLE positions ADD COLUMN IF NOT EXISTS entry_usd_quote JSONB;
 `
 
 // NewPostgres connects and applies the schema.
@@ -208,58 +267,26 @@ func (p *Postgres) Ping(ctx context.Context) (time.Duration, error) {
 	return time.Since(start), err
 }
 
-// Settings loads a chat's settings, creating the defaults on first use.
-func (p *Postgres) Settings(ctx context.Context, chatID int64) (model.Settings, error) {
-	const q = `SELECT engine_running, auto_buy_amount, slippage_pct, jito_tip_sol,
-	                  min_score, max_token_age_min, min_kols, updated_at
-	           FROM settings WHERE chat_id = $1`
-	var s model.Settings
-	s.ChatID = chatID
-	err := p.pool.QueryRow(ctx, q, chatID).Scan(
-		&s.EngineRunning, &s.AutoBuyAmount, &s.SlippagePct, &s.JitoTipSOL,
-		&s.MinScore, &s.MaxTokenAgeMin, &s.MinKOLs, &s.UpdatedAt,
-	)
-	if errors.Is(err, pgx.ErrNoRows) {
-		s = model.DefaultSettings(chatID)
-		return s, p.SaveSettings(ctx, s)
-	}
-	if err != nil {
-		return s, fmt.Errorf("load settings: %w", err)
-	}
-	return s, nil
-}
-
-// SaveSettings upserts a chat's settings.
-func (p *Postgres) SaveSettings(ctx context.Context, s model.Settings) error {
-	const q = `INSERT INTO settings (chat_id, engine_running, auto_buy_amount, slippage_pct,
-	                                jito_tip_sol, min_score, max_token_age_min, min_kols, updated_at)
-	           VALUES ($1,$2,$3,$4,$5,$6,$7,$8, NOW())
-	           ON CONFLICT (chat_id) DO UPDATE SET
-	               engine_running = EXCLUDED.engine_running,
-	               auto_buy_amount = EXCLUDED.auto_buy_amount,
-	               slippage_pct = EXCLUDED.slippage_pct,
-	               jito_tip_sol = EXCLUDED.jito_tip_sol,
-	               min_score = EXCLUDED.min_score,
-	               max_token_age_min = EXCLUDED.max_token_age_min,
-	               min_kols = EXCLUDED.min_kols,
-	               updated_at = NOW()`
-	_, err := p.pool.Exec(ctx, q, s.ChatID, s.EngineRunning, s.AutoBuyAmount, s.SlippagePct,
-		s.JitoTipSOL, s.MinScore, s.MaxTokenAgeMin, s.MinKOLs)
-	if err != nil {
-		return fmt.Errorf("save settings: %w", err)
-	}
-	return nil
-}
-
 // SaveTrade persists a fill for history and PnL tracking.
 func (p *Postgres) SaveTrade(ctx context.Context, chatID int64, req model.TradeRequest, res model.TradeResult) error {
+	if err := res.ValidateNative(); err != nil {
+		return fmt.Errorf("save trade: %w", err)
+	}
+	if res.Signature == "" || (!res.Verified && !res.Simulated) || res.Token != req.Token || res.Chain != req.Chain || res.Side != req.Side {
+		return fmt.Errorf("save trade: receipt does not establish the requested fill")
+	}
+	if (res.USDQuote != nil && !res.USDValuationKnown()) || (res.USDQuote == nil && (res.PriceUSD != 0 || res.AmountUSD != 0)) {
+		return fmt.Errorf("save trade: inconsistent USD accounting")
+	}
 	const q = `INSERT INTO trades (chat_id, chain, token, side, signature, bundle_id,
 	                              amount_sol, amount_usd, amount_token, price_usd, pnl_sol,
-	                              tip_sol, score, reason, simulated, verified)
-	           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`
+	                              tip_sol, score, reason, simulated, verified,
+	                              price_sol, usd_quote, created_at)
+	           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)`
 	_, err := p.pool.Exec(ctx, q, chatID, string(res.Chain), res.Token, string(res.Side),
 		res.Signature, res.BundleID, res.AmountSOL, res.AmountUSD, res.AmountToken,
-		res.PriceUSD, res.PnLSOL, res.TipSOL, req.Score, req.Reason, res.Simulated, res.Verified)
+		res.PriceUSD, res.PnLSOL, res.TipSOL, req.Score, req.Reason, res.Simulated, res.Verified,
+		res.PriceSOL, res.USDQuote, res.At)
 	if err != nil {
 		return fmt.Errorf("save trade: %w", err)
 	}
@@ -270,7 +297,8 @@ func (p *Postgres) SaveTrade(ctx context.Context, chatID int64, req model.TradeR
 func (p *Postgres) Positions(ctx context.Context, chatID int64) ([]model.Position, error) {
 	const q = `SELECT id, chat_id, chain, token, entry_price_usd, quantity, cost_sol,
 	                  peak_price_usd, opened_at, entry_honeypot, entry_mint_revoked,
-	                  entry_freeze_revoked, entry_top10_pct, entry_security_known
+	                  entry_freeze_revoked, entry_top10_pct, entry_security_known,
+	                  entry_price_sol, entry_usd_quote
 	           FROM positions WHERE chat_id = $1 ORDER BY opened_at`
 	rows, err := p.pool.Query(ctx, q, chatID)
 	if err != nil {
@@ -284,7 +312,7 @@ func (p *Postgres) Positions(ctx context.Context, chatID int64) ([]model.Positio
 		if err := rows.Scan(&pos.ID, &pos.ChatID, &pos.Chain, &pos.Token, &pos.EntryPriceUSD,
 			&pos.Quantity, &pos.CostSOL, &pos.PeakPriceUSD, &pos.OpenedAt,
 			&pos.EntryHoneypot, &pos.EntryMintRevoked, &pos.EntryFreezeRevoked,
-			&pos.EntryTop10Pct, &pos.EntrySecurityKnown); err != nil {
+			&pos.EntryTop10Pct, &pos.EntrySecurityKnown, &pos.EntryPriceSOL, &pos.EntryUSDQuote); err != nil {
 			return nil, fmt.Errorf("scan position: %w", err)
 		}
 		out = append(out, pos)
@@ -295,15 +323,20 @@ func (p *Postgres) Positions(ctx context.Context, chatID int64) ([]model.Positio
 // OpenPosition records a new position. It reports false when the token is
 // already open, so a duplicate buy intent cannot double the exposure.
 func (p *Postgres) OpenPosition(ctx context.Context, pos model.Position) (bool, error) {
+	if !pos.PriceBasisKnown() || !model.Finite(pos.Quantity) || pos.Quantity <= 0 || !model.Finite(pos.CostSOL) || pos.CostSOL <= 0 {
+		return false, fmt.Errorf("open position: explicit cost basis and positive quantity required")
+	}
 	const q = `INSERT INTO positions (chat_id, chain, token, entry_price_usd, quantity,
 	                                  cost_sol, peak_price_usd, opened_at, entry_honeypot,
 	                                  entry_mint_revoked, entry_freeze_revoked,
-	                                  entry_top10_pct, entry_security_known)
-	           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+	                                  entry_top10_pct, entry_security_known,
+	                                  entry_price_sol, entry_usd_quote)
+	           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
 	           ON CONFLICT (chat_id, chain, token) DO NOTHING`
 	tag, err := p.pool.Exec(ctx, q, pos.ChatID, string(pos.Chain), pos.Token, pos.EntryPriceUSD,
 		pos.Quantity, pos.CostSOL, pos.PeakPriceUSD, pos.OpenedAt, pos.EntryHoneypot,
-		pos.EntryMintRevoked, pos.EntryFreezeRevoked, pos.EntryTop10Pct, pos.EntrySecurityKnown)
+		pos.EntryMintRevoked, pos.EntryFreezeRevoked, pos.EntryTop10Pct, pos.EntrySecurityKnown,
+		pos.EntryPriceSOL, pos.EntryUSDQuote)
 	if err != nil {
 		return false, fmt.Errorf("open position: %w", err)
 	}
@@ -339,15 +372,29 @@ func (p *Postgres) ClosePosition(ctx context.Context, id int64, _ float64, _ tim
 	return nil
 }
 
-// RealizedPnL sums the realised PnL of sells since the given instant.
+// RealizedPnL includes failed-transaction fee expenses exactly once through
+// their uniquely linked fee rows. A fee event is never a buy/sell fill.
+// JSONB key lookup leaves the explicit journal migration optional: absent
+// journal columns become NULL on legacy rows without masking query errors.
 func (p *Postgres) RealizedPnL(ctx context.Context, chatID int64, since time.Time) (float64, error) {
-	const q = `SELECT COALESCE(SUM(pnl_sol), 0) FROM trades
-	           WHERE chat_id = $1 AND side = 'sell' AND created_at >= $2`
-	var pnl float64
-	if err := p.pool.QueryRow(ctx, q, chatID, since).Scan(&pnl); err != nil {
+	const q = `SELECT
+	               COALESCE(SUM(COALESCE(to_jsonb(t)->>'journal_realized_lamports', 'missing journal realized lamports')::numeric)
+	                   FILTER (WHERE to_jsonb(t)->>'journal_order_id' IS NOT NULL), 0)::text,
+	               COALESCE(SUM(t.pnl_sol)
+	                   FILTER (WHERE to_jsonb(t)->>'journal_order_id' IS NULL AND t.side='sell'), 0),
+	               COALESCE(SUM(t.pnl_sol)
+	                   FILTER (WHERE to_jsonb(t)->>'journal_order_id' IS NULL AND t.side='fee'), 0)
+	           FROM trades AS t WHERE t.chat_id=$1 AND t.side IN ('sell','fee') AND t.created_at >= $2`
+	var raw string
+	var legacySell, legacyFee float64
+	if err := p.pool.QueryRow(ctx, q, chatID, since).Scan(&raw, &legacySell, &legacyFee); err != nil {
 		return 0, fmt.Errorf("realized pnl: %w", err)
 	}
-	return pnl, nil
+	out, err := projectCanonicalLamports(raw, legacySell+legacyFee)
+	if err != nil {
+		return 0, fmt.Errorf("realized pnl: %w", err)
+	}
+	return out, nil
 }
 
 // PnL summarises realised and open exposure for a chat.
@@ -359,19 +406,31 @@ type PnL struct {
 	NetSOL   float64 `json:"net_sol"`
 }
 
-// PnL computes totals over a chat's trade history.
+// PnL computes totals over a chat's trade history. Optional journal columns
+// are read through JSONB keys, retaining compatibility before migration.
 func (p *Postgres) PnL(ctx context.Context, chatID int64) (PnL, error) {
 	const q = `SELECT
-	               COUNT(*) FILTER (WHERE side = 'buy'),
-	               COUNT(*) FILTER (WHERE side = 'sell'),
-	               COALESCE(SUM(amount_sol) FILTER (WHERE side = 'buy'), 0),
-	               COALESCE(SUM(amount_sol) FILTER (WHERE side = 'sell'), 0)
-	           FROM trades WHERE chat_id = $1`
+	               COUNT(*) FILTER (WHERE t.side = 'buy'),
+	               COUNT(*) FILTER (WHERE t.side = 'sell'),
+	               COALESCE(SUM(COALESCE(to_jsonb(t)->>'journal_debit_lamports', 'missing journal debit lamports')::numeric)
+	                   FILTER (WHERE to_jsonb(t)->>'journal_order_id' IS NOT NULL), 0)::text,
+	               COALESCE(SUM(COALESCE(to_jsonb(t)->>'journal_credit_lamports', 'missing journal credit lamports')::numeric)
+	                   FILTER (WHERE to_jsonb(t)->>'journal_order_id' IS NOT NULL), 0)::text,
+	               COALESCE(SUM(t.amount_sol)
+	                   FILTER (WHERE to_jsonb(t)->>'journal_order_id' IS NULL AND t.side IN ('buy','fee')), 0),
+	               COALESCE(SUM(t.amount_sol)
+	                   FILTER (WHERE to_jsonb(t)->>'journal_order_id' IS NULL AND t.side = 'sell'), 0)
+	           FROM trades AS t WHERE t.chat_id = $1`
 	var out PnL
-	err := p.pool.QueryRow(ctx, q, chatID).Scan(&out.Buys, &out.Sells, &out.SpentSOL, &out.BackSOL)
+	var debits, credits string
+	var legacySpent, legacyBack float64
+	err := p.pool.QueryRow(ctx, q, chatID).Scan(&out.Buys, &out.Sells, &debits, &credits, &legacySpent, &legacyBack)
 	if err != nil {
 		return out, fmt.Errorf("pnl: %w", err)
 	}
-	out.NetSOL = out.BackSOL - out.SpentSOL
+	out, err = projectJournalPnL(out.Buys, out.Sells, debits, credits, legacySpent, legacyBack)
+	if err != nil {
+		return PnL{}, fmt.Errorf("pnl: %w", err)
+	}
 	return out, nil
 }

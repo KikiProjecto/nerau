@@ -43,7 +43,7 @@ func (v *RPCVerifier) VerifyFill(ctx context.Context, signature, mint string, si
 	}
 	version := uint64(0)
 	res, err := v.rpc.GetTransaction(ctx, sig, &rpc.GetTransactionOpts{
-		Encoding:                       solana.EncodingJSON,
+		Encoding:                       solana.EncodingBase64,
 		Commitment:                     rpc.CommitmentConfirmed,
 		MaxSupportedTransactionVersion: &version,
 	})
@@ -63,6 +63,10 @@ func (v *RPCVerifier) VerifyFill(ctx context.Context, signature, mint string, si
 	if n := parsed.Message.Header.NumRequiredSignatures; n != 1 {
 		return Fill{}, fmt.Errorf("transaction %s requires %d signers, want exactly 1", signature, n)
 	}
+	binding, err := bindTransaction(parsed)
+	if err != nil || binding.signature != signature {
+		return Fill{}, fmt.Errorf("returned transaction signature does not authenticate the requested transaction")
+	}
 	if res.Meta.Err != nil {
 		return Fill{}, fmt.Errorf("transaction %s failed on chain: %v", signature, res.Meta.Err)
 	}
@@ -73,34 +77,37 @@ func (v *RPCVerifier) VerifyFill(ctx context.Context, signature, mint string, si
 		return Fill{}, fmt.Errorf("transaction %s reports an out-of-range lamport balance", signature)
 	}
 
-	pre, preDecimals, hasPre, err := tokenTotal(res.Meta.PreTokenBalances, v.wallet, mintKey)
+	pre, err := tokenTotal(res.Meta.PreTokenBalances, v.wallet, mintKey)
 	if err != nil {
 		return Fill{}, err
 	}
-	post, postDecimals, hasPost, err := tokenTotal(res.Meta.PostTokenBalances, v.wallet, mintKey)
+	post, err := tokenTotal(res.Meta.PostTokenBalances, v.wallet, mintKey)
 	if err != nil {
 		return Fill{}, err
 	}
-	if !hasPre && !hasPost {
+	if !pre.walletKnown && !post.walletKnown {
 		return Fill{}, fmt.Errorf("transaction %s has no %s balance for TRADE_WALLET", signature, mint)
 	}
-	decimals := postDecimals
-	if !hasPost {
-		decimals = preDecimals
+	if pre.mintKnown && post.mintKnown && pre.decimals != post.decimals {
+		return Fill{}, fmt.Errorf("transaction %s has conflicting token decimals", signature)
+	}
+	decimals := post.decimals
+	if !post.mintKnown {
+		decimals = pre.decimals
 	}
 
 	var delta uint64
 	switch side {
 	case model.SideBuy:
-		if post < pre {
-			return Fill{}, fmt.Errorf("transaction %s decreased the %s balance: %d -> %d", signature, mint, pre, post)
+		if post.total < pre.total {
+			return Fill{}, fmt.Errorf("transaction %s decreased the %s balance: %d -> %d", signature, mint, pre.total, post.total)
 		}
-		delta = post - pre
+		delta = post.total - pre.total
 	case model.SideSell:
-		if pre < post {
-			return Fill{}, fmt.Errorf("transaction %s increased the %s balance: %d -> %d", signature, mint, pre, post)
+		if pre.total < post.total {
+			return Fill{}, fmt.Errorf("transaction %s increased the %s balance: %d -> %d", signature, mint, pre.total, post.total)
 		}
-		delta = pre - post
+		delta = pre.total - post.total
 	default:
 		return Fill{}, fmt.Errorf("unknown side %q", side)
 	}
@@ -109,37 +116,57 @@ func (v *RPCVerifier) VerifyFill(ctx context.Context, signature, mint string, si
 	}
 
 	return Fill{
-		TokenRaw: delta,
-		Decimals: decimals,
-		SOLDelta: int64(res.Meta.PostBalances[0]) - int64(res.Meta.PreBalances[0]),
-		Slot:     res.Slot,
+		TokenRaw:      delta,
+		Decimals:      decimals,
+		SOLDelta:      int64(res.Meta.PostBalances[0]) - int64(res.Meta.PreBalances[0]),
+		Slot:          res.Slot,
+		MessageDigest: binding.messageDigest,
 	}, nil
 }
 
+type tokenBalanceObservation struct {
+	total       uint64
+	decimals    uint8
+	mintKnown   bool
+	walletKnown bool
+}
+
 // tokenTotal sums the raw base units of one mint held by one wallet across all
-// token accounts the transaction touched. Entries without an owner cannot be
-// attributed and are ignored.
-func tokenTotal(balances []rpc.TokenBalance, wallet, mint solana.PublicKey) (uint64, uint8, bool, error) {
-	var total uint64
-	var decimals uint8
-	found := false
+// token accounts the transaction touched. A requested-mint entry without an
+// owner cannot be attributed safely and makes the observation unavailable.
+func tokenTotal(balances []rpc.TokenBalance, wallet, mint solana.PublicKey) (tokenBalanceObservation, error) {
+	var observation tokenBalanceObservation
+	accounts := make(map[uint16]struct{}, len(balances))
 	for _, b := range balances {
-		if b.Owner == nil || !b.Owner.Equals(wallet) || !b.Mint.Equals(mint) {
+		if !b.Mint.Equals(mint) {
 			continue
 		}
+		if _, duplicate := accounts[b.AccountIndex]; duplicate {
+			return tokenBalanceObservation{}, fmt.Errorf("token balance for mint %s repeats an account", mint)
+		}
+		accounts[b.AccountIndex] = struct{}{}
+		if b.Owner == nil {
+			return tokenBalanceObservation{}, fmt.Errorf("token balance for mint %s has no owner", mint)
+		}
 		if b.UiTokenAmount == nil {
-			return 0, 0, false, fmt.Errorf("token balance for mint %s has no amount", mint)
+			return tokenBalanceObservation{}, fmt.Errorf("token balance for mint %s has no amount", mint)
 		}
 		raw, err := strconv.ParseUint(b.UiTokenAmount.Amount, 10, 64)
-		if err != nil {
-			return 0, 0, false, fmt.Errorf("token balance %q for mint %s: %w", b.UiTokenAmount.Amount, mint, err)
+		if err != nil || strconv.FormatUint(raw, 10) != b.UiTokenAmount.Amount {
+			return tokenBalanceObservation{}, fmt.Errorf("token balance for mint %s has a noncanonical raw amount", mint)
 		}
-		if total > math.MaxUint64-raw {
-			return 0, 0, false, fmt.Errorf("token balance for mint %s overflows uint64", mint)
+		if observation.mintKnown && observation.decimals != b.UiTokenAmount.Decimals {
+			return tokenBalanceObservation{}, fmt.Errorf("token balance for mint %s has conflicting decimals", mint)
 		}
-		total += raw
-		decimals = b.UiTokenAmount.Decimals
-		found = true
+		observation.mintKnown, observation.decimals = true, b.UiTokenAmount.Decimals
+		if !b.Owner.Equals(wallet) {
+			continue
+		}
+		if observation.total > math.MaxUint64-raw {
+			return tokenBalanceObservation{}, fmt.Errorf("token balance for mint %s overflows uint64", mint)
+		}
+		observation.total += raw
+		observation.walletKnown = true
 	}
-	return total, decimals, found, nil
+	return observation, nil
 }
