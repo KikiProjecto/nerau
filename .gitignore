@@ -12,3 +12,4 @@ coverage.out
 .idea/
 .vscode/
 CLAUDE.md
+.codex/
