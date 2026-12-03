@@ -1,9 +1,10 @@
 # nerau
 
 Autonomous Solana memecoin agent. Watches a set of KOL wallets, triggers when
-several of them buy the same token inside a short window, runs deterministic
-safety gates and a four-pillar score, then buys, monitors, and sells through a
-verified execution path.
+several of them buy the same token inside a short window, and runs deterministic
+safety gates and a four-pillar score. The repository contains monitoring and
+execution scaffolding, but its Jupiter V1 transaction builder currently refuses
+assembled transactions before signing; it is **not ready for live trading**.
 
 Solana only. No EVM, no MetaMask wallet, no cross-chain path in this repo.
 
@@ -21,15 +22,19 @@ KOL wallet buys ──► Redis sliding window ──► trigger (N distinct KOL
                                             score = Σ weights
                                  KOL 30 · Volume 20 · Bubbles 30 · Virality 20
                                                     ▼
-                                   optional Xingchi numeric explanation
+                                  deterministic min-score approval
                                                     ▼
-                                          min score + risk caps + fresh price
+                         optional Xingchi explanation (approved only)
                                                     ▼
-                 Jupiter quote ──► swap + Jito tip ──► ed25519 sign ──► Jito bundle
+                                  final price/risk execution preflight
                                                     ▼
-                              RPC getTransaction ──► balance-delta fill check
+                                     dry-run or live execution path
                                                     ▼
-                                   Postgres + Telegram ──► position monitor + exits
+                 Jupiter V1 assembled transaction ──► intent-verification refusal
+                                                    ▼
+                     no signing / no bundle submission / no verified fill
+                                                    ▼
+                          monitoring and exit scaffolding (separate readiness gate)
 ```
 
 ## Status
@@ -38,6 +43,14 @@ The bounded G01 offline acceptance completed all five authorized phases. This
 does not establish full-system, live-market, funded, or live-trading readiness.
 Defaults keep the bot inert: `USE_MOCK_SOURCES=true`, `TRADE_ENABLED=false`,
 and `TRADE_DRY_RUN=true`.
+
+As of December 3, 2026, application-task joining, strict AI/provider JSON
+decoding, and Telegram polling shutdown have local changes and deterministic
+tests added, but formatting, compilation, and tests for those changes have not
+been run. The shared HTTP decoder rejects ambiguous object keys; this does not
+verify provider data. The Telegram dispatcher consumer loop is not proven fully
+joined. See the [December 3 change and evidence record](docs/status-and-changes-20261203.md)
+for the exact file list, current validation boundary, and remaining blockers.
 
 Legacy execution and verification plumbing exists, but every assembled Jupiter
 V1 transaction is deliberately refused before signing. There is no accepted
@@ -50,8 +63,12 @@ Read [ROADMAP.md](ROADMAP.md) for current gate status, dependencies and next
 steps. The specialist plans cover [technical mechanisms](docs/technical-completion-plan-20261129.md),
 [security](docs/security-completion-plan-20261129.md), and
 [operations and the final goal](docs/final-goal-and-operations-20261129.md).
-The [CLI handoff](docs/cli-agent-roadmap-handoff-20261129.md) is a staged
-request for the separate CLI agent. It does not resume paused implementation.
+The [CLI handoff](docs/cli-agent-roadmap-handoff-20261129.md) remains the staged
+whole-roadmap procedure and evidence contract; no returned CLI diff/evidence or
+four-owner review is recorded as of December 3. The December 3 lifecycle,
+AI/source-parser, and Telegram changes are not accepted project validation or
+a readiness decision. See [current progress](PROGRESS.md) for historical-versus-
+current validation status.
 The [journal integration inventory](docs/journal-integration-20261127.md)
 remains a supporting acceptance reference.
 
@@ -62,7 +79,7 @@ remains a supporting acceptance reference.
 | 1 — Ingestion & KOL tracking | `internal/source` (`listener.go`), `internal/store` | `logsSubscribe` per tracked wallet over WebSocket, resolve via `getTransaction` jsonParsed, dedupe by signature, count distinct KOLs in a Redis sorted set |
 | 2 — Parallel analysis | `internal/engine` (`Analyze`) | four pillars in parallel goroutines under one `errgroup` context; live security cross-checks mint and freeze authority through public Solana RPC |
 | 3 — Decision & scoring | `internal/engine` (`Score`, gate methods) | deterministic 0–100 score; hard gates reject before the score is read |
-| 4 — Execution | `internal/exec` | Jupiter quote + swap, Jito tip, ed25519 signing, Jito `sendBundle`, `getBundleStatuses`, RPC fill verification |
+| 4 — Execution | `internal/exec` | legacy Jupiter quote/swap assembly and Jito/RPC scaffolding; signing currently refuses V1 assembled transactions until deterministic intent validation exists |
 | 5 — Telegram | `internal/telegram`, `internal/render` | long polling; `/start`, `/status`, `/settings` (inline keyboard), `/positions`, `/pnl`, `/pause`, `/resume`, `/kol_manage`; PNG PnL cards for exits |
 | Wiring | `internal/pipeline` | one listener goroutine, buffered channel, `ANALYSIS_WORKERS` consumers, position ledger, exit loop, persistence, notification |
 
@@ -128,9 +145,18 @@ Malformed responses and tool/action items are rejected. An AI failure leaves
 the deterministic verdict unchanged. Advice is attached to the signal and
 cached; it cannot change a score, gate, size, signature, stop or exit.
 
-## Execution path
+## Execution status: signing refusal remains active
 
-A live order runs in this order; any failure stops it:
+The following is the intended execution contract, **not an active end-to-end
+live path**. `SolanaBuilder` can request a Jupiter quote and assembled swap,
+then `sign` performs basic structure checks and deliberately returns
+`intent validation unavailable`. It does not return a signed transaction, so
+the builder does not produce a bundle payload for submission. A bundle ID or
+synthetic test result cannot close this boundary. `UnimplementedBuilder` also
+remains the safe fallback whenever no builder is wired.
+
+The intended sequence after a separately reviewed deterministic intent
+verifier exists is:
 
 1. **Quote** — Jupiter `/swap/v1/quote` for the exact size. `priceImpactPct`
    is rejected above `JUPITER_MAX_PRICE_IMPACT_PCT`.
@@ -140,9 +166,9 @@ A live order runs in this order; any failure stops it:
    the Jito tip-floor oracle, bounded by `TRADE_JITO_TIP_SOL` and a hard
    5,000,000-lamport cap. A non-empty `simulationError` or empty
    `swapTransaction` aborts.
-3. **Sign** — the returned transaction must have the configured wallet as fee
-   payer and exactly one required signature. Any other shape is refused, so a
-   manipulated swap response cannot make the bot sign for a foreign account.
+3. **Sign (currently refused)** — basic payer, signer-count, blockhash, and
+   address-lookup checks are not proof of instruction intent. The current
+   builder refuses the assembled Jupiter V1 transaction before signing.
 4. **Bundle** — `sendBundle`, then poll `getBundleStatuses` up to 30 s. A bundle
    ID is not a signature and is never reported as proof of a fill.
 5. **Verify** — `getTransaction` on the returned signature: confirmed, no
@@ -157,8 +183,10 @@ Sell size comes from the on-chain token account balance, not the ledger, so a
 stale position cannot request tokens that are not there. Sell proceeds are
 booked from the verified on-chain SOL delta, never from the quote.
 
-Jupiter and Jito endpoints must be `https`; startup refuses a plaintext URL,
-because the swap transaction is signed as returned.
+Jupiter and Jito endpoints must be `https`. URL validation is not proof that a
+route is safe or enabled. A future signing path must verify transaction intent,
+including route mints, authorities, debit/output bounds, fees, lookup-table
+contents, and blockhash freshness before any signature is produced.
 
 ### Accounting and unavailable prices
 
@@ -278,9 +306,9 @@ Every trade and error is pushed to the admin chat. Simulated trades are labelled
 - A submitted transaction is not a fill. Success requires confirmed or
   finalized status, no error, a matching fee payer, and the expected balance
   delta.
-- Residual risk: the Jupiter swap transaction is signed as returned, so its
-  instruction content is trusted. Only the HTTPS endpoint, fee payer, and
-  signer count are enforced; a DEX instruction whitelist is not implemented.
+- The Jupiter V1 assembled transaction is currently refused before signing
+  because deterministic intent validation is unavailable. Fee-payer and
+  signer-count checks alone would not be sufficient authorization to sign it.
 - Risk caps are enforced before every buy: max open positions, total exposure,
   per-position size, daily loss headroom, one position per token. The check,
   the buy, and the position write are serialised, so concurrent workers cannot

@@ -1,10 +1,35 @@
 # nerau — current progress
 
-Snapshot: 2026-11-22. Solana-only autonomous memecoin agent in Go 1.27.
-This file records verified state, not intentions. Anything listed as missing is
-not implemented, even if the playbook describes it.
+Current status date: December 3, 2026. Solana-only autonomous memecoin agent
+in Go 1.27. The implementation inventory below originated in a November 22
+snapshot; it is retained as historical context, not a claim that those
+commands validate the current working tree. The current source/doc delta and
+evidence boundary are indexed in
+[`docs/status-and-changes-20261203.md`](docs/status-and-changes-20261203.md).
 
-## Verified now
+## Current status — December 3, 2026
+
+- Local changes add top-level task cancellation/join behavior, strict AI
+  response parsing, duplicate/case-fold-equivalent key rejection in shared
+  HTTP JSON decoding, and synchronous Telegram updater shutdown. Regression
+  tests were added for each slice but have **NOT RUN**.
+- A missing `strings` import in the new HTTP JSON scanner was corrected during
+  static review; no Go compiler has confirmed the correction or the files.
+- `go`, `gofmt`, focused tests, `go build ./...`, `go test ./...`, race and vet
+  are **NOT RUN** for the current changes. Earlier November 22 success receipts
+  apply only to that historical source state.
+- Current Jupiter V1 assembled transactions are refused before signing. No
+  accepted live execution route exists; do not follow the historical shakeout
+  language below as authorization or a current next step.
+- G01–G14 and the 205-row ledger remain at their recorded status. G01's
+  nine-command validation allowance is exhausted; the December 3 changes did
+  not reuse it or advance a gate.
+- The project is **not verified ready to test and not ready for live trading**.
+
+For current blockers and the ordered next work, read [`ROADMAP.md`](ROADMAP.md)
+and the December 3 [status/change record](docs/status-and-changes-20261203.md).
+
+## Historical verification snapshot — November 22, 2026 (not current evidence)
 
 ```
 gofmt -l .       no output
@@ -19,7 +44,8 @@ go test ./...    ok — cmd/nerau, internal/ai, internal/config, internal/engine
 The test suite runs fully offline: Jupiter, Jito, and Solana RPC are replaced
 by `httptest` servers and generated keypairs. No mainnet call has been made.
 
-Build, test and vet checks pass for the current mechanism upgrade. Earlier
+At that snapshot, build, test and vet checks were reported passing for the
+then-current mechanism upgrade. Earlier
 foundation race checks passed for source, engine, AI and pipeline. The current
 model race check passed. The remaining accounting race checks could not finish
 under severe host storage load; both full and reduced-concurrency runs were
@@ -102,13 +128,18 @@ sellability/taxes, independent mentions and insider/cluster links are still
 unavailable. There is no complete free-data trading strategy yet. The old
 fallbacks must not be reintroduced to make this path buy tokens.
 
-## Shipped
+## Historical implementation inventory — November 22 snapshot
+
+The following inventory describes the earlier snapshot. Where it conflicts
+with the December 3 current status above, the current status and linked roadmap
+take precedence.
 
 ### Runtime and wiring
 - `cmd/nerau/main.go` — config load, Redis connect, optional Postgres, source
-  set selection, engine, executor, notifier, pipeline, Telegram, graceful
-  shutdown. Live startup builds `SolanaBuilder` + `RPCVerifier`; dry-run keeps
-  the executor inert.
+  set selection, engine, executor, notifier, pipeline and Telegram. A local
+  December 3 change routes the two top-level tasks through a cancellation/join
+  runner; that code and its tests are unformatted/uncompiled/unrun. Startup
+  wiring is not proof of an active live route.
 - `internal/config` — `godotenv.Load()` (missing `.env` is fine, real env wins),
   hard defaults, `Validate()` with startup refusals. Every bound used by the
   engine, execution, and risk layers lives here.
@@ -151,8 +182,9 @@ fallbacks must not be reintroduced to make this path buy tokens.
     `TRADE_JITO_TIP_SOL` and a hard 5,000,000-lamport cap; an oracle failure
     falls back to the configured tip. Injected as
     `prioritizationFeeLamports.jitoTipLamports`.
-  - Rejects `simulationError`, empty `swapTransaction`, foreign fee payer, and
-    multi-signer transactions before ed25519 signing.
+  - Rejects malformed quote/swap responses and performs structural checks, but
+    current Jupiter V1 signing stops before producing a signature because
+    deterministic transaction-intent validation is unavailable.
   - Buy minimum out from `otherAmountThreshold`; sell size from the on-chain
     associated token account balance, never the local ledger.
 - `internal/exec/verify.go` — `RPCVerifier`:
@@ -162,15 +194,11 @@ fallbacks must not be reintroduced to make this path buy tokens.
   - Sums the wallet's token balances for the mint pre/post; requires the delta
     to move in the order's direction and be non-zero.
   - SOL delta from fee-payer lamports; returns slot.
-- `internal/exec/exec.go` — `JitoExecutor` wires builder → `sendBundle` →
-  `getBundleStatuses` → verifier. Buy fill must meet `MinOutRaw`; sell fill must
-  debit the requested amount. Only then `Verified=true` and the UI amount/price
-  are derived from chain values. Sell proceeds are booked from the verified
-  on-chain SOL delta, never from the quote, including negative net proceeds
-  when fees exceed a dust sale. Native and USD prices have distinct fields.
-- Offline tests: quote forwarding, tip, signing, foreign payer refusal, price
-  impact refusal, on-chain sell sizing, balance-delta verification, failed-tx
-  refusal, token-total math.
+- `internal/exec/exec.go` contains builder, bundle, and verifier scaffolding.
+  Because the current Jupiter V1 builder refuses before signing, the described
+  send/verify sequence is not an accepted reachable live route. Historical
+  offline test reports do not override that refusal or validate the current
+  working tree.
 
 ### Risk and exits
 - Buy-time caps: `MaxOpenPositions`, `MaxExposureSOL`, `MaxPositionSOL`,
@@ -277,18 +305,16 @@ Ordered by what blocks a hardened live run.
    tip and rent attribution still needs its own breakdown; native cost and
    proceeds already include their net wallet effects.
 
-1. **Mainnet shakeout.** The live path passes offline tests but has not landed
-   a real transaction. Needs a funded test wallet, a real RPC endpoint, and a
-   staged run with tiny size. An in-flight bundle is not re-checked after a
-   crash; startup reconciliation sees only tokens that actually landed.
-   In-process uncertain outcomes now prevent blind retries, but this state is
-   not durable and must not be treated as resolved by restarting.
-2. **Jupiter transaction content is trusted.** The swap transaction is signed
-   as returned; only fee payer, signer count, and the HTTPS endpoint are
-   validated. A compromised or malicious Jupiter response could contain
-   arbitrary instructions. Closing this needs a DEX program/instruction
-   whitelist or pre-sign simulation with balance-delta checks. Not fixed; the
-   HTTPS-only endpoint validation is the current mitigation.
+1. **No live shakeout is currently eligible.** The current Jupiter V1 builder
+   refuses assembled transactions before signing. No funded test or mainnet
+   action is authorized by this progress file. Intent validation, project
+   gates, and separate explicit approval must precede any future live-path
+   consideration. In-flight durable recovery also remains open.
+2. **Jupiter intent validation remains missing.** The current signer refusal
+   is the safety boundary; basic payer/signer/HTTPS checks alone do not prove
+   instruction intent. Any future route needs reviewed deterministic intent
+   validation and all applicable trust, simulation, verification, and readiness
+   evidence before it may sign.
 3. **Advanced holder, dev, and rug fields.** Bundler/sniper/fresh-wallet share,
    creator-history dev score and rug ratio still lack integrated evidence.
    Existing owner concentration is not a substitute. Each needs model + mock

@@ -1,10 +1,78 @@
 # nerau mechanism roadmap
 
-Updated November 29, 2026. All ingestion/execution stays on Solana. No paid
+Updated December 3, 2026. All ingestion/execution stays on Solana. No paid
 data or automatic paid fallback is part of this plan. Missing safety evidence
 rejects a token. The AI has no authority over safety or execution.
 
-## Current readiness and authoritative status — November 29, 2026
+For the complete inventory of December 3 source/doc changes, evidence limits,
+and exact next steps, see
+[`docs/status-and-changes-20261203.md`](docs/status-and-changes-20261203.md).
+Implementation details are recorded in the
+[`application lifecycle slice`](docs/application-lifecycle-slice-20261203.md)
+and [`advanced development slice`](docs/advanced-development-slice-20261203.md).
+The G01–G14 table below remains the November 29 accepted gate baseline; no gate
+or ledger row advanced in the December 3 work.
+
+## Local follow-up — December 3, 2026
+
+The user has explicitly requested continued bounded local development toward
+test readiness. The older CLI handoff remains useful for its whole-tree review
+and evidence contract, but its earlier paused-implementation status does not
+cancel this later local request. Separate provider, DB, credential, signing,
+trading, deployment, and missing-toolchain/dependency provisioning boundaries
+remain in force.
+
+- `cmd/nerau` has an application-level cancellation/join runner and focused
+  deterministic tests in the current working tree. It is unformatted and
+  uncompiled/unrun because Go and `gofmt` are unavailable in this environment.
+- `internal/ai` now has a local change to reject duplicate/case-aliased
+  recognized response keys and unknown advice JSON keys, while retaining
+  unrelated provider metadata. Regression cases were added but **not run**. The README now accurately states that the
+  current Jupiter V1 signer refuses assembled transactions before signing.
+- `git diff --check` passed; this is not a Go syntax/build/test result.
+- Ten Cavecrew work cards were prepared and ten exact `gpt-6.1-sol`/`max`
+  dispatch attempts were made. All reported the requested target unavailable
+  before repository review. No fallback was used; see
+  `docs/cavecrew-dispatch-plan-20261203.md` and
+  `docs/cavecrew-dispatch-receipt-20261203.md`.
+- G01–G14 and all 205 ledger rows remain unchanged. This work neither closes a
+  gate nor establishes “ready to test” or live readiness. A distinct exact
+  toolchain/dependency provisioning and validation scope is needed before
+  `gofmt`, `go build ./...`, and `go test ./...` can be evidenced; do not replay
+  the exhausted G01 command set.
+- `docs/test-readiness-bootstrap-plan-20261203.md` records an official
+  checksum-bound Go 1.27.4 Windows/AMD64 temporary-toolchain proposal, the
+  absent local module-cache finding, an offline validation sequence, and
+  explicit stop conditions. It is a plan only: no compiler or dependency was
+  downloaded and no Go command was run.
+- `docs/detection-causality-review-20261203.md` traces the current Solana event
+  through listener, model, Redis hot state and engine. It records the concrete
+  signature-vs-wallet dedupe mismatch and missing clock/commitment/gap policy as
+  WP02 contract decisions, without changing runtime behavior. Its pinned
+  go-redis v9.22.0 transaction/retry notes were checked against the tagged
+  upstream source; this is source inspection, not deployed Redis evidence.
+- Follow-up parser review found an unknown-field acceptance defect in
+  `internal/ai`; model-generated advice now uses exact-field parsing while
+  unrelated provider response metadata remains accepted. Regression fixtures
+  cover unknown advice fields and nested provider metadata. These Go tests and
+  formatting remain **NOT RUN**; no G-gate or ledger row advanced.
+- `internal/source` now rejects duplicate, escaped-equivalent, and
+  case-aliased JSON object keys before typed provider decoding, including
+  nested/array objects. Local malformed/valid fixtures were added but are
+  **NOT RUN**. A static review also found and corrected the missing `strings`
+  standard-library import used by the scanner; this correction is not compiled.
+  This prevents ambiguous JSON mapping; it does not validate a provider's truth
+  or completeness.
+- Pinned gotgbot `v2.0.0-rc.36` source review found a Telegram
+  `Updater.Stop`/`Idle` lost-wakeup race. `Bot.Run` now starts, waits for
+  cancellation, and stops synchronously, fixing that race. Its dispatcher
+  still exposes no completion handle for its consumer loop, and a narrow
+  receive/WaitGroup-Add interleaving remains unproven; WP01 is not closed.
+  Callback-only lifecycle tests were added but are **NOT RUN**; Telegram was
+  not contacted. The toolchain/bootstrap plan now lists all nine modified Go
+  files and focused selectors.
+
+## Gate baseline and authoritative acceptance — November 29, unchanged at December 3
 
 **Overall: not ready for live use or trading.** This roadmap records code and
 bounded offline evidence, not a guarantee of correct operation, complete
@@ -41,14 +109,14 @@ authorized by this plan.
   in-repository operations plan explicitly records Solana perps as unsupported
   at this checkpoint; margin, funding, liquidation and venue-reconciliation
   work would require a separate user-scoped plan. No EVM expansion is included.
-- Napoleon's completed technical plan flags documentation/package conflicts for
-  the later CLI agent to reconcile or explicitly mark blocked: `README.md:149–150`
-  implies signing the returned swap while `README.md:40–44`/the current builder
-  refuse that route; a historical semantic plan proposes migration `0002` even
-  though `0002_buy_admission.sql` already exists; the Docker package may omit
-  the distinct `cmd/nerau-paper` binary; and `NewPostgres` executes base schema
-  DDL at startup. Do not change execution, migration, or packaging during this
-  pause; resolve them as bounded owner-reviewed docs/code work after authorization.
+- Napoleon's completed technical plan flagged documentation/package conflicts
+  for reconciliation: the README signing implication has now been corrected on
+  December 3 and states the current pre-sign refusal. Other recorded questions
+  remain: a historical semantic plan proposes migration `0002` although
+  `0002_buy_admission.sql` already exists; the Docker package may omit the
+  distinct `cmd/nerau-paper` binary; and `NewPostgres` executes base schema DDL
+  at startup. These were not runtime-validated or changed in this slice; resolve
+  them in bounded owner-reviewed work.
 - Specialist documents are comprehensive planning inputs, not operational
   evidence bundles. Some original receipts and the 205-row frozen ledger remain
   outside this checkout. The external CLI must receive any separately required,
@@ -94,17 +162,31 @@ Each implementation unit must specify paths, owner, dependencies, bounded diff, 
 
 ### Required documentation and handoff set
 
-These are the in-repository deliverables and source of truth; chat attachments or agent-private copies do not substitute. Kenny has checked the final repository bytes and hashes for all three specialist plans. The documentation package is assembled. Implementation remains paused until the user sends the handoff to the separate CLI agent and returns its work for review.
+These are the in-repository deliverables and source of truth; chat attachments
+or agent-private copies do not substitute. The November 29 record states that
+Kenny checked the final repository bytes and hashes for the three specialist
+plans. On December 3, line-ending-normalized content in this checkout matched
+the three indexed hashes; the plans were not edited. The user subsequently
+requested bounded local work, which is recorded above and in
+[`docs/status-and-changes-20261203.md`](docs/status-and-changes-20261203.md).
+The external CLI handoff remains staged; no returned CLI diff/evidence or
+four-owner whole-project review is recorded here. This local request does not
+authorize provider, database, credential, signing, trading, or deployment
+actions.
 
 | Repository document | Owner / state | Current evidence |
 | --- | --- | --- |
-| `/home/kiki/Developments/nerau/docs/technical-completion-plan-20261129.md` | Napoleon — complete; documentation checks reported and read back | SHA-256 `fade73f88617d4fa004bb4cded885ab7bd514ba46d9cef3c2d7d23608dd2e025`; 801 lines; verification reports 18 checks passed, source changes 0, project validation not run. |
-| `/home/kiki/Developments/nerau/docs/security-completion-plan-20261129.md` | TroyHunt — complete; final repository bytes checked | SHA-256 `b6ebc35c6279e5944adf0a19a8ef88b1627500813e9fad9845d74130c75e58d7`; source hashes and referenced evidence were checked in Troy's readback. This is a security plan, not a new runtime audit verdict. |
-| `/home/kiki/Developments/nerau/docs/final-goal-and-operations-20261129.md` | Buffey — complete; readback verified | SHA-256 `6a48c4b6ec87c67374b5cc10724f06793a852100a8c3949000f37149b04a12c1`; 393 lines; documents Solana scope and explicit readiness/open-gate limits. |
-| `/home/kiki/Developments/nerau/docs/cli-agent-roadmap-handoff-20261129.md` | Kenny — integrated and checked | Lists the three final specialist plans and their hashes. The user will provide it to the separate CLI agent; it does not grant runtime or external-action authority. |
-| `/home/kiki/Developments/nerau/ROADMAP.md`, `/home/kiki/Developments/nerau/AGENTS.md`, and `/home/kiki/Developments/nerau/README.md` | Kenny — current status, guardrails, and reader entry point | These files point to the same verified plan set and state the paused implementation boundary. |
+| `docs/technical-completion-plan-20261129.md` | Napoleon — completed historical plan | Indexed SHA-256 `fade73f88617d4fa004bb4cded885ab7bd514ba46d9cef3c2d7d23608dd2e025`; 801 lines in the November 29 record; verification there reports 18 documentation checks, no source changes, and no project validation. |
+| `docs/security-completion-plan-20261129.md` | TroyHunt — completed historical plan | Indexed SHA-256 `b6ebc35c6279e5944adf0a19a8ef88b1627500813e9fad9845d74130c75e58d7`; this is a security plan, not a new runtime audit verdict. |
+| `docs/final-goal-and-operations-20261129.md` | Buffey — completed historical plan | Indexed SHA-256 `6a48c4b6ec87c67374b5cc10724f06793a852100a8c3949000f37149b04a12c1`; 393 lines in the November 29 record; documents Solana scope and readiness/open-gate limits. |
+| `docs/cli-agent-roadmap-handoff-20261129.md` | Kenny — staged handoff | Lists the specialist plans/hashes; it grants no runtime or external-action authority. No CLI return is recorded as of December 3. |
+| `ROADMAP.md`, `AGENTS.md`, `README.md`, `PROGRESS.md` | Project-level status, guardrails, and reader entry points | Current December 3 status is indexed from `ROADMAP.md` and `docs/status-and-changes-20261203.md`; historical claims are labeled as such. |
 
-The three final plan files and the CLI handoff are checked and ready for the user's separate CLI handoff. This does not authorize code changes or runtime actions by this agent. After the CLI agent returns its work, Kenny, Buffey, Napoleon and TroyHunt review the changed project and plan the next steps.
+The specialist plans and CLI handoff are preserved as historical, hash-indexed
+planning documents; the CLI handoff remains available for the user's separate
+process. It does not authorize runtime actions. After a CLI return is supplied,
+Kenny, Buffey, Napoleon and TroyHunt must review the changed project and plan
+the next steps before any readiness promotion.
 
 When the external CLI agent finishes, it must return an immutable-enough diff/file manifest, command receipts and explicitly unresolved rows. **Only then** Kenny, Buffey, Napoleon and TroyHunt perform the requested whole-project deep review and plan the next bounded implementation steps. Do not start that final review before the CLI handback arrives.
 
