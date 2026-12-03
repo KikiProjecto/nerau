@@ -9,8 +9,10 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
+	"unicode"
 
 	"nerau/internal/model"
 )
@@ -170,6 +172,9 @@ func decodeJSONBody(body io.Reader, out any) error {
 	if len(data) > maxResponseBytes {
 		return fmt.Errorf("JSON response exceeds %d bytes", maxResponseBytes)
 	}
+	if err := validateUniqueJSONKeys(data); err != nil {
+		return fmt.Errorf("JSON response has invalid or duplicate object keys")
+	}
 	decoder := json.NewDecoder(bytes.NewReader(data))
 	if err := decoder.Decode(out); err != nil {
 		return fmt.Errorf("malformed JSON response")
@@ -179,4 +184,90 @@ func decodeJSONBody(body io.Reader, out any) error {
 		return fmt.Errorf("response contains trailing data")
 	}
 	return nil
+}
+
+// validateUniqueJSONKeys rejects duplicate or case-aliased decoded member
+// names at every object depth before encoding/json can apply its last-value-
+// wins or case-insensitive struct matching behavior. Token returns unescaped
+// names, so escaped-equivalent keys are duplicates too.
+func validateUniqueJSONKeys(data []byte) error {
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.UseNumber()
+	if err := scanUniqueJSONValue(decoder); err != nil {
+		return err
+	}
+	if _, err := decoder.Token(); err != io.EOF {
+		if err != nil {
+			return err
+		}
+		return fmt.Errorf("trailing JSON value")
+	}
+	return nil
+}
+
+func scanUniqueJSONValue(decoder *json.Decoder) error {
+	token, err := decoder.Token()
+	if err != nil {
+		return err
+	}
+	delim, compound := token.(json.Delim)
+	if !compound {
+		return nil
+	}
+	switch delim {
+	case '{':
+		seen := make(map[string]struct{})
+		for decoder.More() {
+			keyToken, err := decoder.Token()
+			if err != nil {
+				return err
+			}
+			key, ok := keyToken.(string)
+			if !ok {
+				return fmt.Errorf("invalid JSON object key")
+			}
+			folded := foldJSONFieldName(key)
+			if _, exists := seen[folded]; exists {
+				return fmt.Errorf("duplicate or case-aliased JSON object key")
+			}
+			seen[folded] = struct{}{}
+			if err := scanUniqueJSONValue(decoder); err != nil {
+				return err
+			}
+		}
+		end, err := decoder.Token()
+		if err != nil || end != json.Delim('}') {
+			return fmt.Errorf("unterminated JSON object")
+		}
+	case '[':
+		for decoder.More() {
+			if err := scanUniqueJSONValue(decoder); err != nil {
+				return err
+			}
+		}
+		end, err := decoder.Token()
+		if err != nil || end != json.Delim(']') {
+			return fmt.Errorf("unterminated JSON array")
+		}
+	default:
+		return fmt.Errorf("invalid JSON compound value")
+	}
+	return nil
+}
+
+// foldJSONFieldName uses encoding/json's Unicode simple-fold equivalence so
+// differently cased keys cannot target the same struct field.
+func foldJSONFieldName(name string) string {
+	var folded strings.Builder
+	for _, r := range name {
+		for {
+			next := unicode.SimpleFold(r)
+			if next <= r {
+				folded.WriteRune(next)
+				break
+			}
+			r = next
+		}
+	}
+	return folded.String()
 }

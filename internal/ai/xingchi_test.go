@@ -56,7 +56,20 @@ func TestXingchiRequestIsToollessAndBounded(t *testing.T) {
 }
 
 func TestAdvisorRejectsMalformedIncompleteAndActionOutputs(t *testing.T) {
-	for _, text := range []string{`{}`, `{"summary":null,"risk_notes":[]}`, `{"summary":" ","risk_notes":[]}`, `{"summary":"ok","risk_notes":null}`, `{"summary":"ok","risk_notes":[],"approved":true}`, `{"summary":"ok","risk_notes":[]} {}`, `{"summary":"ok\u0000","risk_notes":[]}`, `{"summary":"ok","risk_notes":[null]}`} {
+	for _, text := range []string{
+		`{}`,
+		`{"summary":null,"risk_notes":[]}`,
+		`{"summary":" ","risk_notes":[]}`,
+		`{"summary":"ok","risk_notes":null}`,
+		`{"summary":"ok","risk_notes":[],"approved":true}`,
+		`{"summary":"first","summary":"second","risk_notes":[]}`,
+		`{"summary":"first","sum\u006dary":"second","risk_notes":[]}`,
+		`{"Summary":"ok","risk_notes":[]}`,
+		`{"summary":"ok","Risk_Notes":[]}`,
+		`{"summary":"ok","risk_notes":[]} {}`,
+		`{"summary":"ok\u0000","risk_notes":[]}`,
+		`{"summary":"ok","risk_notes":[null]}`,
+	} {
 		if _, err := parseResponse(envelope("completed", text)); err == nil {
 			t.Fatalf("accepted %s", text)
 		}
@@ -66,6 +79,33 @@ func TestAdvisorRejectsMalformedIncompleteAndActionOutputs(t *testing.T) {
 	}
 	if _, err := parseResponse([]byte(`{"status":"completed","output":[{"type":"function_call","name":"buy"}]}`)); err == nil {
 		t.Fatal("accepted tool request")
+	}
+	if _, err := parseResponse([]byte(`{"status":"completed","output":[{"type":"message","content":[{"type":"output_text","text":""},{"type":"output_text","text":"{\"summary\":\"ok\",\"risk_notes\":[]}"}]}]}`)); err == nil {
+		t.Fatal("accepted multiple output_text items when the first was empty")
+	}
+}
+
+func TestAdvisorRejectsAmbiguousResponseEnvelopeKeys(t *testing.T) {
+	validItem := `"output":[{"type":"message","content":[{"type":"output_text","text":"{\"summary\":\"ok\",\"risk_notes\":[]}"}]}]`
+	for name, response := range map[string]string{
+		"duplicate status":   `{"status":"incomplete","status":"completed",` + validItem + `}`,
+		"case alias status":  `{"status":"incomplete","Status":"completed",` + validItem + `}`,
+		"duplicate output":   `{"status":"completed",` + validItem + `,"output":[]}`,
+		"aliased item type":  `{"status":"completed","output":[{"type":"message","Type":"function_call","content":[]}]}`,
+		"duplicate text":    `{"status":"completed","output":[{"type":"message","content":[{"type":"output_text","text":"{\"summary\":\"ok\",\"risk_notes\":[]}","text":"bad"}]}]}`,
+		"aliased content":    `{"status":"completed","output":[{"type":"message","content":[{"type":"output_text","Text":"{\"summary\":\"ok\",\"risk_notes\":[]}"}]}]}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			if _, err := parseResponse([]byte(response)); err == nil {
+				t.Fatalf("accepted ambiguous response: %s", response)
+			}
+		})
+	}
+
+	withNestedMetadata := `"output":[{"id":"item-fixture","type":"message","content":[{"type":"output_text","text":"{\"summary\":\"ok\",\"risk_notes\":[]}","annotations":[]}]}]`
+	withMetadata := `{"id":"response-fixture","usage":{},"status":"completed",` + withNestedMetadata + `}`
+	if _, err := parseResponse([]byte(withMetadata)); err != nil {
+		t.Fatalf("rejected unrelated response metadata: %v", err)
 	}
 }
 

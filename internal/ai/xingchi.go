@@ -93,54 +93,175 @@ func (x *Xingchi) Explain(ctx context.Context, c Candidate) (*model.Advice, erro
 }
 
 func parseResponse(data []byte) (*model.Advice, error) {
-	var response struct {
-		Status string          `json:"status"`
-		Error  json.RawMessage `json:"error"`
-		Output []struct {
-			Type    string `json:"type"`
-			Content []struct {
-				Type string `json:"type"`
-				Text string `json:"text"`
-			} `json:"content"`
-		} `json:"output"`
+	response, err := strictKnownJSONFields(data, "status", "error", "output")
+	if err != nil {
+		return nil, fmt.Errorf("advisor response incomplete or malformed")
 	}
-	if err := json.Unmarshal(data, &response); err != nil || response.Status != "completed" || (len(response.Error) > 0 && string(response.Error) != "null") {
+	var status string
+	if raw, ok := response["status"]; !ok || json.Unmarshal(raw, &status) != nil || status != "completed" {
+		return nil, fmt.Errorf("advisor response incomplete or malformed")
+	}
+	if raw, ok := response["error"]; ok && !bytes.Equal(bytes.TrimSpace(raw), []byte("null")) {
+		return nil, fmt.Errorf("advisor response incomplete or malformed")
+	}
+	rawOutput, ok := response["output"]
+	if !ok {
+		return nil, fmt.Errorf("advisor response incomplete or malformed")
+	}
+	var output []json.RawMessage
+	if err := json.Unmarshal(rawOutput, &output); err != nil {
 		return nil, fmt.Errorf("advisor response incomplete or malformed")
 	}
 	var text string
-	for _, item := range response.Output {
-		if item.Type == "reasoning" {
+	foundText := false
+	for _, rawItem := range output {
+		item, err := strictKnownJSONFields(rawItem, "type", "content")
+		if err != nil {
+			return nil, fmt.Errorf("advisor response incomplete or malformed")
+		}
+		var itemType string
+		if raw, ok := item["type"]; !ok || json.Unmarshal(raw, &itemType) != nil {
+			return nil, fmt.Errorf("advisor response incomplete or malformed")
+		}
+		if itemType == "reasoning" {
 			continue
 		}
-		if item.Type != "message" {
+		if itemType != "message" {
 			return nil, fmt.Errorf("advisor returned a forbidden tool/action item")
 		}
-		for _, content := range item.Content {
-			if content.Type != "output_text" || text != "" {
+		rawContent, ok := item["content"]
+		if !ok {
+			return nil, fmt.Errorf("advisor response incomplete or malformed")
+		}
+		var contents []json.RawMessage
+		if err := json.Unmarshal(rawContent, &contents); err != nil {
+			return nil, fmt.Errorf("advisor response incomplete or malformed")
+		}
+		for _, rawContentItem := range contents {
+			content, err := strictKnownJSONFields(rawContentItem, "type", "text")
+			if err != nil {
+				return nil, fmt.Errorf("advisor response incomplete or malformed")
+			}
+			var contentType string
+			if raw, ok := content["type"]; !ok || json.Unmarshal(raw, &contentType) != nil {
+				return nil, fmt.Errorf("advisor response incomplete or malformed")
+			}
+			if contentType != "output_text" || foundText {
 				return nil, fmt.Errorf("advisor response refused or ambiguous")
 			}
-			text = content.Text
+			rawText, ok := content["text"]
+			if !ok || json.Unmarshal(rawText, &text) != nil {
+				return nil, fmt.Errorf("advisor response incomplete or malformed")
+			}
+			foundText = true
 		}
 	}
-	var result struct {
-		Summary   *string   `json:"summary"`
-		RiskNotes *[]string `json:"risk_notes"`
+	if !foundText {
+		return nil, fmt.Errorf("advisor response refused or ambiguous")
 	}
-	d := json.NewDecoder(strings.NewReader(text))
-	d.DisallowUnknownFields()
-	if err := d.Decode(&result); err != nil || result.Summary == nil || result.RiskNotes == nil {
+	result, err := parseAdvice(text)
+	if err != nil {
 		return nil, fmt.Errorf("advisor schema invalid")
 	}
-	var trailing any
-	if d.Decode(&trailing) != io.EOF || !validText(*result.Summary, 1200) || len(*result.RiskNotes) > 6 {
+	if !validText(*result.summary, 1200) || len(*result.riskNotes) > 6 {
 		return nil, fmt.Errorf("advisor output invalid")
 	}
-	for _, note := range *result.RiskNotes {
+	for _, note := range *result.riskNotes {
 		if !validText(note, 500) {
 			return nil, fmt.Errorf("advisor risk note invalid")
 		}
 	}
-	return &model.Advice{Summary: *result.Summary, RiskNotes: *result.RiskNotes}, nil
+	return &model.Advice{Summary: *result.summary, RiskNotes: *result.riskNotes}, nil
+}
+
+// strictKnownJSONFields checks recognized object keys for exact spelling and
+// uniqueness while allowing unrelated provider metadata. All values are still
+// decoded as RawMessage, so malformed nested JSON and trailing input fail.
+func strictKnownJSONFields(data []byte, known ...string) (map[string]json.RawMessage, error) {
+	return decodeObjectFields(data, true, known...)
+}
+
+// strictExactJSONFields also rejects keys not listed in the advice schema.
+func strictExactJSONFields(data []byte, known ...string) (map[string]json.RawMessage, error) {
+	return decodeObjectFields(data, false, known...)
+}
+
+func decodeObjectFields(data []byte, allowUnknown bool, known ...string) (map[string]json.RawMessage, error) {
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	start, err := decoder.Token()
+	if err != nil || start != json.Delim('{') {
+		return nil, fmt.Errorf("expected object")
+	}
+	fields := make(map[string]json.RawMessage, len(known))
+	for decoder.More() {
+		token, err := decoder.Token()
+		if err != nil {
+			return nil, err
+		}
+		key, ok := token.(string)
+		if !ok {
+			return nil, fmt.Errorf("invalid object key")
+		}
+		var recognized string
+		for _, name := range known {
+			if strings.EqualFold(key, name) {
+				if key != name {
+					return nil, fmt.Errorf("case-aliased object key")
+				}
+				recognized = name
+				break
+			}
+		}
+		var value json.RawMessage
+		if err := decoder.Decode(&value); err != nil {
+			return nil, err
+		}
+		if recognized == "" {
+			if !allowUnknown {
+				return nil, fmt.Errorf("unknown object key")
+			}
+			continue
+		}
+		if _, exists := fields[recognized]; exists {
+			return nil, fmt.Errorf("duplicate object key")
+		}
+		fields[recognized] = value
+	}
+	end, err := decoder.Token()
+	if err != nil || end != json.Delim('}') {
+		return nil, fmt.Errorf("unterminated object")
+	}
+	var trailing any
+	if err := decoder.Decode(&trailing); err != io.EOF {
+		return nil, fmt.Errorf("trailing data")
+	}
+	return fields, nil
+}
+
+type adviceResponse struct {
+	summary   *string
+	riskNotes *[]string
+}
+
+// parseAdvice accepts only the exact top-level schema keys. Decoder.Token
+// exposes decoded keys, allowing this boundary to reject duplicate keys and
+// case aliases that DisallowUnknownFields alone permits.
+func parseAdvice(text string) (*adviceResponse, error) {
+	values, err := strictExactJSONFields([]byte(text), "summary", "risk_notes")
+	if err != nil {
+		return nil, err
+	}
+	var result adviceResponse
+	if raw, ok := values["summary"]; !ok || json.Unmarshal(raw, &result.summary) != nil {
+		return nil, fmt.Errorf("invalid advice summary")
+	}
+	if raw, ok := values["risk_notes"]; !ok || json.Unmarshal(raw, &result.riskNotes) != nil {
+		return nil, fmt.Errorf("invalid advice risk notes")
+	}
+	if result.summary == nil || result.riskNotes == nil {
+		return nil, fmt.Errorf("missing advice field")
+	}
+	return &result, nil
 }
 
 func validText(s string, maxBytes int) bool {

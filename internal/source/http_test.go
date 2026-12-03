@@ -214,6 +214,30 @@ func TestJSONBodyRejectsIncompleteTrailingAndOversizedResponses(t *testing.T) {
 	}
 }
 
+func TestJSONBodyRejectsDuplicateObjectKeysAtEveryDepth(t *testing.T) {
+	for name, body := range map[string]string{
+		"top-level duplicate":    `{"status":"safe","status":"unsafe"}`,
+		"escaped-equivalent":     `{"mintAuthority":null,"mint\u0041uthority":"authority"}`,
+		"case-aliased safety key": `{"mintAuthority":null,"MintAuthority":"authority"}`,
+		"nested safety field":    `{"result":{"token":{"honeypot":false,"honeypot":true}}}`,
+		"array object":           `[{"id":1,"id":2}]`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			var got any
+			if err := decodeJSONBody(strings.NewReader(body), &got); err == nil {
+				t.Fatalf("accepted duplicate JSON keys in %s", body)
+			}
+		})
+	}
+}
+
+func TestJSONBodyAllowsSameObjectKeyInSeparateObjects(t *testing.T) {
+	var got map[string]any
+	if err := decodeJSONBody(strings.NewReader(`{"left":{"id":1},"right":{"id":2}}`), &got); err != nil {
+		t.Fatalf("rejected non-duplicate nested keys: %v", err)
+	}
+}
+
 func TestHTTPCooldownAvoidsRepeatedCalls(t *testing.T) {
 	var requests atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
