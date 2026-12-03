@@ -134,16 +134,10 @@ func run() error {
 	bot.SetAnalyzer(eng)
 	pipe = pipeline.New(cfg, sources, eng, state, pg, executor, bot, balances)
 
-	errs := make(chan error, 2)
-	go func() { errs <- bot.Run(ctx) }()
-	go func() { errs <- pipe.Run(ctx) }()
-
-	for i := 0; i < 2; i++ {
-		if err := <-errs; err != nil && !errors.Is(err, context.Canceled) {
-			return err
-		}
-	}
-	return nil
+	return runApplication(ctx,
+		applicationTask{name: "telegram", run: bot.Run},
+		applicationTask{name: "pipeline", run: pipe.Run},
+	)
 }
 
 // statsFunc adapts a function to the bot's StatsProvider interface.

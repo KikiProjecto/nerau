@@ -184,23 +184,45 @@ func (b *Bot) Run(ctx context.Context) error {
 		dispatcher.AddHandler(handlers.NewCommand(h.cmd, guard(h.fn)))
 	}
 
-	go func() {
-		<-runCtx.Done()
-		_ = b.updater.Stop()
-	}()
-
 	logger.Info("telegram bot polling", "username", bot.Username)
-	err = b.updater.StartPolling(bot, &ext.PollingOpts{
-		DropPendingUpdates: !b.researchOnly,
-		GetUpdatesOpts:     pollingGetUpdatesOpts(),
-	})
-	if err != nil && ctx.Err() == nil {
+	err = runPollingLifecycle(runCtx,
+		func() error {
+			return b.updater.StartPolling(bot, &ext.PollingOpts{
+				DropPendingUpdates: !b.researchOnly,
+				GetUpdatesOpts:     pollingGetUpdatesOpts(),
+			})
+		},
+		b.updater.Stop,
+	)
+	if err != nil && err != ctx.Err() {
 		if b.researchOnly {
 			return fmt.Errorf("telegram research polling failed")
 		}
 		return fmt.Errorf("telegram polling: %w", err)
 	}
-	b.updater.Idle()
+	return ctx.Err()
+}
+
+// runPollingLifecycle starts polling, waits for cancellation, then stops the
+// updater synchronously. Keeping Stop in this goroutine avoids a Stop-before-
+// Idle lost wakeup; Updater.Stop waits for its currently registered handlers.
+func runPollingLifecycle(ctx context.Context, start, stop func() error) error {
+	if ctx == nil {
+		return fmt.Errorf("telegram polling context is nil")
+	}
+	if start == nil || stop == nil {
+		return fmt.Errorf("telegram polling lifecycle is incomplete")
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if err := start(); err != nil {
+		return err
+	}
+	<-ctx.Done()
+	if err := stop(); err != nil {
+		return errors.New("telegram updater shutdown failed")
+	}
 	return ctx.Err()
 }
 
