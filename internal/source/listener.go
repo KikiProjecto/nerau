@@ -66,7 +66,8 @@ func (l *SolanaListener) Run(ctx context.Context, wallets []string, out chan<- m
 			if ctx.Err() != nil {
 				return ctx.Err()
 			}
-			slog.Warn("solana listener disconnected", "err", err, "retry_in", l.backoff)
+			// Dial errors and WebSocket close reasons can contain private URLs or peer text.
+			slog.Warn("solana listener disconnected", "retry_in", l.backoff)
 		}
 		select {
 		case <-ctx.Done():
@@ -95,41 +96,44 @@ func (l *SolanaListener) session(ctx context.Context, wallets []string, out chan
 		_ = conn.Close()
 	}()
 
-	if err := l.subscribe(ctx, conn, wallets); err != nil {
+	subs, early, err := l.subscribe(ctx, conn, wallets)
+	if err != nil {
 		return err
 	}
 	l.backoff = time.Duration(l.cfg.Solana.ReconnectMinMs) * time.Millisecond
-	slog.Info("solana listener subscribed", "wallets", len(wallets))
-
-	tracked := make(map[string]struct{}, len(wallets))
-	for _, w := range wallets {
-		tracked[w] = struct{}{}
-	}
+	slog.Info("solana listener subscribed", "wallets", len(subs.active))
 
 	for {
-		_, raw, err := conn.ReadMessage()
-		if err != nil {
+		if err := ctx.Err(); err != nil {
 			return err
 		}
-		sig, slot, ok := parseNotification(raw)
-		if !ok {
-			continue
+		var notice logNotice
+		if len(early) != 0 {
+			notice, early = early[0], early[1:]
+		} else {
+			notice, err = subs.read(conn)
+			if err != nil {
+				return err
+			}
+			if notice.signature == "" { // Failed transaction.
+				continue
+			}
 		}
-		mint, owner, delta, err := l.resolve(ctx, sig, tracked)
-		if err != nil {
-			slog.Debug("skip signature", "sig", sig, "err", err)
+		// Preserve the existing whole-transaction heuristic. A different
+		// tracked wallet's delta cannot qualify this subscription.
+		mint, owner, _, err := l.resolve(ctx, notice.signature, subs.wallets)
+		if err != nil || owner != notice.wallet {
+			slog.Debug("unresolved or mismatched wallet notification", "sig", notice.signature)
 			continue
 		}
 		ev := model.BuyEvent{
 			Wallet:    owner,
 			Token:     mint,
 			Chain:     model.ChainSolana,
-			Signature: sig,
-			Slot:      slot,
+			Signature: notice.signature,
+			Slot:      notice.slot,
 			At:        time.Now().UTC(),
 		}
-		// Raw base units are exact; USD value is left to the market pillar.
-		_ = delta
 		select {
 		case out <- ev:
 		case <-ctx.Done():
@@ -138,64 +142,12 @@ func (l *SolanaListener) session(ctx context.Context, wallets []string, out chan
 	}
 }
 
-func (l *SolanaListener) subscribe(ctx context.Context, conn *websocket.Conn, wallets []string) error {
-	for _, w := range wallets {
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-		req := map[string]any{
-			"jsonrpc": "2.0",
-			"id":      l.nextID.Add(1),
-			"method":  "logsSubscribe",
-			"params": []any{
-				map[string]any{"mentions": []string{w}},
-				map[string]any{"commitment": "processed"},
-			},
-		}
-		if err := conn.WriteJSON(req); err != nil {
-			return fmt.Errorf("subscribe %s: %w", w, err)
-		}
-	}
-	return nil
-}
-
-type logsNotification struct {
-	Method string `json:"method"`
-	Params struct {
-		Result struct {
-			Context struct {
-				Slot uint64 `json:"slot"`
-			} `json:"context"`
-			Value struct {
-				Signature string   `json:"signature"`
-				Err       any      `json:"err"`
-				Logs      []string `json:"logs"`
-			} `json:"value"`
-		} `json:"result"`
-	} `json:"params"`
-}
-
-// parseNotification extracts the signature from a logsNotification frame.
-// It only proves a tracked wallet touched the transaction; direction and mint
-// are resolved by getTransaction.
-func parseNotification(raw []byte) (sig string, slot uint64, ok bool) {
-	var n logsNotification
-	if err := json.Unmarshal(raw, &n); err != nil {
-		return "", 0, false
-	}
-	v := n.Params.Result.Value
-	if n.Method != "logsNotification" || v.Signature == "" || v.Err != nil {
-		return "", 0, false
-	}
-	return v.Signature, n.Params.Result.Context.Slot, true
-}
-
 type tokenBalance struct {
 	Owner string `json:"owner"`
 	Mint  string `json:"mint"`
 	UI    struct {
 		Amount   string   `json:"amount"`
-		Decimals int      `json:"decimals"`
+		Decimals *int     `json:"decimals"`
 		UIAmount *float64 `json:"uiAmount"`
 	} `json:"uiTokenAmount"`
 }
@@ -218,9 +170,9 @@ type accountKey struct {
 
 type txMeta struct {
 	Err               json.RawMessage `json:"err"`
-	Fee               uint64          `json:"fee"`
-	PreBalances       []uint64        `json:"preBalances"`
-	PostBalances      []uint64        `json:"postBalances"`
+	Fee               *uint64         `json:"fee"`
+	PreBalances       []*uint64       `json:"preBalances"`
+	PostBalances      []*uint64       `json:"postBalances"`
 	PreTokenBalances  []tokenBalance  `json:"preTokenBalances"`
 	PostTokenBalances []tokenBalance  `json:"postTokenBalances"`
 }
@@ -358,14 +310,46 @@ func (l *SolanaListener) resolve(ctx context.Context, sig string, wallets map[st
 	if sig == "" || len(envelope.Result.Transaction.Signatures) == 0 || envelope.Result.Transaction.Signatures[0] != sig {
 		return "", "", 0, fmt.Errorf("transaction signature does not match request")
 	}
-	mint, wallet, delta, err = diffBalances(envelope.Result.Meta.PreTokenBalances, envelope.Result.Meta.PostTokenBalances, wallets)
+	meta, keys := envelope.Result.Meta, envelope.Result.Transaction.Message.AccountKeys
+	if !meta.completeBalances(keys) {
+		return "", "", 0, fmt.Errorf("incomplete transaction balance evidence")
+	}
+	mint, wallet, delta, err = diffBalances(meta.PreTokenBalances, meta.PostTokenBalances, wallets)
 	if err != nil {
 		return "", "", 0, err
 	}
-	if !spentQuote(envelope.Result.Meta, envelope.Result.Transaction.Message.AccountKeys, wallet) {
+	if !spentQuote(meta, keys, wallet) {
 		return "", "", 0, fmt.Errorf("tracked wallet %s received %s without spending a quote asset", wallet, mint)
 	}
 	return mint, wallet, delta, nil
+}
+
+// An empty token list is a measurement. An omitted list or an unattributable
+// row could hide a prior holding or falsely imply a payment.
+func (meta *txMeta) completeBalances(keys []accountKey) bool {
+	if meta.Fee == nil || len(keys) == 0 || len(keys) != len(meta.PreBalances) || len(keys) != len(meta.PostBalances) {
+		return false
+	}
+	present := func(id string) bool { return id != "" && strings.IndexFunc(id, unicode.IsSpace) < 0 }
+	seen := make(map[string]struct{}, len(keys))
+	for i, key := range keys {
+		_, duplicate := seen[key.PubKey]
+		if duplicate || !present(key.PubKey) || meta.PreBalances[i] == nil || meta.PostBalances[i] == nil {
+			return false
+		}
+		seen[key.PubKey] = struct{}{}
+	}
+	for _, side := range [][]tokenBalance{meta.PreTokenBalances, meta.PostTokenBalances} {
+		if side == nil {
+			return false
+		}
+		for _, b := range side {
+			if !present(b.Owner) || !present(b.Mint) || b.UI.Decimals == nil || b.UI.Amount == "" {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // spentQuote reports whether the wallet paid SOL or a stablecoin in the same
@@ -393,7 +377,8 @@ func spentQuote(meta *txMeta, keys []accountKey, wallet string) bool {
 		if key.PubKey != wallet || i >= len(meta.PreBalances) || i >= len(meta.PostBalances) {
 			continue
 		}
-		if meta.PreBalances[i] > meta.PostBalances[i] && meta.PreBalances[i]-meta.PostBalances[i] > meta.Fee {
+		pre, post := meta.PreBalances[i], meta.PostBalances[i]
+		if meta.Fee != nil && pre != nil && post != nil && *pre > *post && *pre-*post > *meta.Fee {
 			return true
 		}
 	}
@@ -435,13 +420,13 @@ func tokenBalanceTotals(balances []tokenBalance, wallets map[string]struct{}, qu
 			return nil, fmt.Errorf("malformed tracked token amount")
 		}
 		key := [2]string{b.Owner, b.Mint}
-		if b.UI.Decimals < 0 || b.UI.Decimals > 255 {
+		if b.UI.Decimals == nil || *b.UI.Decimals < 0 || *b.UI.Decimals > 255 {
 			return nil, fmt.Errorf("invalid tracked token decimals")
 		}
-		if known, ok := decimals[b.Mint]; ok && known != b.UI.Decimals {
+		if known, ok := decimals[b.Mint]; ok && known != *b.UI.Decimals {
 			return nil, fmt.Errorf("inconsistent tracked token decimals")
 		}
-		decimals[b.Mint] = b.UI.Decimals
+		decimals[b.Mint] = *b.UI.Decimals
 		if amount > ^uint64(0)-totals[key] {
 			return nil, fmt.Errorf("tracked token total overflows uint64")
 		}

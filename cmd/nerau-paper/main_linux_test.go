@@ -11,11 +11,13 @@ import (
 	"go/parser"
 	"go/token"
 	"io"
+	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"syscall"
 	"testing"
 	"time"
@@ -524,6 +526,15 @@ func TestPaperCLIV2Preflight(t *testing.T) {
 	}
 }
 
+// Count attempts even when the caller ignores the transport failure. Custom
+// transports are outside this probe. These tests inject a record-only collector.
+type paperHTTPProbe struct{ attempts atomic.Int32 }
+
+func (p *paperHTTPProbe) RoundTrip(*http.Request) (*http.Response, error) {
+	p.attempts.Add(1)
+	return nil, errors.New("unexpected HTTP in offline paper fixture")
+}
+
 func TestPaperCLIV2Child(t *testing.T) {
 	if os.Getenv("NERAU_PAPER_V2_TEST_CHILD") != "1" {
 		return
@@ -536,6 +547,8 @@ func TestPaperCLIV2Child(t *testing.T) {
 		os.Exit(30)
 	}
 	mode := os.Getenv("NERAU_PAPER_V2_FIXTURE")
+	probe := &paperHTTPProbe{}
+	http.DefaultTransport = probe // This helper exits its own process below.
 	loads, calls := 0, 0
 	runtime := observationRuntime{
 		load: func() (string, bool, error) {
@@ -564,7 +577,7 @@ func TestPaperCLIV2Child(t *testing.T) {
 		},
 	}
 	code := runWith(os.Args[index+1:], os.Stdout, runtime)
-	counters := map[string]any{"loader": loads, "collector": calls, "HTTP": 0, "collector_kind": "INJECTED_RECORD_ONLY", "pid": os.Getpid()}
+	counters := map[string]any{"loader": loads, "collector": calls, "HTTP": probe.attempts.Load(), "collector_kind": "INJECTED_RECORD_ONLY", "pid": os.Getpid()}
 	encoded, err := json.Marshal(counters)
 	if err != nil {
 		os.Exit(30)
@@ -610,6 +623,9 @@ func v2CLIChild(t *testing.T, mode string, args []string) (int, map[string]any, 
 	if err = json.Unmarshal(raw, &counters); err != nil {
 		t.Fatal(err)
 	}
+	if report["action_allowed"] != false || counters["HTTP"] != float64(0) {
+		t.Fatal("paper fixture permitted action or attempted HTTP")
+	}
 	t.Logf("fixture=%s exit=%d stdout=%s stderr_hex= counters=%s", mode, code, stdout, raw)
 	return code, report, counters, stdout
 }
@@ -654,6 +670,67 @@ func v2FreshRoundtrip(t *testing.T, name string) {
 }
 func TestPaperCLIV2FirstRefusalFreshProcess(t *testing.T) { v2FreshRoundtrip(t, "refusal") }
 func TestPaperCLIV2OrderedFixture(t *testing.T)           { v2FreshRoundtrip(t, "valid") }
+
+func TestPaperCLIV2LostOutputRecoversWithoutCollecting(t *testing.T) {
+	probe := &paperHTTPProbe{}
+	previous := http.DefaultTransport
+	http.DefaultTransport = probe
+	t.Cleanup(func() { http.DefaultTransport = previous })
+	for _, name := range []string{"valid", "refusal"} {
+		t.Run(name, func(t *testing.T) {
+			raw, observation := v2CLIFixture(t, name)
+			fixture := v2CLICases[name]
+			var input []any
+			if err := json.Unmarshal(raw, &input); err != nil {
+				t.Fatal(err)
+			}
+			path := inputFile(t, raw)
+			dir := filepath.Join(privateTempDir(t), input[2].(string))
+			loads, calls := 0, 0
+			runtime := observationRuntime{
+				load: func() (string, bool, error) {
+					loads++
+					return v2CLIKey, true, nil
+				},
+				collect: func(_ context.Context, mint, key string) (source.ObservationCapture, error) {
+					calls++
+					if mint != input[5] || key != v2CLIKey {
+						t.Fatal("unexpected capture input")
+					}
+					return observation, nil
+				},
+			}
+			args := []string{"--input", path, "--journal-dir", dir}
+			out := &v2PrefixWriter{limit: 17}
+			code := runWith(append([]string{"capture-hold", "--new"}, args...), out, runtime)
+			if code != 30 || out.buffer.Len() != 17 || json.Valid(out.buffer.Bytes()) || loads != 1 || calls != 1 || probe.attempts.Load() != 0 {
+				t.Fatalf("wrong failure boundary: code=%d output=%d loads=%d calls=%d", code, out.buffer.Len(), loads, calls)
+			}
+			assertJournal := func() {
+				t.Helper()
+				got, err := os.ReadFile(filepath.Join(dir, "journal.jsonl"))
+				if err != nil || string(got) != fixture.journal {
+					t.Fatalf("expected the exact completed journal after output loss: %v", err)
+				}
+			}
+			assertJournal()
+			priorPID := float64(os.Getpid())
+			for _, command := range [][]string{{"reconcile"}, {"run", "--resume"}} {
+				code, report, counts, _ := v2CLIChild(t, "forbidden", append(command, args...))
+				pid, ok := counts["pid"].(float64)
+				if !ok || pid == priorPID || counts["loader"] != float64(0) || counts["collector"] != float64(0) {
+					t.Fatal("recovery reused the process or acquired new evidence")
+				}
+				priorPID = pid
+				if code != 20 || report["result"] != "HOLD" || report["cash_lamports"] != nil || report["journal_head_digest"] != fixture.head || report["state_digest"] != fixture.state || report["durable_ack"] != (command[0] == "run") || report["measurement_mode"] != "LOCAL_OFFLINE" {
+					t.Fatalf("wrong recovered state for %s, exit=%d", command[0], code)
+				}
+				assertJournal()
+			}
+		})
+	}
+}
+
 func TestPaperCLIV2BoundaryIsolation(t *testing.T) {
 	raw, _ := v2CLIFixture(t, "valid")
 	valid := inputFile(t, raw)

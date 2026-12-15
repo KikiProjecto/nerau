@@ -23,6 +23,7 @@ func bal(owner, mint, raw string) tokenBalance {
 	b.Owner = owner
 	b.Mint = mint
 	b.UI.Amount = raw
+	b.UI.Decimals = model.Ptr(0)
 	return b
 }
 
@@ -60,13 +61,17 @@ func TestDiffBalancesIgnoresQuoteMints(t *testing.T) {
 	}
 }
 
+func nativeSpendFixture(pre, post, fee uint64) *txMeta {
+	return &txMeta{Fee: &fee, PreBalances: []*uint64{&pre}, PostBalances: []*uint64{&post}}
+}
+
 func TestSpentQuoteRequiresPayment(t *testing.T) {
 	keys := []accountKey{{PubKey: "KOL"}}
-	solSpend := &txMeta{Fee: 5000, PreBalances: []uint64{1_000_000}, PostBalances: []uint64{900_000}}
+	solSpend := nativeSpendFixture(1_000_000, 900_000, 5000)
 	if !spentQuote(solSpend, keys, "KOL") {
 		t.Fatal("SOL spend above the fee was not detected")
 	}
-	feeOnly := &txMeta{Fee: 5000, PreBalances: []uint64{1_000_000}, PostBalances: []uint64{995_000}}
+	feeOnly := nativeSpendFixture(1_000_000, 995_000, 5000)
 	if spentQuote(feeOnly, keys, "KOL") {
 		t.Fatal("fee-only balance decrease counted as a buy")
 	}
@@ -149,7 +154,8 @@ func TestTokenDeltasRejectMalformedRelevantAmounts(t *testing.T) {
 					t.Fatal("malformed relevant token amount accepted")
 				}
 				pre[0].Mint, post[0].Mint = usdcMint, usdcMint
-				meta := &txMeta{PreTokenBalances: pre, PostTokenBalances: post, PreBalances: []uint64{100}, PostBalances: []uint64{1}}
+				meta := nativeSpendFixture(100, 1, 0)
+				meta.PreTokenBalances, meta.PostTokenBalances = pre, post
 				if spentQuote(meta, []accountKey{{PubKey: "KOL"}}, "KOL") {
 					t.Fatal("malformed quote amount accepted despite native spend")
 				}
@@ -164,7 +170,7 @@ func TestTokenDeltasRejectOverflowAndDecimalMismatch(t *testing.T) {
 			t.Run(fmt.Sprintf("pre=%v/decimals=%v", badPre, decimals), func(t *testing.T) {
 				pre, post := []tokenBalance{bal("KOL", "MINT", "10")}, []tokenBalance{bal("KOL", "MINT", "20")}
 				if decimals {
-					pre[0].UI.Decimals, post[0].UI.Decimals = 6, 9
+					pre[0].UI.Decimals, post[0].UI.Decimals = model.Ptr(6), model.Ptr(9)
 				} else if badPre {
 					pre = []tokenBalance{bal("KOL", "MINT", "18446744073709551615"), bal("KOL", "MINT", "1")}
 				} else {
@@ -195,7 +201,7 @@ func TestTokenDeltasRejectInvalidOrMixedAccountDecimals(t *testing.T) {
 		for _, badPre := range []bool{true, false} {
 			t.Run(fmt.Sprintf("decimals=%d/pre=%v", decimals, badPre), func(t *testing.T) {
 				bad := []tokenBalance{bal("KOL", "MINT", "5"), bal("KOL", "MINT", "5")}
-				bad[0].UI.Decimals = decimals
+				bad[0].UI.Decimals = model.Ptr(decimals)
 				pre, post := bad, []tokenBalance{bal("KOL", "MINT", "20")}
 				if !badPre {
 					pre, post = post, pre
@@ -209,7 +215,9 @@ func TestTokenDeltasRejectInvalidOrMixedAccountDecimals(t *testing.T) {
 				for i := range post {
 					post[i].Mint = usdcMint
 				}
-				if spentQuote(&txMeta{PreTokenBalances: pre, PostTokenBalances: post, PreBalances: []uint64{100}, PostBalances: []uint64{1}}, []accountKey{{PubKey: "KOL"}}, "KOL") {
+				meta := nativeSpendFixture(100, 1, 0)
+				meta.PreTokenBalances, meta.PostTokenBalances = pre, post
+				if spentQuote(meta, []accountKey{{PubKey: "KOL"}}, "KOL") {
 					t.Fatal("invalid quote decimals accepted despite native spend")
 				}
 			})
@@ -219,7 +227,7 @@ func TestTokenDeltasRejectInvalidOrMixedAccountDecimals(t *testing.T) {
 		t.Fatal("nil transaction metadata reports quote spend")
 	}
 	rows := []tokenBalance{bal("A", "MINT", "10"), bal("B", "MINT", "20")}
-	rows[0].UI.Decimals, rows[1].UI.Decimals = 6, 9
+	rows[0].UI.Decimals, rows[1].UI.Decimals = model.Ptr(6), model.Ptr(9)
 	if _, _, _, err := diffBalances(nil, rows, map[string]struct{}{"A": {}, "B": {}}); err == nil {
 		t.Fatal("same mint with different decimals across tracked owners accepted")
 	}
@@ -420,6 +428,7 @@ func TestListenerSessionReleasesCancellationOnEveryDisconnect(t *testing.T) {
 	}))
 	defer srv.Close()
 	cfg := &config.Config{}
+	cfg.APIs.Timeout = 4 * time.Second
 	cfg.Solana.WSURL = "ws" + strings.TrimPrefix(srv.URL, "http")
 	l := NewSolanaListener(cfg)
 	ctx := &listenerSessionContext{Context: context.Background(), done: make(chan struct{})}
@@ -476,6 +485,7 @@ func TestListenerSessionCancellationClosesQuietRead(t *testing.T) {
 	}))
 	defer srv.Close()
 	cfg := &config.Config{}
+	cfg.APIs.Timeout = 4 * time.Second
 	cfg.Solana.WSURL = "ws" + strings.TrimPrefix(srv.URL, "http")
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -511,7 +521,7 @@ func TestListenerSessionMessageLimitIncludesFragments(t *testing.T) {
 	for _, oversized := range []bool{false, true} {
 		t.Run(fmt.Sprintf("oversized=%v", oversized), func(t *testing.T) {
 			upgrader := websocket.Upgrader{WriteBufferSize: 1024}
-			payload := `{"method":"logsNotification","params":{"result":{"context":{"slot":321},"value":{"signature":"requested-signature","err":null,"logs":[""]}}}}`
+			payload := strings.Replace(logFrame(81), `"logs":[]`, `"logs":[""]`, 1)
 			size := 1 << 20
 			if oversized {
 				size++
@@ -523,7 +533,7 @@ func TestListenerSessionMessageLimitIncludesFragments(t *testing.T) {
 			serverDone := make(chan struct{})
 			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				if r.URL.Path == "/rpc" {
-					_, _ = w.Write([]byte(listenerResolveFixture(`1`)))
+					_, _ = w.Write([]byte(strings.ReplaceAll(listenerResolveFixture(`1`), "requested-signature", logTestSignature)))
 					return
 				}
 				conn, err := upgrader.Upgrade(w, r, nil)
@@ -535,6 +545,10 @@ func TestListenerSessionMessageLimitIncludesFragments(t *testing.T) {
 				defer close(serverDone)
 				if _, _, err := conn.ReadMessage(); err != nil {
 					t.Errorf("subscription: %v", err)
+					return
+				}
+				if err := conn.WriteJSON(map[string]any{"jsonrpc": "2.0", "id": 1, "result": 81}); err != nil {
+					t.Error(err)
 					return
 				}
 				writer, err := conn.NextWriter(websocket.TextMessage)
@@ -582,7 +596,7 @@ func TestListenerSessionMessageLimitIncludesFragments(t *testing.T) {
 			} else {
 				select {
 				case event := <-out:
-					if event.Wallet != "KOL" || event.Token != "MINT" || event.Signature != "requested-signature" || event.Slot != 321 {
+					if event.Wallet != "KOL" || event.Token != "MINT" || event.Signature != logTestSignature || event.Slot != 321 {
 						t.Fatalf("allowed message event = %+v", event)
 					}
 				case err := <-result:

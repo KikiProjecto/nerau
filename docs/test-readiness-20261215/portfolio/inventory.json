@@ -1,0 +1,113 @@
+{
+  "scope": "December 15, 2026 source supplement to the November 29 G06 inventory",
+  "source_manifest_sha256": "4d45660174a478f1f121d34aca61ed33cc9c329942993904cfc182974ede5700",
+  "parents": {
+    "inventory.md": "7044fa88f683e1ca3f80370e84775d040aa9d30a6ab59ca6e22ac14d6173ed04",
+    "inventory.json": "1434714d838637cef1878cabea9dc36b60898095c34e678d0fe32a786da3cb66",
+    "source-bindings.json": "b014c561ca5377835ef283cfb532a04fdba762634b7ae3c661464b2310cc67dd",
+    "readback.json": "17cf00f075550870a5e18eabd7ca0f7ff218afc12a6547dd2d63b31e237917e8",
+    "review.md": "62ac02d5c6a5e1bea9f295bb20ea36d723e775637831ea95ece58080c9c0e9d2"
+  },
+  "claim": {
+    "selected": null,
+    "typed_only_requires_upstream_raw_capture": false,
+    "original_bytes_or_duplicate_origin_requires_pre_normalization_evidence": true,
+    "conditional_on_origin_or_import": ["E2", "E3.raw", "N1", "N2"],
+    "required_for_either_path": ["E1", "E3.dispatch", "E4", "E5", "N3", "N4", "N5"],
+    "N5": "Keep unsupported origin claims UNKNOWN. A controlled typed producer can be assessed separately. Require actual producers, dispatch, identities, permissions, alternate writer exclusions, historical holds, recovery and coordinated cutover. Preserve NORMALIZED_ONLY retention.",
+    "target": null,
+    "observed_dispatch": null,
+    "selected_codec": null,
+    "history": "UNKNOWN",
+    "new_capture_authorized": false,
+    "G06_closed": false,
+    "full_readiness": false
+  },
+  "domains": {
+    "D0": "Original bytes before the first parse at the claimed origin",
+    "D1": "Typed Go value",
+    "D2": "JSON payload bytes from local Marshal or driver encoding",
+    "D3": "Selected encoded JSONB parameter only",
+    "D4": "Server JSONB value",
+    "D5": "Scanned readback and validated application value"
+  },
+  "parameter_cases": {"non_null_text": "D2", "non_null_binary": "0x01 + D2", "SQL_NULL": null},
+  "principal_groups": {
+    "P0": "Configured application pool",
+    "P1": "OrderJournal owner session",
+    "P2": "Schema and migration operator",
+    "P3": "Other clients including import, maintenance and restore",
+    "P4": "Isolated SQL fixtures"
+  },
+  "observed_principals": null,
+  "writers": [
+    {"id":"W1", "group":"P1", "file":"internal/store/orders.go", "sql_line":343, "bind_line":343, "method":"createIntentTx", "columns":["nerau_order_journal.snapshot","nerau_order_journal.projection"], "arguments":["$2=blob","$3=projection"], "payload":"local", "via":["CreateIntent", "AdmitBuy/admitBuyTx"]},
+    {"id":"W2", "group":"P1", "file":"internal/store/orders.go", "sql_line":261, "bind_line":261, "method":"saveJournal", "columns":["nerau_order_journal.snapshot"], "arguments":["$1=a"], "payload":"local", "via":["mutate", "FenceBeforeSend", "RecordEvidence", "ApplyOutcome"]},
+    {"id":"W3", "group":"P1", "file":"internal/store/orders.go", "sql_line":525, "bind_line":525, "method":"RecordEvidence", "columns":["nerau_order_conflicts.claim"], "arguments":["$2=blob"], "payload":"local", "via":["finish"]},
+    {"id":"W4", "group":"P1", "file":"internal/store/admission.go", "sql_line":204, "bind_line":204, "method":"admitBuyTx", "columns":["nerau_buy_admissions.binding"], "arguments":["$5=blob"], "payload":"local", "via":["AdmitBuy"]},
+    {"id":"W5", "group":"P1", "file":"internal/store/orders.go", "sql_line":724, "bind_line":725, "method":"ApplyOutcome", "columns":["trades.usd_quote"], "arguments":["$11=r.Projection.USDQuote"], "payload":"driver", "via":["finish"]},
+    {"id":"W6", "group":"P1", "file":"internal/store/orders.go", "sql_line":731, "bind_line":732, "method":"ApplyOutcome", "columns":["positions.entry_usd_quote"], "arguments":["$6=p.USDQuote"], "payload":"driver", "via":["finish"]},
+    {"id":"W7", "group":"P0", "file":"internal/store/store.go", "sql_line":283, "bind_line":288, "method":"SaveTrade", "columns":["trades.usd_quote"], "arguments":["$18=res.USDQuote"], "payload":"driver", "via":["executeBuy", "flattenUnrecorded/attemptFlatten", "exitPosition/attemptExit"]},
+    {"id":"W8", "group":"P0", "file":"internal/store/store.go", "sql_line":331, "bind_line":338, "method":"OpenPosition", "columns":["positions.entry_usd_quote"], "arguments":["$15=pos.EntryUSDQuote"], "payload":"driver", "via":["executeBuy"]}
+  ],
+  "calls": {
+    "cmd/nerau/main.go": {
+      "productionConstructors": {"NewPostgres":[82]},
+      "assembleTasks": {"NewBalanceReader":[150], "NewSolanaBuilder":[176], "NewRPCVerifier":[180], "NewJitoExecutor":[185]}
+    },
+    "internal/pipeline/pipeline.go": {
+      "Run": {"Reconcile":[156]},
+      "handle": {"settings":[256]},
+      "executeBuy": {"settings":[289,314], "Buy":[350], "SaveTrade":[367], "OpenPosition":[393]},
+      "checkBuyRisk": {"Positions":[434], "RealizedPnL":[438]},
+      "flattenUnrecorded": {"attemptFlatten":[449]},
+      "attemptFlatten": {"Sell":[498], "SaveTrade":[517]},
+      "OperatorSettings": {"LookupSettings":[596]},
+      "settings": {"Settings":[618]},
+      "Stats": {"ProcessStats":[677]}
+    },
+    "internal/pipeline/positions.go": {
+      "ensureSimulationLedgerEmpty": {"Positions":[31]},
+      "managePositions": {"settings":[357], "Positions":[358]},
+      "observePeak": {"UpdatePositionPeak":[404]},
+      "exitPosition": {"attemptExit":[518]},
+      "attemptExit": {"Sell":[576], "SaveTrade":[608], "ClosePosition":[615]}
+    },
+    "internal/pipeline/reconcile.go": {
+      "Reconcile": {"Positions":[41], "Balance":[48], "ClosePosition":[55], "UpdatePositionQuantity":[63]}
+    },
+    "internal/store/admission.go": {
+      "admitBuyTx": {"createIntentTx":[197]},
+      "AdmitBuy": {"admitBuyTx":[220]}
+    },
+    "internal/store/orders.go": {
+      "CreateIntent": {"createIntentTx":[300]},
+      "mutate": {"saveJournal":[395]},
+      "FenceBeforeSend": {"saveJournal":[456]},
+      "RecordEvidence": {"saveJournal":[538,566,582]},
+      "ApplyOutcome": {"saveJournal":[754]}
+    },
+    "internal/telegram/bot.go": {
+      "operatorPortfolio": {"SimulatedPortfolio":[548]},
+      "onPositions": {"Positions":[572]},
+      "onPnL": {"PnL":[609]},
+      "setEngineRunning": {"UpdateSetting":[638]},
+      "operatorReply": {"Stats":[671], "ProcessStats":[673], "OperatorSettings":[675]},
+      "onSettingButton": {"UpdateSetting":[800]}
+    },
+    "internal/exec/solana.go": {"tokenBalanceRaw":{"Balance":[291]}},
+    "internal/exec/admission_stage.go": {"CreateIntent":{"AdmitBuy":[75], "ClaimBuyPreparation":[89]}},
+    "internal/exec/journal_stage.go": {
+      "run": {"CreateIntent":[237], "Prepare":[268], "FenceBeforeSend":[284]},
+      "uncertain": {"RequireReconciliation":[333]},
+      "finish": {"RecordEvidence":[378], "ApplyOutcome":[392]}
+    },
+    "internal/pipeline/selftest.go": {
+      "Settings": {"LookupSettings":[113]},
+      "Buy": {"Buy":[226]},
+      "Sell": {"Sell":[231]},
+      "report": {"Positions":[253], "RealizedPnL":[254], "Stats":[259]}
+    },
+    "cmd/nerau-paper/main_linux.go": {"runWith":{"Reconcile":[146]}}
+  }
+}

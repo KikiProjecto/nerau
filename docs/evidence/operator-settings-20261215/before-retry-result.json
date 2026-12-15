@@ -1,0 +1,9 @@
+{
+  "scope": "retry-scope.json",
+  "run": "before-retry",
+  "start_utc": "2026-12-14T22:52:06.652943+00:00",
+  "end_utc": "2026-12-14T22:56:17.562682+00:00",
+  "exit": 1,
+  "stdout_sha256": "be62709e680e5e42c399278171e68fe36b36d44312cba7655734f03e7a26b845",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,79 @@
+{
+  "note": "Read-only verification on December 15, 2026. Each --gaps stdout consists of its six summary lines with LF terminators followed by the gap table. Controls wrote only results.txt to stderr. The scope uses placeholders for archived files.",
+  "scope_sha256": "9e36f913fe817d9e258238782142b112cfdea8b00c36cceeae6008bd7255d348",
+  "gap_table": "docs/evidence/units-20261215/gaps.tsv",
+  "runs": [
+    {
+      "mode": "controls",
+      "start_utc": "2026-12-15T10:22:46.737758+00:00",
+      "end_utc": "2026-12-15T10:22:47.229401+00:00",
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "00ac531859fa08e246b950d1d10c2367c08abe578d26ef510689d9b70c15b072"
+    },
+    {
+      "mode": "summary",
+      "start_utc": "2026-12-15T10:22:47.229874+00:00",
+      "end_utc": "2026-12-15T10:22:48.056854+00:00",
+      "exit": 0,
+      "stdout_sha256": "d8f8a056df061398a0e47cd04655e82939aa647add78f8904fd56491cd2cfe64",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": [
+        "Verified the saved December results without executing recorded commands.",
+        "205 indexed keys checked. Original ledgers omitted from this invocation.",
+        "December 15 covers 296 pairs across snapshots. 293 match current test files.",
+        "December 15 structured names include 1766 ordinary and 1801 race passes.",
+        "December 14\u201315 cover 411 paired declarations of 601, including 14 cross-date pairs. No single-mode results remain. 190 declarations are unmatched.",
+        "November comparison (saved references only) found 54 earlier pairs among the 190 remaining gaps."
+      ]
+    },
+    {
+      "mode": "portable",
+      "start_utc": "2026-12-15T10:22:48.057376+00:00",
+      "end_utc": "2026-12-15T10:22:49.275832+00:00",
+      "exit": 0,
+      "stdout_sha256": "a694de6efa7a1c588065811afb974426b47dae4bbe265c3bbafc923d94006c49",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": [
+        "Verified the saved December results without executing recorded commands.",
+        "205 indexed keys checked. Original ledgers omitted from this invocation.",
+        "December 15 covers 296 pairs across snapshots. 293 match current test files.",
+        "December 15 structured names include 1766 ordinary and 1801 race passes.",
+        "December 14\u201315 cover 411 paired declarations of 601, including 14 cross-date pairs. No single-mode results remain. 190 declarations are unmatched.",
+        "November comparison (saved references only) found 54 earlier pairs among the 190 remaining gaps."
+      ]
+    },
+    {
+      "mode": "ledgers",
+      "start_utc": "2026-12-15T10:22:49.277310+00:00",
+      "end_utc": "2026-12-15T10:22:57.825607+00:00",
+      "exit": 0,
+      "stdout_sha256": "c3504b083e1156a50473f9f94b0139bd2998f65a9455c339c5151dbe98816e60",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": [
+        "Verified the saved December results without executing recorded commands.",
+        "205 originals matched by order, key, status and full-row hash against the join and index.",
+        "December 15 covers 296 pairs across snapshots. 293 match current test files.",
+        "December 15 structured names include 1766 ordinary and 1801 race passes.",
+        "December 14\u201315 cover 411 paired declarations of 601, including 14 cross-date pairs. No single-mode results remain. 190 declarations are unmatched.",
+        "November comparison (saved references only) found 54 earlier pairs among the 190 remaining gaps."
+      ]
+    },
+    {
+      "mode": "history",
+      "start_utc": "2026-12-15T10:22:57.846293+00:00",
+      "end_utc": "2026-12-15T10:23:12.678964+00:00",
+      "exit": 0,
+      "stdout_sha256": "eac9fb16d9f220c7e1b5d2a4e62bf905579419fb940850514ebf5faea82cf58a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": [
+        "Verified the saved December results without executing recorded commands.",
+        "205 originals matched by order, key, status and full-row hash against the join and index.",
+        "December 15 covers 296 pairs across snapshots. 293 match current test files.",
+        "December 15 structured names include 1766 ordinary and 1801 race passes.",
+        "December 14\u201315 cover 411 paired declarations of 601, including 14 cross-date pairs. No single-mode results remain. 190 declarations are unmatched.",
+        "November comparison (original streams) found 54 earlier pairs among the 190 remaining gaps."
+      ]
+    }
+  ]
+}

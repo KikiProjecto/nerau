@@ -1,0 +1,14 @@
+test_account_identity_and_absence_on_both_sides (__main__.InventoryChecks.test_account_identity_and_absence_on_both_sides) ... ok
+test_all_two_account_partitions_and_orders (__main__.InventoryChecks.test_all_two_account_partitions_and_orders) ... ok
+test_ambiguous_fence_survives_changed_balance (__main__.InventoryChecks.test_ambiguous_fence_survives_changed_balance) ... ok
+test_every_field_is_required (__main__.InventoryChecks.test_every_field_is_required) ... ok
+test_independent_stage_bindings (__main__.InventoryChecks.test_independent_stage_bindings) ... ok
+test_literal_outcomes_and_preserved_obligations (__main__.InventoryChecks.test_literal_outcomes_and_preserved_obligations) ... ok
+test_raw_domain_even_if_every_stage_agrees (__main__.InventoryChecks.test_raw_domain_even_if_every_stage_agrees) ... ok
+test_relative_tolerance_and_display_collision (__main__.InventoryChecks.test_relative_tolerance_and_display_collision) ... ok
+test_reserve_identity_and_payer_delta (__main__.InventoryChecks.test_reserve_identity_and_payer_delta) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.008s
+
+OK

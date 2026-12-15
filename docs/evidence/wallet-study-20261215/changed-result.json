@@ -1,0 +1,22 @@
+{
+  "start_utc": "2026-12-15T00:29:11.212511+00:00",
+  "end_utc": "2026-12-15T00:29:11.254911+00:00",
+  "exit": 1,
+  "launcher_pid": 2033977,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "1c942cb9166093b0402364b335a0973c4b3a57cc748e27b85328d3d7801346a3",
+  "binary_sha256": "f2bc33f08aa446327eebab94712c30445aff19261c2c0a52344ab5060de4ecb4",
+  "after_inputs": {
+    "capture.json": "68853cb1b357c31cd78003bb81ade2fe9533afb0271389a16ed9d268137167ea",
+    "flat.json": "cbdb792dbe432e57df6d33827cf803bc74d0ad11577244d2910c57f6995c1540",
+    "gap.json": "f022982d745f077c84f3926e30a336db0dd81570a2dafae6262f9d6975e40fe5",
+    "manifest.json": "419f987b86306a5377ea15bf0505ed74b2a84dc22ae9796b9a92649ae484d16f",
+    "partial.json": "3d48e00ab947869f385482482b5cede0312aa84def0ccad20892f39ad8fbee34",
+    "policy.json": "77b33b80431d5c3d37c4daf728eed59d9049e66483913b66b0ea9a1793bb4446",
+    "rate.json": "09b80971cbf7e475a0540649e515c3379a6301116170e85578146e20c87baa67",
+    "sample.json": "5fdc3e1f202db48b9f7930a9bc0ba2b7cb36d4d3b42ba7a414185e271d2ac4b8",
+    "threshold.json": "d4fabfb4a13ae97d0f03590cf2786ba4427685544d4266ba3fbdbf5ebcbbac10",
+    "unadmitted.json": "eb1ca0eeb63a8387b035d551aaf3630db383e9f250c10206da1631343ea4e859",
+    "wrong-digest.json": "1ae5d2cb28ebb791aec99499262ebf55cd7071f14ee2cbaeb7aeac5316168d5f"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "v1": {
+    "cmd/nerau-paper/main_linux.go": "7a54de868ef4381b4dc2c3d37cab64dff4bbb162db293b06a875a3b019aa2aa6",
+    "cmd/nerau-paper/main_linux_test.go": "aac3a1d983272d323cf4126fb349abbd195236f70c97b0c79917c0560c3070d5",
+    "internal/paperjournal/journal_linux.go": "e8d43db3ee5114351dcbf54a31b8a8da46fb7e7fceb7b5ee04ac99ee7349b172",
+    "internal/paperjournal/journal_linux_test.go": "64ae913290df74198a4e1536af6bae67ede7eef9fa64473bee8272eda501d0a8",
+    "internal/source/observation.go": "d1b8b0b81665edb4fc4d73e47e6fbc7877eb25f01f55703269d052b52d4f3e1a",
+    "internal/source/observation_test.go": "30a14a2771d1012b6a67312aab1e62621606f5c2fd3bf4c2e984de3545427836"
+  },
+  "v2": {
+    "cmd/nerau-paper/main_linux.go": "c1277118fcb64684636f71cd05fe56eb4e368381dfcd31b1878f455fefa53666",
+    "cmd/nerau-paper/main_linux_test.go": "e5fc3eb59af9342ef7fa90a32dbcad73e8f25d9ddad760d5de9d7ea9e4c7fc5c",
+    "internal/paperjournal/journal_linux.go": "b3c12db42e9b984fb6db67f20bd7e8f39f96f350e469d76a4ae3f6675755d411",
+    "internal/paperjournal/journal_linux_test.go": "fe1e77fa1286cd1bbbabf10d8c92ccfc34c153894ba1f44ce1c43883190bdd46",
+    "internal/source/observation.go": "776e0b126c595176762b876f6a4e234795930b3119644c0e124cbd0a8e9797fd",
+    "internal/source/observation_test.go": "5304b03c909f709aa8627258bb9e4d511d9da47fbc93c3566b66626abd4d194c"
+  }
+}

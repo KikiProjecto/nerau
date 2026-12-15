@@ -1,0 +1,2303 @@
+{
+  "schema": "nerau-wallet-study-report-v1",
+  "study_id": "synthetic-c19",
+  "manifest_sha256": "419f987b86306a5377ea15bf0505ed74b2a84dc22ae9796b9a92649ae484d16f",
+  "policy_sha256": "77b33b80431d5c3d37c4daf728eed59d9049e66483913b66b0ea9a1793bb4446",
+  "synthetic": true,
+  "wallet_count": "7",
+  "qualified": "1",
+  "unqualified": "4",
+  "unknown": "2",
+  "live_chain_authenticated": false,
+  "activation_eligible": false,
+  "paper_review_eligible": false,
+  "reports": [
+    {
+      "wallet": "1111111111111111111111111111111C",
+      "study_id": "synthetic-c19",
+      "policy_id": "synthetic-local-v1",
+      "evidence_sha256": "d4fabfb4a13ae97d0f03590cf2786ba4427685544d4266ba3fbdbf5ebcbbac10",
+      "capture_sha256": "68853cb1b357c31cd78003bb81ade2fe9533afb0271389a16ed9d268137167ea",
+      "status": "qualified",
+      "level": "meets_reconstructed_screen",
+      "synthetic": true,
+      "live_chain_authenticated": false,
+      "activation_eligible": false,
+      "paper_review_eligible": false,
+      "counts_complete": true,
+      "counts_scope": "complete_admitted_window",
+      "window_start": "2026-10-28T00:33:55.773903Z",
+      "cutoff": "2026-11-27T00:33:55.773903Z",
+      "active_start": "2026-11-20T00:33:55.773903Z",
+      "frozen_at": "2026-11-27T01:10:21.115288Z",
+      "captured_at": "2026-11-27T01:00:00Z",
+      "declared_coverage": {
+        "from": "2026-10-28T00:33:55.773903Z",
+        "to": "2026-11-27T00:33:55.773903Z",
+        "history": "complete",
+        "opening": "complete",
+        "closing": "complete",
+        "costs": "complete",
+        "semantics": "complete",
+        "universe": "memecoin",
+        "gaps": []
+      },
+      "review_reference": "synthetic-fixture-threshold",
+      "started": "30",
+      "resolved": "30",
+      "open": "0",
+      "external_dispositions": "0",
+      "wins": "21",
+      "losses": "9",
+      "breakevens": "0",
+      "closed_rate": {
+        "numerator": "21",
+        "denominator": "30"
+      },
+      "wins_to_date": {
+        "numerator": "21",
+        "denominator": "30"
+      },
+      "period_net_realized_gross_basis_minus_current_expenses": {
+        "numerator": "33",
+        "denominator": "1"
+      },
+      "wallet_costs_lamports": "0",
+      "failed_attempts": "0",
+      "failed_costs_lamports": "0",
+      "locked_rent_lamports": "0",
+      "liquidation_value_lamports": "",
+      "duplicate_events": "0",
+      "criteria": [
+        {
+          "name": "admitted_complete_reconstruction",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "minimum_resolved",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "closed_rate",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "positive_period_net",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "active_finalized_swap",
+          "state": "pass",
+          "reasons": []
+        }
+      ],
+      "reasons": [],
+      "episodes": [
+        {
+          "id": "b0",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b1",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b2",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b3",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b4",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b5",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b6",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b7",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b8",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b9",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b10",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b11",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b12",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b13",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b14",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b15",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b16",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b17",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b18",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b19",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b20",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b21",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "b22",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "b23",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "b24",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "b25",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "b26",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "b27",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "b28",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "b29",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        }
+      ]
+    },
+    {
+      "wallet": "1111111111111111111111111111111D",
+      "study_id": "synthetic-c19",
+      "policy_id": "synthetic-local-v1",
+      "evidence_sha256": "09b80971cbf7e475a0540649e515c3379a6301116170e85578146e20c87baa67",
+      "capture_sha256": "68853cb1b357c31cd78003bb81ade2fe9533afb0271389a16ed9d268137167ea",
+      "status": "unqualified",
+      "level": "offline_dataset_reconstruction",
+      "synthetic": true,
+      "live_chain_authenticated": false,
+      "activation_eligible": false,
+      "paper_review_eligible": false,
+      "counts_complete": true,
+      "counts_scope": "complete_admitted_window",
+      "window_start": "2026-10-28T00:33:55.773903Z",
+      "cutoff": "2026-11-27T00:33:55.773903Z",
+      "active_start": "2026-11-20T00:33:55.773903Z",
+      "frozen_at": "2026-11-27T01:10:21.115288Z",
+      "captured_at": "2026-11-27T01:00:00Z",
+      "declared_coverage": {
+        "from": "2026-10-28T00:33:55.773903Z",
+        "to": "2026-11-27T00:33:55.773903Z",
+        "history": "complete",
+        "opening": "complete",
+        "closing": "complete",
+        "costs": "complete",
+        "semantics": "complete",
+        "universe": "memecoin",
+        "gaps": []
+      },
+      "review_reference": "synthetic-fixture-rate",
+      "started": "30",
+      "resolved": "30",
+      "open": "0",
+      "external_dispositions": "0",
+      "wins": "20",
+      "losses": "10",
+      "breakevens": "0",
+      "closed_rate": {
+        "numerator": "20",
+        "denominator": "30"
+      },
+      "wins_to_date": {
+        "numerator": "20",
+        "denominator": "30"
+      },
+      "period_net_realized_gross_basis_minus_current_expenses": {
+        "numerator": "30",
+        "denominator": "1"
+      },
+      "wallet_costs_lamports": "0",
+      "failed_attempts": "0",
+      "failed_costs_lamports": "0",
+      "locked_rent_lamports": "0",
+      "liquidation_value_lamports": "",
+      "duplicate_events": "0",
+      "criteria": [
+        {
+          "name": "admitted_complete_reconstruction",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "minimum_resolved",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "closed_rate",
+          "state": "fail",
+          "reasons": [
+            "below_required_closed_rate"
+          ]
+        },
+        {
+          "name": "positive_period_net",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "active_finalized_swap",
+          "state": "pass",
+          "reasons": []
+        }
+      ],
+      "reasons": [],
+      "episodes": [
+        {
+          "id": "b0",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b1",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b2",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b3",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b4",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b5",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b6",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b7",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b8",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b9",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b10",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b11",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b12",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b13",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b14",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b15",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b16",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b17",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b18",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b19",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b20",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "b21",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "b22",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "b23",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "b24",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "b25",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "b26",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "b27",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "b28",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "b29",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        }
+      ]
+    },
+    {
+      "wallet": "1111111111111111111111111111111E",
+      "study_id": "synthetic-c19",
+      "policy_id": "synthetic-local-v1",
+      "evidence_sha256": "5fdc3e1f202db48b9f7930a9bc0ba2b7cb36d4d3b42ba7a414185e271d2ac4b8",
+      "capture_sha256": "68853cb1b357c31cd78003bb81ade2fe9533afb0271389a16ed9d268137167ea",
+      "status": "unqualified",
+      "level": "offline_dataset_reconstruction",
+      "synthetic": true,
+      "live_chain_authenticated": false,
+      "activation_eligible": false,
+      "paper_review_eligible": false,
+      "counts_complete": true,
+      "counts_scope": "complete_admitted_window",
+      "window_start": "2026-10-28T00:33:55.773903Z",
+      "cutoff": "2026-11-27T00:33:55.773903Z",
+      "active_start": "2026-11-20T00:33:55.773903Z",
+      "frozen_at": "2026-11-27T01:10:21.115288Z",
+      "captured_at": "2026-11-27T01:00:00Z",
+      "declared_coverage": {
+        "from": "2026-10-28T00:33:55.773903Z",
+        "to": "2026-11-27T00:33:55.773903Z",
+        "history": "complete",
+        "opening": "complete",
+        "closing": "complete",
+        "costs": "complete",
+        "semantics": "complete",
+        "universe": "memecoin",
+        "gaps": []
+      },
+      "review_reference": "synthetic-fixture-sample",
+      "started": "29",
+      "resolved": "29",
+      "open": "0",
+      "external_dispositions": "0",
+      "wins": "21",
+      "losses": "8",
+      "breakevens": "0",
+      "closed_rate": {
+        "numerator": "21",
+        "denominator": "29"
+      },
+      "wins_to_date": {
+        "numerator": "21",
+        "denominator": "29"
+      },
+      "period_net_realized_gross_basis_minus_current_expenses": {
+        "numerator": "34",
+        "denominator": "1"
+      },
+      "wallet_costs_lamports": "0",
+      "failed_attempts": "0",
+      "failed_costs_lamports": "0",
+      "locked_rent_lamports": "0",
+      "liquidation_value_lamports": "",
+      "duplicate_events": "0",
+      "criteria": [
+        {
+          "name": "admitted_complete_reconstruction",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "minimum_resolved",
+          "state": "fail",
+          "reasons": [
+            "below_minimum_resolved"
+          ]
+        },
+        {
+          "name": "closed_rate",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "positive_period_net",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "active_finalized_swap",
+          "state": "pass",
+          "reasons": []
+        }
+      ],
+      "reasons": [],
+      "episodes": [
+        {
+          "id": "b0",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b1",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b2",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b3",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b4",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b5",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b6",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b7",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b8",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b9",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b10",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b11",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b12",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b13",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b14",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b15",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b16",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b17",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b18",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b19",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b20",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "b21",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "b22",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "b23",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "b24",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "b25",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "b26",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "b27",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "b28",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        }
+      ]
+    },
+    {
+      "wallet": "1111111111111111111111111111111F",
+      "study_id": "synthetic-c19",
+      "policy_id": "synthetic-local-v1",
+      "evidence_sha256": "3d48e00ab947869f385482482b5cede0312aa84def0ccad20892f39ad8fbee34",
+      "capture_sha256": "68853cb1b357c31cd78003bb81ade2fe9533afb0271389a16ed9d268137167ea",
+      "status": "unqualified",
+      "level": "offline_dataset_reconstruction",
+      "synthetic": true,
+      "live_chain_authenticated": false,
+      "activation_eligible": false,
+      "paper_review_eligible": false,
+      "counts_complete": true,
+      "counts_scope": "complete_admitted_window",
+      "window_start": "2026-10-28T00:33:55.773903Z",
+      "cutoff": "2026-11-27T00:33:55.773903Z",
+      "active_start": "2026-11-20T00:33:55.773903Z",
+      "frozen_at": "2026-11-27T01:10:21.115288Z",
+      "captured_at": "2026-11-27T01:00:00Z",
+      "declared_coverage": {
+        "from": "2026-10-28T00:33:55.773903Z",
+        "to": "2026-11-27T00:33:55.773903Z",
+        "history": "complete",
+        "opening": "complete",
+        "closing": "complete",
+        "costs": "complete",
+        "semantics": "complete",
+        "universe": "memecoin",
+        "gaps": []
+      },
+      "review_reference": "synthetic-fixture-partial",
+      "started": "1",
+      "resolved": "0",
+      "open": "1",
+      "external_dispositions": "0",
+      "wins": "0",
+      "losses": "0",
+      "breakevens": "0",
+      "closed_rate": {
+        "numerator": "",
+        "denominator": ""
+      },
+      "wins_to_date": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "period_net_realized_gross_basis_minus_current_expenses": {
+        "numerator": "7",
+        "denominator": "1"
+      },
+      "wallet_costs_lamports": "3",
+      "failed_attempts": "0",
+      "failed_costs_lamports": "0",
+      "locked_rent_lamports": "0",
+      "liquidation_value_lamports": "",
+      "duplicate_events": "0",
+      "criteria": [
+        {
+          "name": "admitted_complete_reconstruction",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "minimum_resolved",
+          "state": "fail",
+          "reasons": [
+            "below_minimum_resolved"
+          ]
+        },
+        {
+          "name": "closed_rate",
+          "state": "unknown",
+          "reasons": [
+            "zero_resolved_denominator"
+          ]
+        },
+        {
+          "name": "positive_period_net",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "active_finalized_swap",
+          "state": "pass",
+          "reasons": []
+        }
+      ],
+      "reasons": [],
+      "episodes": [
+        {
+          "id": "partial",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "",
+          "primary": true,
+          "status": "open",
+          "raw_remaining": "2",
+          "gross_basis_remaining": {
+            "numerator": "60",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "30",
+            "denominator": "1"
+          },
+          "net_lamports": ""
+        }
+      ]
+    },
+    {
+      "wallet": "1111111111111111111111111111111G",
+      "study_id": "synthetic-c19",
+      "policy_id": "synthetic-local-v1",
+      "evidence_sha256": "cbdb792dbe432e57df6d33827cf803bc74d0ad11577244d2910c57f6995c1540",
+      "capture_sha256": "68853cb1b357c31cd78003bb81ade2fe9533afb0271389a16ed9d268137167ea",
+      "status": "unqualified",
+      "level": "offline_dataset_reconstruction",
+      "synthetic": true,
+      "live_chain_authenticated": false,
+      "activation_eligible": false,
+      "paper_review_eligible": false,
+      "counts_complete": true,
+      "counts_scope": "complete_admitted_window",
+      "window_start": "2026-10-28T00:33:55.773903Z",
+      "cutoff": "2026-11-27T00:33:55.773903Z",
+      "active_start": "2026-11-20T00:33:55.773903Z",
+      "frozen_at": "2026-11-27T01:10:21.115288Z",
+      "captured_at": "2026-11-27T01:00:00Z",
+      "declared_coverage": {
+        "from": "2026-10-28T00:33:55.773903Z",
+        "to": "2026-11-27T00:33:55.773903Z",
+        "history": "complete",
+        "opening": "complete",
+        "closing": "complete",
+        "costs": "complete",
+        "semantics": "complete",
+        "universe": "memecoin",
+        "gaps": []
+      },
+      "review_reference": "synthetic-fixture-flat",
+      "started": "1",
+      "resolved": "1",
+      "open": "0",
+      "external_dispositions": "0",
+      "wins": "0",
+      "losses": "1",
+      "breakevens": "0",
+      "closed_rate": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "wins_to_date": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "period_net_realized_gross_basis_minus_current_expenses": {
+        "numerator": "-5",
+        "denominator": "1"
+      },
+      "wallet_costs_lamports": "5",
+      "failed_attempts": "0",
+      "failed_costs_lamports": "0",
+      "locked_rent_lamports": "0",
+      "liquidation_value_lamports": "",
+      "duplicate_events": "0",
+      "criteria": [
+        {
+          "name": "admitted_complete_reconstruction",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "minimum_resolved",
+          "state": "fail",
+          "reasons": [
+            "below_minimum_resolved"
+          ]
+        },
+        {
+          "name": "closed_rate",
+          "state": "fail",
+          "reasons": [
+            "below_required_closed_rate"
+          ]
+        },
+        {
+          "name": "positive_period_net",
+          "state": "fail",
+          "reasons": [
+            "nonpositive_period_net"
+          ]
+        },
+        {
+          "name": "active_finalized_swap",
+          "state": "pass",
+          "reasons": []
+        }
+      ],
+      "reasons": [],
+      "episodes": [
+        {
+          "id": "flat",
+          "mint": "11111111111111111111111111111113",
+          "opened_at": "2026-11-26T00:00:00Z",
+          "closed_at": "2026-11-26T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "90",
+            "denominator": "1"
+          },
+          "net_lamports": "-5"
+        }
+      ]
+    },
+    {
+      "wallet": "1111111111111111111111111111111H",
+      "study_id": "synthetic-c19",
+      "policy_id": "synthetic-local-v1",
+      "evidence_sha256": "f022982d745f077c84f3926e30a336db0dd81570a2dafae6262f9d6975e40fe5",
+      "capture_sha256": "68853cb1b357c31cd78003bb81ade2fe9533afb0271389a16ed9d268137167ea",
+      "status": "unknown",
+      "level": "offline_dataset_reconstruction",
+      "synthetic": true,
+      "live_chain_authenticated": false,
+      "activation_eligible": false,
+      "paper_review_eligible": false,
+      "counts_complete": false,
+      "counts_scope": "observed_records_only",
+      "window_start": "2026-10-28T00:33:55.773903Z",
+      "cutoff": "2026-11-27T00:33:55.773903Z",
+      "active_start": "2026-11-20T00:33:55.773903Z",
+      "frozen_at": "2026-11-27T01:10:21.115288Z",
+      "captured_at": "2026-11-27T01:00:00Z",
+      "declared_coverage": {
+        "from": "2026-10-28T00:33:55.773903Z",
+        "to": "2026-11-27T00:33:55.773903Z",
+        "history": "unknown",
+        "opening": "complete",
+        "closing": "complete",
+        "costs": "complete",
+        "semantics": "complete",
+        "universe": "memecoin",
+        "gaps": [
+          "partition-missing"
+        ]
+      },
+      "review_reference": "synthetic-fixture-gap",
+      "started": "0",
+      "resolved": "0",
+      "open": "0",
+      "external_dispositions": "0",
+      "wins": "0",
+      "losses": "0",
+      "breakevens": "0",
+      "closed_rate": {
+        "numerator": "",
+        "denominator": ""
+      },
+      "wins_to_date": {
+        "numerator": "",
+        "denominator": ""
+      },
+      "period_net_realized_gross_basis_minus_current_expenses": {
+        "numerator": "",
+        "denominator": ""
+      },
+      "wallet_costs_lamports": "",
+      "failed_attempts": "0",
+      "failed_costs_lamports": "",
+      "locked_rent_lamports": "0",
+      "liquidation_value_lamports": "",
+      "duplicate_events": "0",
+      "criteria": [
+        {
+          "name": "admitted_complete_reconstruction",
+          "state": "unknown",
+          "reasons": [
+            "coverage_gaps",
+            "incomplete_reconstruction"
+          ]
+        },
+        {
+          "name": "minimum_resolved",
+          "state": "unknown",
+          "reasons": [
+            "reconstruction_or_count_unknown"
+          ]
+        },
+        {
+          "name": "closed_rate",
+          "state": "unknown",
+          "reasons": [
+            "closed_outcome_signs_or_coverage_unknown"
+          ]
+        },
+        {
+          "name": "positive_period_net",
+          "state": "unknown",
+          "reasons": [
+            "period_economics_unknown"
+          ]
+        },
+        {
+          "name": "active_finalized_swap",
+          "state": "unknown",
+          "reasons": [
+            "activity_coverage_unknown"
+          ]
+        }
+      ],
+      "reasons": [
+        "coverage_gaps",
+        "incomplete_reconstruction"
+      ],
+      "episodes": []
+    },
+    {
+      "wallet": "1111111111111111111111111111111J",
+      "study_id": "synthetic-c19",
+      "policy_id": "synthetic-local-v1",
+      "evidence_sha256": "eb1ca0eeb63a8387b035d551aaf3630db383e9f250c10206da1631343ea4e859",
+      "capture_sha256": "68853cb1b357c31cd78003bb81ade2fe9533afb0271389a16ed9d268137167ea",
+      "status": "unknown",
+      "level": "offline_dataset_reconstruction",
+      "synthetic": true,
+      "live_chain_authenticated": false,
+      "activation_eligible": false,
+      "paper_review_eligible": false,
+      "counts_complete": false,
+      "counts_scope": "observed_records_only",
+      "window_start": "2026-10-28T00:33:55.773903Z",
+      "cutoff": "2026-11-27T00:33:55.773903Z",
+      "active_start": "2026-11-20T00:33:55.773903Z",
+      "frozen_at": "2026-11-27T01:10:21.115288Z",
+      "captured_at": "2026-11-27T01:00:00Z",
+      "declared_coverage": {
+        "from": "2026-10-28T00:33:55.773903Z",
+        "to": "2026-11-27T00:33:55.773903Z",
+        "history": "complete",
+        "opening": "complete",
+        "closing": "complete",
+        "costs": "complete",
+        "semantics": "complete",
+        "universe": "memecoin",
+        "gaps": []
+      },
+      "review_reference": "",
+      "started": "0",
+      "resolved": "0",
+      "open": "0",
+      "external_dispositions": "0",
+      "wins": "0",
+      "losses": "0",
+      "breakevens": "0",
+      "closed_rate": {
+        "numerator": "",
+        "denominator": ""
+      },
+      "wins_to_date": {
+        "numerator": "",
+        "denominator": ""
+      },
+      "period_net_realized_gross_basis_minus_current_expenses": {
+        "numerator": "",
+        "denominator": ""
+      },
+      "wallet_costs_lamports": "0",
+      "failed_attempts": "0",
+      "failed_costs_lamports": "0",
+      "locked_rent_lamports": "0",
+      "liquidation_value_lamports": "",
+      "duplicate_events": "0",
+      "criteria": [
+        {
+          "name": "admitted_complete_reconstruction",
+          "state": "unknown",
+          "reasons": [
+            "no_independent_policy_admission"
+          ]
+        },
+        {
+          "name": "minimum_resolved",
+          "state": "unknown",
+          "reasons": [
+            "reconstruction_or_count_unknown"
+          ]
+        },
+        {
+          "name": "closed_rate",
+          "state": "unknown",
+          "reasons": [
+            "closed_outcome_signs_or_coverage_unknown"
+          ]
+        },
+        {
+          "name": "positive_period_net",
+          "state": "unknown",
+          "reasons": [
+            "period_economics_unknown"
+          ]
+        },
+        {
+          "name": "active_finalized_swap",
+          "state": "unknown",
+          "reasons": [
+            "activity_coverage_unknown"
+          ]
+        }
+      ],
+      "reasons": [
+        "no_independent_policy_admission"
+      ],
+      "episodes": []
+    }
+  ]
+}

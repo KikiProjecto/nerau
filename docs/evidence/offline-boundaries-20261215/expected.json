@@ -1,0 +1,11 @@
+{
+  "nerau/cmd/nerau-paper": [
+    "TestPaperCLIPartialCaptureErrorWithholdsState"
+  ],
+  "nerau/internal/source": [
+    "TestHTTPDoesNotFollowRedirectOrEchoCredentials"
+  ],
+  "nerau/internal/ai": [
+    "TestXingchiRequestIsToollessAndBounded"
+  ]
+}

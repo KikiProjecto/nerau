@@ -1,0 +1,9 @@
+{
+  "scope": "market-scope.json",
+  "run": "market-race",
+  "start_utc": "2026-12-14T23:49:33.624769+00:00",
+  "end_utc": "2026-12-14T23:49:51.221321+00:00",
+  "exit": 0,
+  "stdout_sha256": "05d7642048869ca7f8cd1386a8448138a33761c7201138690c7f5420125d319b",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

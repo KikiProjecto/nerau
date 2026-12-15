@@ -1,0 +1,9 @@
+{
+  "scope": "paper-scope.json",
+  "run": "paper-race",
+  "start_utc": "2026-12-14T23:32:36.840139+00:00",
+  "end_utc": "2026-12-14T23:32:52.235253+00:00",
+  "exit": 0,
+  "stdout_sha256": "1c243c19bce2c9c8dcf636d64bd933772c3c61e2fa8baae8ecebe4657f87a21c",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,10 @@
+{
+  "scope": "integrated-scope.json",
+  "run": "build",
+  "start_utc": "2026-12-14T23:22:30.130503+00:00",
+  "end_utc": "2026-12-14T23:23:03.175309+00:00",
+  "exit": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "binary_sha256": "0d73a495dfb9e25191e48665b449d37b0328ab7e90e41244694b7e46594476b1"
+}

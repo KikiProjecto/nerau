@@ -8,6 +8,7 @@ import (
 	"crypto/ed25519"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"math"
@@ -401,6 +402,10 @@ func (j *JitoExecutor) sendBundle(ctx context.Context, base64Tx string) (string,
 // default while TRADE_ENABLED is false.
 type MockExecutor struct{}
 
+// ErrSimulationMarkUnavailable means a synthetic fill could not be estimated
+// from a measured token mark and a valid SOL/USD observation. It is not a fill.
+var ErrSimulationMarkUnavailable = errors.New("simulation mark unavailable")
+
 // Buy implements the pipeline's executor contract.
 func (MockExecutor) Buy(_ context.Context, req model.TradeRequest) (*model.TradeResult, error) {
 	return simulatedResult(req, "mock-")
@@ -414,11 +419,14 @@ func (MockExecutor) Sell(_ context.Context, req model.TradeRequest) (*model.Trad
 // simulatedResult estimates spot quantities with an explicit conversion. Fees,
 // slippage and account rent are not modelled; it can never be a verified fill.
 func simulatedResult(req model.TradeRequest, prefix string) (*model.TradeResult, error) {
-	if req.Chain != model.ChainSolana || !model.Finite(req.PriceUSD) || req.PriceUSD <= 0 {
-		return nil, fmt.Errorf("simulation requires a positive Solana token USD price")
+	if req.Chain != model.ChainSolana {
+		return nil, fmt.Errorf("simulation requires Solana")
+	}
+	if !model.Finite(req.PriceUSD) || req.PriceUSD <= 0 {
+		return nil, fmt.Errorf("%w: positive token USD price required", ErrSimulationMarkUnavailable)
 	}
 	if err := req.USDQuote.Validate(time.Now().UTC(), config.NativePriceMaxAge); err != nil {
-		return nil, fmt.Errorf("simulation accounting: %w", err)
+		return nil, fmt.Errorf("%w: SOL/USD conversion required", ErrSimulationMarkUnavailable)
 	}
 	res := &model.TradeResult{
 		Chain: req.Chain, Token: req.Token, Side: req.Side,

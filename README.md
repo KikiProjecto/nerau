@@ -37,38 +37,60 @@ KOL wallet buys ──► Redis sliding window ──► trigger (N distinct KOL
                           monitoring and exit scaffolding (separate readiness gate)
 ```
 
-## Status
+## Status — December 15, 2026
 
-The bounded G01 offline acceptance completed all five authorized phases. This
-does not establish full-system, live-market, funded, or live-trading readiness.
-Defaults keep the bot inert: `USE_MOCK_SOURCES=true`, `TRADE_ENABLED=false`,
-and `TRADE_DRY_RUN=true`.
+**Ready for bounded offline testing.** The [compiled self-test](docs/evidence/application-20261215/README.md)
+completed one simulated trade and ended with zero open positions. The
+[paper CLI](docs/evidence/paper-cli-20261215/README.md) matched nine journal
+scenarios. The [wallet study](docs/evidence/wallet-study-20261215/README.md)
+classified seven synthetic candidates and refused an altered input digest.
+The [timing and cost checks](docs/evidence/study-edges-20261215/README.md)
+show why a historical qualification cannot establish what was known at a
+decision cutoff. In one case the decisive sale arrived a microsecond late.
+The [observation and replay review](docs/test-readiness-20261215/wp11/README.md)
+connects 75 historical requirements to the available evidence and includes
+offline checks for timing, journal recovery and fee corrections.
+The [portfolio review](docs/test-readiness-20261215/portfolio/README.md)
+traces the entry and exit writers and provides independent accounting examples
+for the proposed restart rehearsal.
+Full-project testing, persistent application recovery and real provider
+coverage remain open.
 
-As of December 3, 2026, application-task joining, strict AI/provider JSON
-decoding, and Telegram polling shutdown have local changes and deterministic
-tests added, but formatting, compilation, and tests for those changes have not
-been run. The shared HTTP decoder rejects ambiguous object keys; this does not
-verify provider data. The Telegram dispatcher consumer loop is not proven fully
-joined. See the [December 3 change and evidence record](docs/status-and-changes-20261203.md)
-for the exact file list, current validation boundary, and remaining blockers.
+The [detection replay](docs/test-readiness-20261215/detection/README.md)
+shows how a delayed confirmation can leave the wallet count unknown even
+after all records arrive. Its 20 checks exercise synthetic history only.
 
-Legacy execution and verification plumbing exists, but every assembled Jupiter
-V1 transaction is deliberately refused before signing. There is no accepted
-live route. Journal-backed runtime recovery, trusted semantic validation and
-atomic buy/sell accounting are unfinished. G02–G14 remain open in the roadmap.
-Live configuration prerequisites are not evidence of funded readiness or
-permission to trade.
+Across December 14–15, **411 of 601 top-level Go tests have both ordinary
+and race passes** across several source snapshots. The [latest results](docs/evidence/units-20261215/README.md)
+include two raw-amount tests in both modes and 14 race results paired with
+December 14 ordinary passes. Those 14 tests used identical test files, but
+some implementation files changed. The [190 remaining tests](docs/evidence/units-20261215/gaps.tsv)
+have neither result in the reviewed December records. The [evidence register](docs/test-readiness-20261215/research.md#december-15-selections)
+separates the results by date, package and mode.
+
+The [simulation cases](docs/test-readiness-20261215/simulation/README.md),
+[inventory calculations](docs/test-readiness-20261215/inventory/README.md)
+and [restart examples](docs/test-readiness-20261215/restart/README.md)
+model expected behavior. All 17 application recovery schedules remain unrun.
+Use the [assessment](docs/test-readiness-20261215/README.md)
+and [checklist](docs/test-readiness-20261215/tasks/todo.md) to find the next
+decisions and the tests still needed for each mode.
+
+Defaults are `USE_MOCK_SOURCES=true`, `TRADE_ENABLED=false` and
+`TRADE_DRY_RUN=true`. The service can still simulate trades in memory.
+Only `self-test` runs the fixed scenario without starting the service. The
+Jupiter V1 signer refuses assembled transactions. There is no accepted live
+buy or sell route. Journal-backed recovery, trusted intent validation and
+atomic accounting remain open.
 
 Read [ROADMAP.md](ROADMAP.md) for current gate status, dependencies and next
 steps. The specialist plans cover [technical mechanisms](docs/technical-completion-plan-20261129.md),
 [security](docs/security-completion-plan-20261129.md), and
 [operations and the final goal](docs/final-goal-and-operations-20261129.md).
-The [CLI handoff](docs/cli-agent-roadmap-handoff-20261129.md) remains the staged
-whole-roadmap procedure and evidence contract; no returned CLI diff/evidence or
-four-owner review is recorded as of December 3. The December 3 lifecycle,
-AI/source-parser, and Telegram changes are not accepted project validation or
-a readiness decision. See [current progress](PROGRESS.md) for historical-versus-
-current validation status.
+G01 retains its original bounded acceptance and its validation allowance is
+exhausted. G02–G14 retain their recorded states. The [CLI handoff](docs/cli-agent-roadmap-handoff-20261129.md)
+describes the required four-owner review, which is still outstanding.
+See [current progress](PROGRESS.md) for the earlier snapshots.
 The [journal integration inventory](docs/journal-integration-20261127.md)
 remains a supporting acceptance reference.
 
@@ -76,7 +98,7 @@ remains a supporting acceptance reference.
 
 | Module | Package | Job |
 | --- | --- | --- |
-| 1 — Ingestion & KOL tracking | `internal/source` (`listener.go`), `internal/store` | `logsSubscribe` per tracked wallet over WebSocket, resolve via `getTransaction` jsonParsed, dedupe by signature, count distinct KOLs in a Redis sorted set |
+| 1 — Ingestion & KOL tracking | `internal/source` (`listener.go`), `internal/store` | Match each socket acknowledgment to its wallet, require transaction balance evidence, then infer candidate buys. Redis records signature and wallet activity. Gap recovery and duplicate history remain open. |
 | 2 — Parallel analysis | `internal/engine` (`Analyze`) | four pillars in parallel goroutines under one `errgroup` context; live security cross-checks mint and freeze authority through public Solana RPC |
 | 3 — Decision & scoring | `internal/engine` (`Score`, gate methods) | deterministic 0–100 score; hard gates reject before the score is read |
 | 4 — Execution | `internal/exec` | legacy Jupiter quote/swap assembly and Jito/RPC scaffolding; signing currently refuses V1 assembled transactions until deterministic intent validation exists |
@@ -179,9 +201,11 @@ verifier exists is:
    changes. Store effective SOL/token separately from USD/token, together with
    the timestamped SOL/USD observation used for conversion.
 
-Sell size comes from the on-chain token account balance, not the ledger, so a
-stale position cannot request tokens that are not there. Sell proceeds are
-booked from the verified on-chain SOL delta, never from the quote.
+The legacy sell builder reads the associated token account balance. Receipt
+validation compares the requested quantity. The two can differ, and a single
+account cannot establish the wallet's holdings or the position generation.
+[Inventory reconciliation](docs/test-readiness-20261215/scenarios.md#portfolio-and-exits)
+remains open. Accounting requires the verified SOL delta for proceeds.
 
 Jupiter and Jito endpoints must be `https`. URL validation is not proof that a
 route is safe or enabled. A future signing path must verify transaction intent,
@@ -207,10 +231,13 @@ DEX spot prices. A sell with zero or negative net SOL proceeds retains that
 value, so fees cannot disappear from realized PnL. `tip_sol` retains the
 requested tip ceiling; exact tip/fee/rent attribution remains separate work.
 
-Live risk sells still work without the USD conversion. Their `usd_quote` is
-`null` and USD values are unavailable; no request or entry price is substituted.
-Telegram cards show `N/A` for missing USD marks and calculate return from net
-SOL PnL over SOL cost. Simulated cards remain labelled `SIMULATED`.
+The monitor can request a security or max-hold exit during a price outage.
+The live request path allows a missing USD conversion, but Jupiter V1 signing
+is still refused. In simulation the original exit reason stays pending until
+both a fresh matching token price and a fresh SOL/USD quote are available.
+No proceeds or PnL are booked while waiting. Telegram cards show `N/A` for
+missing USD marks and calculate return from net SOL PnL over SOL cost.
+Simulated cards remain labelled `SIMULATED`.
 
 Startup migrations add native prices and nullable conversion snapshots without
 rewriting historical prices. Legacy positions with ambiguous units alert once
@@ -224,13 +251,38 @@ sells of that token in this process. Other positions' exits continue. The
 operator must reconcile the transaction; restarting is not reconciliation.
 Persisting this state and recovering it across crashes remains an open task.
 
-## Quick start
+## Quick start — offline
 
-Inspect offline, without Redis, wallet credentials or AI:
+To verify the saved December results from the repository root without running
+Go or starting Nerau, use the [read-only checker](docs/test-readiness-20261215/report.py)
+with Python 3.11 or newer. Append `--gaps` to list the 190 tests without a
+December result. The [verification guide](docs/test-readiness-20261215/README.md#verify-the-saved-evidence)
+also covers the original ledgers and November records.
 
 ```sh
-go run ./cmd/nerau inspect --mock So11111111111111111111111111111111111111112
+python3 -B docs/test-readiness-20261215/report.py
 ```
+
+Use a binary built from this checkout. The [offline build instructions](docs/offline-self-test-20261214.md#run)
+use the local toolchain and cached modules. From the binary's directory, run
+
+```sh
+env -i ./nerau self-test
+```
+
+Expect exit code 0 and a JSON object with `status` set to `passed`. The test
+rejects missing sell tax, ignores a duplicate, buys once in simulation, blocks
+a second buy while paused and closes the first position at take profit. It
+skips `.env`, Redis, Postgres, Telegram, AI, providers and signing.
+
+### Other runtime modes
+
+The following service and public-data examples are outside the self-test.
+They require separately approved targets and access. The normal service
+loads configuration and may open connections or run schema DDL at startup.
+
+Inspect a synthetic mint without Redis, wallet credentials or AI using
+`./nerau inspect --mock So11111111111111111111111111111111111111112`.
 
 Read public evidence for an exact mint (no signing or broadcast):
 
@@ -247,10 +299,8 @@ Run the mock stream with Redis:
 
 ```sh
 docker run -d --name nerau-redis -p 6379:6379 redis:7-alpine
-go build ./... && go test ./...
-
-# mock sources, trading disarmed — no API keys, no funds at risk
-SEED_KOL_WALLETS='kol1,kol2,kol3,kol4' go run ./cmd/nerau
+# Use only a separately configured, isolated development service.
+SEED_KOL_WALLETS='kol1,kol2,kol3,kol4' ./nerau
 ```
 
 Copy `.env.example` to `.env` to change anything. `config.Load()` reads `.env`
@@ -260,9 +310,13 @@ implementation, selected by `USE_MOCK_SOURCES`.
 
 Postgres is optional for research and dry-run runs. Live trading requires
 `POSTGRES_ENABLED=true` and a configured `POSTGRES_DSN`; startup fails closed
-without them. Without Postgres, settings are read-only defaults and the
-position ledger is in memory. With Postgres, startup reconciles open ledger
-rows against on-chain token balances.
+without them. With Postgres disabled, the pipeline uses read-only configured
+settings. The application validates buy size `(0,10]` SOL, slippage `(0,50]`
+percent and tip `[0,0.1]` SOL before opening Redis in this mode. Simulations
+use a separate in-memory trade and position ledger. If Postgres is
+enabled, simulation refuses startup when the operator's persistent positions
+cannot be read or any are open. Only live configuration attempts on-chain
+balance reconciliation before starting the listener.
 
 `docker compose up -d` runs Redis, Postgres, and the bot from the included
 `Dockerfile`; it requires `POSTGRES_PASSWORD` in `.env`. The image has not been
@@ -287,15 +341,24 @@ chat ID, so a group match would let any member spend or reconfigure.
 | Command | Effect |
 | --- | --- |
 | `/start` | engine state, tracked wallets, auto-buy size, min score |
-| `/status` | uptime, wallet count, Redis/Postgres ping, events, signals, approvals, trades |
-| `/settings` | inline keyboard: buy size, slippage, Jito tip, min score, engine on/off |
-| `/positions` | open positions with entry price, quantity, and cost |
-| `/pnl` | persisted buy/sell counts and net SOL (needs Postgres) |
-| `/pause`, `/resume` | start or stop new buys; exits keep running |
+| `/status` | mode, uptime, wallets, store pings, events, signals, buy admissions, valid receipts, recorded entries and exits, pending exits, unresolved tokens and accounting hold |
+| `/settings` | effective values and source. The inline keyboard appears only when settings are available and writable. |
+| `/positions` | operator's open positions with entry price, quantity and cost, from the active ledger |
+| `/pnl` | in simulation, counts and realized SOL from positions closed in this process. In live configuration, persisted buy/sell counts and net cash flow |
+| `/pause`, `/resume` | change the new-buy setting when Postgres is enabled. Exits keep running and reconciliation holds remain in force |
 | `/kol_manage` | list, `add <wallet>`, `remove <wallet>` (shape check only; restart to resubscribe) |
 
-Every trade and error is pushed to the admin chat. Simulated trades are labelled
-`SIMULATED`. Exits attach a rendered PNG PnL card.
+`/start`, `/status` and `/settings` read the effective settings without creating
+a row. A missing or unreadable stored row shows unavailable and hides edit
+controls. The regular pipeline can still initialize a missing row. A failed
+read pauses new buys. A running engine setting cannot clear an accounting hold.
+
+Simulated views are labelled `SIMULATED` and scoped to the operator's chat.
+An unreadable snapshot shows unavailable. Exit notifications can include a
+PNG PnL card. Delivery uses a separate `HTTP_TIMEOUT` deadline. Check
+`/status` if an alert is missing. A warning about a pending exit means there
+is no recorded successful fill. A reconciliation alert requires review before
+any retry. Never restart or use `/resume` to clear an uncertain outcome.
 
 ## Safety
 
@@ -313,20 +376,29 @@ Every trade and error is pushed to the admin chat. Simulated trades are labelled
   per-position size, daily loss headroom, one position per token. The check,
   the buy, and the position write are serialised, so concurrent workers cannot
   both pass on the same stale snapshot.
-- A buy whose position row cannot be written is sold back immediately.
+- A position write error or conflict blocks new buys and requires review. The
+  write may have succeeded, so the pipeline avoids an automatic sell. Only a
+  verified non-simulated buy with unusable basis **before any position write**
+  can enter the emergency sell path. That path checks cancellation and guards
+  against a second confirmed sale for the same buy signature.
 - Provider responses are size-bounded. Missing safety fields fail the gate
   closed, including absent taxes, honeypot status, holder links and mentions.
 - Exits run on their own timer, independently of the engine pause state:
   stop-loss, take-profit, trailing stop, max hold, stale price.
-- Each position stores its entry security snapshot; a new honeypot, live mint
-  authority, or a >15pp top-10 rise can force an escape exit.
-- Startup reconciliation compares the ledger with on-chain balances without
-  inventing a sale, and leaves rows alone when RPC fails.
+- The escape monitor compares security changes with the entry snapshot. A new
+  honeypot reaches the exit threshold alone. Loss of mint revocation and a
+  top-10 rise above 15 percentage points contribute to the combined score.
+- A failed peak write keeps the highest verified mark in the current watch
+  and blocks new buys. A missing or conflicting row also blocks sales for
+  that token. Independent holdings retain their exit path. These holds still
+  need durable recovery.
+- Startup reconciliation can remove a position on a zero associated-account
+  balance without recording a sale. An RPC error leaves the row alone.
+  Wallet-wide reconciliation remains open.
 - Filled sells are remembered in-process so a failed ledger close cannot
   submit the sell again. Durable recovery across a process crash remains open.
   There is no averaging down.
-- Secrets (`TRADE_PRIVATE_KEY`, API keys, Telegram token) live only in `.env`,
-  which is git-ignored. Never commit or log them.
+- Keep secrets in the environment. Never commit or log them.
 
 ## Skills and rules
 

@@ -3,6 +3,7 @@ package pipeline
 import (
 	"context"
 	"errors"
+	"math"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -27,6 +28,68 @@ func TestSimulatedPipelinesNeverUsePersistentTradingLedger(t *testing.T) {
 	p := New(&config.Config{Trade: config.Trade{Enabled: true}}, source.Set{}, nil, nil, pg, nil, nil, nil)
 	if p.positions != pg || p.ledger != pg || !p.liveExecution {
 		t.Fatal("live ledger wiring changed")
+	}
+}
+
+func TestSimulatedPortfolioUsesOperatorLedgerAndCopiesBasis(t *testing.T) {
+	ctx := t.Context()
+	p, _, _ := buyAccountingPipeline(true)
+	p.pg = &store.Postgres{} // Simulation must never ask this store for history.
+	now := time.Now().UTC()
+	for _, chatID := range []int64{7, 8} {
+		pos := pricedPosition(now)
+		pos.ChatID, pos.Chain, pos.Token, pos.CostSOL, pos.Quantity = chatID, model.ChainSolana, "closed", 0.1, 15
+		if ok, err := p.positions.OpenPosition(ctx, pos); !ok || err != nil {
+			t.Fatal("failed to open close fixture")
+		}
+		open, _ := p.positions.Positions(ctx, chatID)
+		if err := p.positions.ClosePosition(ctx, open[0].ID, -0.05, now); err != nil {
+			t.Fatal(err)
+		}
+		pos.Token = "open"
+		if ok, err := p.positions.OpenPosition(ctx, pos); !ok || err != nil {
+			t.Fatal("failed to open remaining fixture")
+		}
+	}
+	view, err := p.SimulatedPortfolio(ctx, 7)
+	if err != nil || view == nil || len(view.Open) != 1 || view.Open[0].Token != "open" || view.Open[0].ChatID != 7 || view.Closed != 1 || view.RealizedPnLSOL != -0.05 || view.ReconciliationRequired {
+		t.Fatalf("incorrect process snapshot: %+v err=%v", view, err)
+	}
+	view.Open[0].EntryUSDQuote.USDPerSOL = 1
+	view.Open[0].Quantity = 0
+	p.unresolved.Store("held", true)
+	view, err = p.SimulatedPortfolio(ctx, 7)
+	if err != nil || len(view.Open) != 1 || view.Open[0].Quantity != 15 || !view.Open[0].PriceBasisKnown() || !view.ReconciliationRequired {
+		t.Fatal("snapshot aliased ledger state or missed reconciliation")
+	}
+	if pnl, err := p.positions.RealizedPnL(ctx, 7, now); err != nil || pnl != -0.05 {
+		t.Fatal("daily loss calculation included another chat")
+	}
+	if view, err := p.SimulatedPortfolio(ctx, 8); err == nil || view != nil {
+		t.Fatal("non-operator snapshot allowed")
+	}
+}
+
+func TestSimulatedPortfolioRefusesUnavailableEvidence(t *testing.T) {
+	for _, phase := range []string{"canceled", "missing ledger", "malformed position", "invalid pnl"} {
+		t.Run(phase, func(t *testing.T) {
+			p, _, _ := buyAccountingPipeline(true)
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			switch phase {
+			case "canceled":
+				cancel()
+			case "missing ledger":
+				p.positions = nil
+			case "malformed position":
+				p.positions.OpenPosition(ctx, model.Position{ChatID: 7, Token: "bad", Quantity: math.NaN()})
+			case "invalid pnl":
+				p.positions.(*memPositions).closed = []closedPosition{{chatID: 7, at: time.Now(), pnl: math.Inf(-1)}}
+			}
+			if view, err := p.SimulatedPortfolio(ctx, 7); err == nil || view != nil {
+				t.Fatal("failed snapshot could fall back to persistent trade history")
+			}
+		})
 	}
 }
 
@@ -150,9 +213,10 @@ func (e *failedFlattenExecutor) Sell(context.Context, model.TradeRequest) (*mode
 
 func TestOrdinaryEmergencySellFailureKeepsHoldingBlocked(t *testing.T) {
 	e := &failedFlattenExecutor{}
-	p := &Pipeline{executor: e, notifier: &recordingNotifier{}}
+	// A synthetic verified buy is the prerequisite for the emergency path.
+	p := &Pipeline{executor: e, notifier: &recordingNotifier{}, liveExecution: true}
 	sig := &model.Signal{Token: "mint-a", Chain: model.ChainSolana}
-	fill := &model.TradeResult{AmountToken: 100, AmountSOL: 0.1}
+	fill := unpricedBuy(sig.Token)
 	p.flattenUnrecorded(context.Background(), model.Settings{}, sig, fill)
 	if !p.hasUnresolved() || e.attempts != 1 {
 		t.Fatal("confirmed unrecorded holding was left outside buy guard")
@@ -160,6 +224,45 @@ func TestOrdinaryEmergencySellFailureKeepsHoldingBlocked(t *testing.T) {
 	p.flattenUnrecorded(context.Background(), model.Settings{}, sig, fill)
 	if e.attempts != 1 || !p.hasUnresolved() {
 		t.Fatal("unreconciled holding caused duplicate sell")
+	}
+}
+
+func TestUncertainFlattenRequiresReviewBeforeAnyRetry(t *testing.T) {
+	ex, notes := &uncertainSellExecutor{}, &recordingNotifier{}
+	p := &Pipeline{executor: ex, notifier: notes, liveExecution: true}
+	sig := &model.Signal{Token: "mint-held", Chain: model.ChainSolana}
+	fill := unpricedBuy(sig.Token)
+	for range 2 {
+		p.flattenUnrecorded(t.Context(), model.Settings{}, sig, fill)
+	}
+	if ex.calls != 1 || !p.hasUnresolved() || len(notes.notes) != 2 {
+		t.Fatalf("uncertain sell must remain blocked: calls=%d notes=%+v", ex.calls, notes.notes)
+	}
+	for _, n := range notes.notes {
+		if n.Kind != "error" || !n.ReconciliationRequired || strings.Contains(n.Text, "sell it manually") || strings.Contains(n.Text, "local-unverified-signature") {
+			t.Fatalf("unsafe sell instruction or raw submission detail: %+v", n)
+		}
+	}
+}
+
+func TestBuyAlertFollowsOutcomeWithoutProviderText(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		err  error
+		hold bool
+	}{
+		{"refusal", errors.New("provider detail: reconcile"), false},
+		{"unknown", &exec.UncertainOutcome{Cause: errors.New("provider detail")}, true},
+		{"missing receipt", nil, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p, _, notes := buyAccountingPipeline(true)
+			p.executor = admissionFailedExecutor{err: tc.err}
+			p.executeBuy(t.Context(), buyAccountingSignal("mint-alert"))
+			if len(notes.notes) != 1 || notes.notes[0].Kind != "error" || notes.notes[0].ReconciliationRequired != tc.hold || p.hasUnresolved() != tc.hold || strings.Contains(notes.notes[0].Text, "provider detail") {
+				t.Fatalf("alert differed from the recorded hold: %+v", notes.notes)
+			}
+		})
 	}
 }
 
@@ -198,6 +301,22 @@ type buyAccountingExecutor struct {
 	sells     []model.TradeRequest
 }
 
+type openPositionResultStore struct {
+	*memPositions
+	opened bool
+	err    error
+}
+
+func (s *openPositionResultStore) OpenPosition(_ context.Context, pos model.Position) (bool, error) {
+	if s.err != nil {
+		return false, s.err
+	}
+	if !s.opened {
+		return false, nil
+	}
+	return s.memPositions.OpenPosition(context.Background(), pos)
+}
+
 func (e *buyAccountingExecutor) receipt(req model.TradeRequest) (*model.TradeResult, error) {
 	quantity, amount := 1490.0, 0.100005
 	if req.Side == model.SideSell {
@@ -228,13 +347,17 @@ func (e *buyAccountingExecutor) Sell(_ context.Context, req model.TradeRequest) 
 func buyAccountingPipeline(simulated bool) (*Pipeline, *buyAccountingExecutor, *recordingNotifier) {
 	cfg := &config.Config{
 		TelegramChatID: 7, Risk: testRisk(),
-		Trade:  config.Trade{Enabled: true, DryRun: simulated, AmountSOL: 0.1, SlippagePct: 5, TipSOL: 0.005},
-		Limits: config.Limits{MinKOLs: 1, MinScore: 85, MaxTokenAgeMin: 1440},
+		Trade: config.Trade{Enabled: true, DryRun: simulated, AmountSOL: 0.1, SlippagePct: 5, TipSOL: 0.005},
+		Limits: config.Limits{MinKOLs: 3, MinScore: 85, MaxTokenAgeMin: 1440,
+			MinLiquidityUSD: 20_000, MinVolume5mUSD: 50_000, VolumeSurgePct: 200,
+			MinLPLockedPct: 80, MaxTaxPct: 5, MaxDevHoldPct: 10, MaxTop10Pct: 20,
+			MaxClusterPct: 15, MaxInsiderPct: 5, MinMentions15m: 10},
 	}
 	ex, notes := &buyAccountingExecutor{simulated: simulated}, &recordingNotifier{}
 	p := New(cfg, source.Set{
 		NativePrice: source.MockNativePrice{},
 		Market:      failingMarket{err: errors.New("offline price unavailable")},
+		Security:    source.MockSecurity{}, Bubble: source.MockBubble{},
 	}, nil, nil, nil, ex, notes, nil)
 	return p, ex, notes
 }
@@ -243,7 +366,13 @@ func buyAccountingSignal(token string) *model.Signal {
 	now := time.Now().UTC()
 	return &model.Signal{Token: token, Chain: model.ChainSolana, Approved: true, Score: 100, KOLCount: 3,
 		DetectedAt: now, DecidedAt: now,
-		Market: &model.MarketMetrics{Token: token, Chain: model.ChainSolana, PriceUSD: 0.01, ObservedAt: now, CreatedAt: now.Add(-time.Minute)}}
+		Market: &model.MarketMetrics{Token: token, Chain: model.ChainSolana, PriceUSD: 0.01, ObservedAt: now, CreatedAt: now.Add(-time.Minute),
+			LiquidityUSD: 100_000, Volume5mUSD: 300_000, PrevVolumeUSD: model.Ptr(100_000.0)},
+		Security: &model.SecurityReport{MintRevoked: model.Ptr(true), FreezeRevoked: model.Ptr(true), Honeypot: model.Ptr(false),
+			BuyTaxPct: model.Ptr(0.0), SellTaxPct: model.Ptr(0.0), LPLockedPct: model.Ptr(95.0), DevHoldPct: model.Ptr(2.0)},
+		Bubble:   &model.BubbleReport{Top10Pct: model.Ptr(12.0), InsiderPct: model.Ptr(2.0), MaxClusterPct: model.Ptr(4.0), HolderCount: model.Ptr(1000), ObservedAt: now},
+		Virality: &model.ViralityReport{Mentions15m: model.Ptr(10)},
+	}
 }
 
 func TestBuyLedgerFailureBlocksEveryNewBuyAndKeepsMonitoredExit(t *testing.T) {
@@ -290,9 +419,9 @@ func TestBuyLedgerFailureBlocksEveryNewBuyAndKeepsMonitoredExit(t *testing.T) {
 	// list must never automatically clear the buy latch.
 	ledger.err = nil
 	settings.EngineRunning = false
-	stale, alerted := map[int64]*stalePosition{}, map[int64]bool{}
-	p.managePosition(ctx, settings, pos, pos.OpenedAt.Add(time.Hour), stale, alerted)
-	p.managePosition(ctx, settings, pos, pos.OpenedAt.Add(time.Hour), stale, alerted)
+	watch := &positionWatch{}
+	p.managePosition(ctx, settings, pos, pos.OpenedAt.Add(time.Hour), watch)
+	p.managePosition(ctx, settings, pos, pos.OpenedAt.Add(time.Hour), watch)
 	remaining, err := p.positions.Positions(ctx, settings.ChatID)
 	if err != nil || len(remaining) != 0 || len(ex.sells) != 1 || ex.sells[0].Reason != "max hold time" || ex.sells[0].AmountToken != receipt.AmountToken {
 		t.Fatalf("monitor stopped or duplicated the known holding's exit: remaining=%+v sells=%+v err=%v", remaining, ex.sells, err)
@@ -305,6 +434,57 @@ func TestBuyLedgerFailureBlocksEveryNewBuyAndKeepsMonitoredExit(t *testing.T) {
 	p.executeBuy(ctx, buyAccountingSignal("mint-a"))
 	if len(ex.buys) != 1 || len(ledger.requests) != 2 {
 		t.Fatal("successful exit write cleared the accounting latch or repeated a buy")
+	}
+}
+
+func TestMetricsNeverReportUnaccountedAsFinalized(t *testing.T) {
+	ctx := t.Context()
+	for _, side := range []model.Side{model.SideBuy, model.SideSell} {
+		t.Run(string(side), func(t *testing.T) {
+			p, _, _ := buyAccountingPipeline(false)
+			ledger := &buyAccountingLedger{}
+			p.ledger = ledger
+			if side == model.SideBuy {
+				ledger.err = model.ErrUnavailable
+			}
+			p.executeBuy(ctx, buyAccountingSignal("mint-review"))
+			open, err := p.positions.Positions(ctx, 7)
+			if err != nil || len(open) != 1 {
+				t.Fatalf("fixture entry failed: %v", err)
+			}
+			wantBuys, wantExits := uint64(0), uint64(1)
+			if side == model.SideSell {
+				wantBuys, wantExits = 1, 0
+				ledger.err = model.ErrUnavailable
+			} else {
+				ledger.err = nil
+			}
+			p.exitPosition(ctx, p.settings(ctx), open[0], time.Now().UTC(), open[0].EntryPriceUSD, "stop loss")
+			s := p.Stats(ctx)
+			if s.Simulated || s.Trades != 1 || s.RecordedBuys != wantBuys || s.RecordedExits != wantExits || !s.AccountingHold || s.PendingExits != 0 || s.UnresolvedTokens != 0 {
+				t.Fatalf("accounting and receipt milestones disagree: %+v", s)
+			}
+		})
+	}
+}
+
+func TestPauseResumeDoesNotClearRecoveryHolds(t *testing.T) {
+	p, ex, _ := buyAccountingPipeline(true)
+	ctx := t.Context()
+	settings := &admissionSettings{value: p.settings(ctx)}
+	p.settingsStore = settings
+	p.executor = &uncertainSellExecutor{}
+	pos := model.Position{ID: 1, ChatID: 7, Chain: model.ChainSolana, Token: "held", Quantity: 15, CostSOL: 0.1}
+	p.exitPosition(ctx, settings.value, pos, time.Now().UTC(), 1, "stop loss")
+	p.executor = ex
+	for _, running := range []bool{false, true} {
+		settings.value.EngineRunning = running
+		p.executeBuy(ctx, buyAccountingSignal("other"))
+		p.exitPosition(ctx, settings.value, pos, time.Now().UTC(), 1, "max hold time")
+		s := p.Stats(ctx)
+		if !s.Simulated || s.AccountingHold || s.UnresolvedTokens != 1 || s.PendingExits != 1 || s.RecordedExits != 0 || len(ex.buys)+len(ex.sells) != 0 {
+			t.Fatalf("running=%v: missing hold or repeated order: %+v", running, s)
+		}
 	}
 }
 
@@ -385,5 +565,68 @@ func TestSuccessfulBuyAccountingAndDryRunRemainUnchanged(t *testing.T) {
 				t.Fatal("successful persistence, simulation isolation, or sell behavior changed")
 			}
 		})
+	}
+}
+
+func TestUncertainPositionWriteNeverBlindlyFlattensOrReportsBuySuccess(t *testing.T) {
+	for _, outcome := range []string{"write error", "duplicate conflict"} {
+		t.Run(outcome, func(t *testing.T) {
+			p, ex, notes := buyAccountingPipeline(true)
+			fixture := &openPositionResultStore{memPositions: newMemPositions()}
+			if outcome == "write error" {
+				fixture.err = errors.New("synthetic ambiguous persistence response")
+			}
+			p.positions = fixture
+			p.executeBuy(context.Background(), buyAccountingSignal("mint-position-write"))
+			if len(ex.buys) != 1 || len(ex.sells) != 0 || !p.buyAccountingFailed.Load() {
+				t.Fatalf("position write outcome caused a blind sell or missed the global hold: buys=%d sells=%d hold=%v", len(ex.buys), len(ex.sells), p.buyAccountingFailed.Load())
+			}
+			for _, note := range notes.notes {
+				if note.Kind == "trade" {
+					t.Fatal("unaccounted buy emitted an ordinary success notification")
+				}
+			}
+			p.executeBuy(context.Background(), buyAccountingSignal("mint-after-write-failure"))
+			if len(ex.buys) != 1 {
+				t.Fatal("position-write uncertainty failed to block later buys")
+			}
+		})
+	}
+}
+
+func TestSellAccountingFailureClosesOnceAlertsAndBlocksNewBuys(t *testing.T) {
+	ctx := context.Background()
+	p, ex, notes := buyAccountingPipeline(false)
+	p.ledger = nil
+	p.executeBuy(ctx, buyAccountingSignal("mint-sell-accounting"))
+	open, err := p.positions.Positions(ctx, 7)
+	if err != nil || len(open) != 1 {
+		t.Fatalf("setup position: %+v %v", open, err)
+	}
+	p.ledger = &buyAccountingLedger{err: errors.New("synthetic sell accounting failure")}
+	for range 2 {
+		p.exitPosition(ctx, model.Settings{ChatID: 7}, open[0], time.Now().UTC(), open[0].EntryPriceUSD, "test exit")
+	}
+	remaining, err := p.positions.Positions(ctx, 7)
+	if err != nil || len(remaining) != 0 || len(ex.sells) != 1 || !p.buyAccountingFailed.Load() || p.unsavedPnL() != 0 {
+		t.Fatalf("sell accounting failure was repeated or failed to latch: remaining=%+v sells=%d hold=%v err=%v", remaining, len(ex.sells), p.buyAccountingFailed.Load(), err)
+	}
+	for _, n := range notes.notes {
+		if n.Kind == "exit" {
+			t.Fatal("sell with unpersisted accounting emitted an ordinary exit success")
+		}
+	}
+	var reconciliationAlert bool
+	for _, n := range notes.notes {
+		if n.Kind == "error" && strings.Contains(n.Text, "trade accounting could not be persisted") && n.Trade != nil {
+			reconciliationAlert = true
+		}
+	}
+	if !reconciliationAlert {
+		t.Fatalf("missing sell accounting reconciliation alert: %+v", notes.notes)
+	}
+	p.executeBuy(ctx, buyAccountingSignal("mint-after-sell-accounting"))
+	if len(ex.buys) != 1 {
+		t.Fatal("sell accounting failure failed to block future buys")
 	}
 }

@@ -1,0 +1,14 @@
+{
+  "scope": "scope.json",
+  "scope_sha256": "53936671087bb83779030669e454f3c4d42848f3d22f191cb2de71311f32e57d",
+  "run": "ordinary",
+  "preflight": {
+    "available_bytes": 5994287104,
+    "tmp_free_bytes": 5658095616
+  },
+  "start_utc": "2026-12-15T04:45:47.611036+00:00",
+  "end_utc": "2026-12-15T04:47:42.826736+00:00",
+  "exit": 0,
+  "stdout_sha256": "fbd47ab3eaff4e49749cf531abbfec23cf7a3126597209a32aa612544ada6f12",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

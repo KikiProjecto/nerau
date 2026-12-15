@@ -1,0 +1,140 @@
+{
+  "note": "Read-only verification on December 15, 2026. Archive and ledger arguments are placeholders. Each --gaps stdout is its LF-terminated summary followed by the exact gap_table bytes. The eight controls produced only the saved stderr.",
+  "frozen_at_utc": "2026-12-15T08:33:24.660200+00:00",
+  "inputs_sha256": {
+    "docs/test-readiness-20261215/check_current.py": "294ad08f45b2c96c3a56466d6d2d5ee7555a894fba4d9c3302f0a4100118f07a",
+    "docs/test-readiness-20261215/test_check_current.py": "ad5d4fd6030d463f1cd53fd9d22945a0e8a6fcd5a711ef26585824e74ffb5236",
+    "docs/test-readiness-20261215/checks/SHA256SUMS": "e10e16852473220bc110cd9099a62080009cdfa5950fd1387aec3a27bfa8f55a",
+    "docs/evidence/offline-boundaries-20261215/SHA256SUMS": "f18b2c133651928fcb559f8b329aa03955aa308975efc1ee5596864734187be7",
+    "docs/evidence/offline-boundaries-20261215/gaps.tsv": "986ae4583659fb4f7b32527cdcca93faa66ee3bfc788d66182bf359fcd116210"
+  },
+  "gap_table": "docs/evidence/offline-boundaries-20261215/gaps.tsv",
+  "runs": [
+    {
+      "mode": "controls",
+      "start_utc": "2026-12-15T08:33:24.662240+00:00",
+      "end_utc": "2026-12-15T08:33:24.949757+00:00",
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "5dda90dac3b2840fdb8b33413bdb27caee576de5648f9023911b1aa70265cde4",
+      "argv": [
+        "/usr/bin/env",
+        "-i",
+        "/usr/bin/timeout",
+        "90s",
+        "/usr/bin/python3",
+        "-B",
+        "-S",
+        "docs/test-readiness-20261215/test_check_current.py",
+        "-v"
+      ]
+    },
+    {
+      "mode": "summary",
+      "start_utc": "2026-12-15T08:33:24.950398+00:00",
+      "end_utc": "2026-12-15T08:33:25.832140+00:00",
+      "exit": 0,
+      "stdout_sha256": "19488b6ee42d7ea55320ec720d1ccf3f3acb7afc94309682fcd8e1ac67f0a4ae",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "argv": [
+        "/usr/bin/env",
+        "-i",
+        "/usr/bin/timeout",
+        "90s",
+        "/usr/bin/python3",
+        "-B",
+        "-S",
+        "docs/test-readiness-20261215/check_current.py"
+      ],
+      "summary": [
+        "Verified the saved December baseline and three supplements. No recorded command executed.",
+        "205 indexed keys checked. Original ledgers omitted from this invocation.",
+        "December 15 covers 294 pairs across snapshots. 291 match current test files.",
+        "December 14\u201315 cover 395 paired, 14 ordinary only and 192 unmatched declarations of 601.",
+        "November comparison (saved references only) found 54 earlier pairs among the 206 remaining gaps."
+      ]
+    },
+    {
+      "mode": "portable",
+      "start_utc": "2026-12-15T08:33:25.832666+00:00",
+      "end_utc": "2026-12-15T08:33:26.528567+00:00",
+      "exit": 0,
+      "stdout_sha256": "6ff3c9661aa5cc021cf3341dc2fe75d361478c927badbd2fee1607d41447bbe0",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "argv": [
+        "/usr/bin/env",
+        "-i",
+        "/usr/bin/timeout",
+        "90s",
+        "/usr/bin/python3",
+        "-B",
+        "-S",
+        "docs/test-readiness-20261215/check_current.py",
+        "--gaps"
+      ],
+      "summary": [
+        "Verified the saved December baseline and three supplements. No recorded command executed.",
+        "205 indexed keys checked. Original ledgers omitted from this invocation.",
+        "December 15 covers 294 pairs across snapshots. 291 match current test files.",
+        "December 14\u201315 cover 395 paired, 14 ordinary only and 192 unmatched declarations of 601.",
+        "November comparison (saved references only) found 54 earlier pairs among the 206 remaining gaps."
+      ]
+    },
+    {
+      "mode": "history",
+      "start_utc": "2026-12-15T08:33:26.529200+00:00",
+      "end_utc": "2026-12-15T08:33:27.543302+00:00",
+      "exit": 0,
+      "stdout_sha256": "f38d7605109d9916fb34d460a89eb4d0f1f2d288940f0e8848f6c0d145566d9d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "argv": [
+        "/usr/bin/env",
+        "-i",
+        "/usr/bin/timeout",
+        "90s",
+        "/usr/bin/python3",
+        "-B",
+        "-S",
+        "docs/test-readiness-20261215/check_current.py",
+        "--gaps",
+        "--history",
+        "ARTIFACT_ROOT"
+      ],
+      "summary": [
+        "Verified the saved December baseline and three supplements. No recorded command executed.",
+        "205 originals matched by order, key, status and full-row hash against the join and index.",
+        "December 15 covers 294 pairs across snapshots. 291 match current test files.",
+        "December 14\u201315 cover 395 paired, 14 ordinary only and 192 unmatched declarations of 601.",
+        "November comparison (original streams) found 54 earlier pairs among the 206 remaining gaps."
+      ]
+    },
+    {
+      "mode": "ledgers",
+      "start_utc": "2026-12-15T08:33:27.543898+00:00",
+      "end_utc": "2026-12-15T08:33:28.323105+00:00",
+      "exit": 0,
+      "stdout_sha256": "9034105cd2e10ecdde59df7e3e924ead8e74cdeba719e61bd8dc024f38035edd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "argv": [
+        "/usr/bin/env",
+        "-i",
+        "/usr/bin/timeout",
+        "90s",
+        "/usr/bin/python3",
+        "-B",
+        "-S",
+        "docs/test-readiness-20261215/check_current.py",
+        "--gaps",
+        "ORIGINAL_LEDGER",
+        "JOINED_LEDGER"
+      ],
+      "summary": [
+        "Verified the saved December baseline and three supplements. No recorded command executed.",
+        "205 originals matched by order, key, status and full-row hash against the join and index.",
+        "December 15 covers 294 pairs across snapshots. 291 match current test files.",
+        "December 14\u201315 cover 395 paired, 14 ordinary only and 192 unmatched declarations of 601.",
+        "November comparison (saved references only) found 54 earlier pairs among the 206 remaining gaps."
+      ]
+    }
+  ]
+}

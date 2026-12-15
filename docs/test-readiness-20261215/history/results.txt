@@ -1,0 +1,11 @@
+test_changed_behavior_cannot_inherit_the_earlier_name (__main__.OverlapChecks.test_changed_behavior_cannot_inherit_the_earlier_name) ... ok
+test_changed_cli_file_cannot_be_credited_as_current (__main__.OverlapChecks.test_changed_cli_file_cannot_be_credited_as_current) ... ok
+test_matched_names_leave_the_december_gaps_intact (__main__.OverlapChecks.test_matched_names_leave_the_december_gaps_intact) ... ok
+test_missing_terminal_event_or_race (__main__.OverlapChecks.test_missing_terminal_event_or_race) ... ok
+test_package_collision_cannot_supply_another_pass (__main__.OverlapChecks.test_package_collision_cannot_supply_another_pass) ... ok
+test_skip_is_visible_despite_parent_pass (__main__.OverlapChecks.test_skip_is_visible_despite_parent_pass) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.097s
+
+OK

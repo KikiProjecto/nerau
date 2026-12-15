@@ -1,0 +1,127 @@
+test_cohort_must_be_known_even_for_an_empty_window (__main__.CutoffExamples.test_cohort_must_be_known_even_for_an_empty_window) ... FAIL
+test_conflict_cannot_mask_malformed_input (__main__.CutoffExamples.test_conflict_cannot_mask_malformed_input) ... FAIL
+test_unknown_containers_and_malformed_clocks (__main__.CutoffExamples.test_unknown_containers_and_malformed_clocks) ... 
+  test_unknown_containers_and_malformed_clocks (__main__.CutoffExamples.test_unknown_containers_and_malformed_clocks) (change={'coverage_ms': [120000, 90000]}) ... FAIL
+  test_unknown_containers_and_malformed_clocks (__main__.CutoffExamples.test_unknown_containers_and_malformed_clocks) (change={'events': {}}) ... FAIL
+  test_unknown_containers_and_malformed_clocks (__main__.CutoffExamples.test_unknown_containers_and_malformed_clocks) (change={'gaps': {}}) ... FAIL
+  test_unknown_containers_and_malformed_clocks (__main__.CutoffExamples.test_unknown_containers_and_malformed_clocks) (change={'events': [{}]}) ... ERROR
+  test_unknown_containers_and_malformed_clocks (__main__.CutoffExamples.test_unknown_containers_and_malformed_clocks) (change={'gaps': [{}]}) ... ERROR
+  test_unknown_containers_and_malformed_clocks (__main__.CutoffExamples.test_unknown_containers_and_malformed_clocks) (change={'tx': ' first'}) ... FAIL
+  test_unknown_containers_and_malformed_clocks (__main__.CutoffExamples.test_unknown_containers_and_malformed_clocks) (change={'wallet': True}) ... FAIL
+  test_unknown_containers_and_malformed_clocks (__main__.CutoffExamples.test_unknown_containers_and_malformed_clocks) (change={'wallet': ''}) ... FAIL
+  test_unknown_containers_and_malformed_clocks (__main__.CutoffExamples.test_unknown_containers_and_malformed_clocks) (change={'wallet': []}) ... ERROR
+
+======================================================================
+ERROR: test_unknown_containers_and_malformed_clocks (__main__.CutoffExamples.test_unknown_containers_and_malformed_clocks) (change={'events': [{}]})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/kiki/Developments/nerau/docs/test-readiness-20261215/detection/test_replay.py", line 121, in test_unknown_containers_and_malformed_clocks
+    replay.view(self.data | change, 120000, 120000)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kiki/Developments/nerau/docs/test-readiness-20261215/detection/replay.py", line 74, in view
+    if tick(event['known']) > cutoff:
+            ~~~~~^^^^^^^^^
+KeyError: 'known'
+
+======================================================================
+ERROR: test_unknown_containers_and_malformed_clocks (__main__.CutoffExamples.test_unknown_containers_and_malformed_clocks) (change={'gaps': [{}]})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/kiki/Developments/nerau/docs/test-readiness-20261215/detection/test_replay.py", line 121, in test_unknown_containers_and_malformed_clocks
+    replay.view(self.data | change, 120000, 120000)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kiki/Developments/nerau/docs/test-readiness-20261215/detection/replay.py", line 64, in view
+    if tick(gap['known']) > cutoff:
+            ~~~^^^^^^^^^
+KeyError: 'known'
+
+======================================================================
+ERROR: test_unknown_containers_and_malformed_clocks (__main__.CutoffExamples.test_unknown_containers_and_malformed_clocks) (change={'wallet': []})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/kiki/Developments/nerau/docs/test-readiness-20261215/detection/test_replay.py", line 124, in test_unknown_containers_and_malformed_clocks
+    self.observe([self.first | change])
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kiki/Developments/nerau/docs/test-readiness-20261215/detection/test_replay.py", line 14, in observe
+    return replay.view(dict(self.data, events=events, gaps=gaps), end, cutoff)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kiki/Developments/nerau/docs/test-readiness-20261215/detection/replay.py", line 92, in view
+    identity = data['cohort'].get(wallet)
+TypeError: cannot use 'list' as a dict key (unhashable type: 'list')
+
+======================================================================
+FAIL: test_cohort_must_be_known_even_for_an_empty_window (__main__.CutoffExamples.test_cohort_must_be_known_even_for_an_empty_window)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/kiki/Developments/nerau/docs/test-readiness-20261215/detection/test_replay.py", line 79, in test_cohort_must_be_known_even_for_an_empty_window
+    self.assertIsNone(self.observe([])['count'])
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 is not None
+
+======================================================================
+FAIL: test_conflict_cannot_mask_malformed_input (__main__.CutoffExamples.test_conflict_cannot_mask_malformed_input)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/kiki/Developments/nerau/docs/test-readiness-20261215/detection/test_replay.py", line 114, in test_conflict_cannot_mask_malformed_input
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_unknown_containers_and_malformed_clocks (__main__.CutoffExamples.test_unknown_containers_and_malformed_clocks) (change={'coverage_ms': [120000, 90000]})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/kiki/Developments/nerau/docs/test-readiness-20261215/detection/test_replay.py", line 120, in test_unknown_containers_and_malformed_clocks
+    with self.subTest(change=change), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_unknown_containers_and_malformed_clocks (__main__.CutoffExamples.test_unknown_containers_and_malformed_clocks) (change={'events': {}})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/kiki/Developments/nerau/docs/test-readiness-20261215/detection/test_replay.py", line 120, in test_unknown_containers_and_malformed_clocks
+    with self.subTest(change=change), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_unknown_containers_and_malformed_clocks (__main__.CutoffExamples.test_unknown_containers_and_malformed_clocks) (change={'gaps': {}})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/kiki/Developments/nerau/docs/test-readiness-20261215/detection/test_replay.py", line 120, in test_unknown_containers_and_malformed_clocks
+    with self.subTest(change=change), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_unknown_containers_and_malformed_clocks (__main__.CutoffExamples.test_unknown_containers_and_malformed_clocks) (change={'tx': ' first'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/kiki/Developments/nerau/docs/test-readiness-20261215/detection/test_replay.py", line 123, in test_unknown_containers_and_malformed_clocks
+    with self.subTest(change=change), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_unknown_containers_and_malformed_clocks (__main__.CutoffExamples.test_unknown_containers_and_malformed_clocks) (change={'wallet': True})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/kiki/Developments/nerau/docs/test-readiness-20261215/detection/test_replay.py", line 123, in test_unknown_containers_and_malformed_clocks
+    with self.subTest(change=change), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_unknown_containers_and_malformed_clocks (__main__.CutoffExamples.test_unknown_containers_and_malformed_clocks) (change={'wallet': ''})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/kiki/Developments/nerau/docs/test-readiness-20261215/detection/test_replay.py", line 123, in test_unknown_containers_and_malformed_clocks
+    with self.subTest(change=change), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.047s
+
+FAILED (failures=8, errors=3)

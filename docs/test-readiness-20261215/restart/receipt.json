@@ -1,0 +1,20 @@
+{
+  "scope_sha256": "e9131e30db2807596970d605226e4e065a817ca1b2807e57f7af44878c4d5170",
+  "start_utc": "2026-12-15T05:37:55.656897+00:00",
+  "end_utc": "2026-12-15T05:37:56.291923+00:00",
+  "exit": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "d6f258e983d383309bb975ff449b057a9e4eaa7a6e662db1a4d7f6616553642b",
+  "inputs_after_sha256": {
+    "examples.json": "c8ad5501e8bcb5cfc46dc1ff3c0b9e1b07eef446b14a4abeab83a3efde3dbc2f",
+    "test_examples.py": "61ff17ad4252f69e5aee4387331eb13b99e0b1c0090f98bca766b551de10346b"
+  },
+  "names": [
+    "test_calls_per_process",
+    "test_image_loss_and_type_confusion",
+    "test_missing_duplicate_and_stale_checkpoint",
+    "test_same_final_cash_cannot_prove_no_resend",
+    "test_same_recovered_hold_with_and_without_a_call",
+    "test_wrong_lot_or_principal_despite_conservation"
+  ]
+}

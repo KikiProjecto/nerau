@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"math"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -42,19 +43,11 @@ type walletState interface {
 
 type settingsReader interface {
 	Settings(context.Context, int64) (model.Settings, error)
+	LookupSettings(context.Context, int64) (model.Settings, error)
 }
 
-// Stats is the live telemetry behind /status.
-type Stats struct {
-	Wallets      int           `json:"wallets"`
-	RedisPing    time.Duration `json:"redis_ping"`
-	PostgresPing time.Duration `json:"postgres_ping"`
-	Events       uint64        `json:"events"`
-	Signals      uint64        `json:"signals"`
-	Approved     uint64        `json:"approved"`
-	Trades       uint64        `json:"trades"`
-	Uptime       time.Duration `json:"uptime"`
-}
+// Stats is the process telemetry behind /status.
+type Stats = model.PipelineStats
 
 // Pipeline is the running system.
 type Pipeline struct {
@@ -70,25 +63,32 @@ type Pipeline struct {
 	positions     positionStore
 	balances      TokenBalanceReader
 
-	started   time.Time
-	events    atomic.Uint64
-	signals   atomic.Uint64
-	approved  atomic.Uint64
-	traded    atomic.Uint64
-	walletsMu sync.RWMutex
-	wallets   []string
+	started                     time.Time
+	events                      atomic.Uint64
+	signals                     atomic.Uint64
+	approved                    atomic.Uint64
+	traded                      atomic.Uint64
+	recordedBuys, recordedExits atomic.Uint64
+	walletsMu                   sync.RWMutex
+	wallets                     []string
 	// tradeMu serialises the risk check, buy and position write so two workers
 	// cannot both pass the caps on the same stale position snapshot.
 	tradeMu sync.Mutex
 	exitMu  sync.Mutex
-	// A verified buy whose trade write failed requires accounting recovery.
-	// Protected by tradeMu; never auto-cleared during this pipeline's lifetime.
+	// An exit can complete between the two ledger reads or while settings
+	// are being refreshed. Such a snapshot cannot authorize another buy.
+	exitRevision atomic.Uint64
+	pendingMu    sync.Mutex
+	pendingExits map[int64]pendingExit
+	// A verified fill whose accounting failed requires reconciliation. Never
+	// auto-cleared during this pipeline's lifetime; does not block position exits.
 	// Keep separate from unresolved so known holdings can still be exited.
-	buyAccountingFailed bool
-	// A filled sell must not be submitted again if the ledger close fails.
+	buyAccountingFailed atomic.Bool
+	// exitMu guards sell ownership and completion. An emergency exit has no
+	// position ID, so identify it by the verified purchase signature instead.
+	exiting       map[int64]bool
 	soldPositions map[int64]bool
-	// Only the position monitor accesses this once-per-position alert state.
-	basisAlerted map[int64]bool
+	flattenedBuys map[string]bool
 	// Unknown submission outcomes stop new buys and repeated sells of that
 	// token until reconciled. Durable recovery is still required across crashes.
 	unresolved sync.Map
@@ -102,7 +102,12 @@ type Pipeline struct {
 }
 
 // New assembles the pipeline.
-func New(cfg *config.Config, set source.Set, eng *engine.Engine, state *store.Redis, pg *store.Postgres, ex Executor, n Notifier, balances TokenBalanceReader) *Pipeline {
+func New(cfg *config.Config, set source.Set, eng *engine.Engine, state walletState, pg *store.Postgres, ex Executor, n Notifier, balances TokenBalanceReader) *Pipeline {
+	// Preserve the old concrete-pointer nil behavior after accepting walletState
+	// as an interface for isolated synthetic fixtures.
+	if redis, ok := state.(*store.Redis); ok && redis == nil {
+		state = nil
+	}
 	var positions positionStore = newMemPositions()
 	live := cfg.Trade.Enabled && !cfg.Trade.DryRun
 	var ledger tradeLedger
@@ -113,16 +118,12 @@ func New(cfg *config.Config, set source.Set, eng *engine.Engine, state *store.Re
 	if !live {
 		balances = nil
 	}
-	var wallets walletState
-	if state != nil {
-		wallets = state
-	}
 	var settings settingsReader
 	if pg != nil {
 		settings = pg
 	}
 	return &Pipeline{
-		cfg: cfg, sources: set, engine: eng, state: wallets, pg: pg, settingsStore: settings,
+		cfg: cfg, sources: set, engine: eng, state: state, pg: pg, settingsStore: settings,
 		executor: ex, notifier: n, positions: positions, balances: balances, started: time.Now(),
 		ledger: ledger, liveExecution: live,
 	}
@@ -263,10 +264,7 @@ func (p *Pipeline) handle(ctx context.Context, ev model.BuyEvent) {
 	}
 	p.signals.Add(1)
 
-	minScore := settings.MinScore
-	if minScore == 0 {
-		minScore = p.cfg.Limits.MinScore
-	}
+	minScore := p.effectiveThresholds(settings).MinScore
 	if !sig.Approved || sig.Score < minScore || !settings.EngineRunning {
 		slog.Debug("signal rejected", "token", sig.Token, "score", sig.Score, "min", minScore, "running", settings.EngineRunning)
 		return
@@ -293,37 +291,37 @@ func (p *Pipeline) executeBuy(ctx context.Context, sig *model.Signal) {
 		slog.Info("final buy admission rejected", "err", err)
 		return
 	}
-	if p.buyAccountingFailed {
-		slog.Warn("buy accounting requires reconciliation; refusing new buy", "token", sig.Token)
-		return
-	}
-	if p.hasUnresolved() {
-		slog.Warn("unresolved execution; refusing new buy", "token", sig.Token)
-		return
-	}
-
 	amount := settings.AutoBuyAmount
 	if amount > p.cfg.Risk.MaxPositionSOL {
 		amount = p.cfg.Risk.MaxPositionSOL
 	}
-	open, err := p.positions.Positions(ctx, settings.ChatID)
-	if err != nil {
-		slog.Error("load positions before buy", "err", err)
-		return
-	}
-	realized, err := p.positions.RealizedPnL(ctx, settings.ChatID, time.Now().UTC().Add(-24*time.Hour))
-	if err != nil {
-		slog.Error("load daily pnl before buy", "err", err)
-		return
-	}
-	realized += p.unsavedPnL()
-	if err := checkBuy(open, realized, amount, sig.Chain, sig.Token, p.cfg.Risk); err != nil {
+	if err := p.checkBuyRisk(ctx, settings, sig, amount); err != nil {
 		slog.Info("risk gate rejected signal", "token", sig.Token, "err", err)
 		return
 	}
 	quote, err := p.nativeQuote(ctx)
 	if err != nil {
 		slog.Warn("SOL/USD unavailable; refusing new buy", "token", sig.Token)
+		return
+	}
+	// Re-read after the quote. Never hold exitMu across a provider, ledger
+	// or settings read, since the monitor must be able to exit independently.
+	revision := p.exitRevision.Load()
+	if err := p.checkBuyRisk(ctx, settings, sig, amount); err != nil {
+		slog.Info("buy risk changed during admission", "token", sig.Token, "err", err)
+		return
+	}
+	latest := p.settings(ctx)
+	if !sameAdmissionSettings(settings, latest) {
+		slog.Info("settings changed during buy admission", "token", sig.Token)
+		return
+	}
+	now := p.currentTime()
+	if err := p.validateBuyAdmission(latest, sig, now); err != nil {
+		slog.Info("buy evidence invalid during admission", "token", sig.Token, "err", err)
+		return
+	}
+	if err := quote.Validate(now, config.NativePriceMaxAge); err != nil {
 		return
 	}
 	quantity := amount * quote.USDPerSOL / sig.Market.PriceUSD
@@ -345,47 +343,39 @@ func (p *Pipeline) executeBuy(ctx context.Context, sig *model.Signal) {
 		Score:       sig.Score,
 		Reason:      strings.Join(sig.Reasons, " | "),
 	}
-	latest := p.settings(ctx)
-	if !sameAdmissionSettings(settings, latest) {
-		slog.Info("settings changed during buy admission; signal must be re-analyzed", "token", sig.Token)
+	if !p.admitBuy(ctx, revision) {
+		slog.Info("buy canceled or risk state changed during admission", "token", sig.Token)
 		return
 	}
-	if err := p.validateBuyAdmission(latest, sig, p.currentTime()); err != nil {
-		slog.Info("buy evidence expired during admission", "token", sig.Token, "err", err)
-		return
-	}
-	if err := quote.Validate(p.currentTime(), config.NativePriceMaxAge); err != nil || ctx.Err() != nil {
-		return
-	}
-	p.approved.Add(1)
 	res, err := p.executor.Buy(ctx, req)
 	if err != nil {
-		p.noteUncertain(req, err)
-		slog.Error("execution failed", "token", sig.Token, "err", err)
-		p.notify(ctx, model.Notification{Kind: "error", Text: "execution failed for " + sig.Token + ": " + err.Error()})
+		if p.noteUncertain(req, err) {
+			p.notify(ctx, reconciliationAlert("buy outcome unknown for "+sig.Token+". Reconcile the submission before any retry.", nil))
+		} else {
+			p.notify(ctx, model.Notification{Kind: "error", Text: "buy failed for " + sig.Token + ". No fill was recorded."})
+		}
 		return
 	}
 	if err := p.validateReceipt(req, res); err != nil {
 		p.unresolved.Store(tradeKey(req.Chain, req.Token), true)
-		p.notify(ctx, model.Notification{Kind: "error", Text: "buy receipt invalid; reconcile before continuing: " + err.Error()})
+		p.notify(ctx, reconciliationAlert("buy receipt invalid for "+sig.Token+". Reconcile before continuing.", nil))
 		return
 	}
 	p.traded.Add(1)
+	tradeRecorded := true
 	if p.ledger != nil {
 		if err := p.ledger.SaveTrade(ctx, settings.ChatID, req, *res); err != nil {
-			p.buyAccountingFailed = true
+			tradeRecorded = false
+			p.buyAccountingFailed.Store(true)
 			slog.Error("buy trade accounting failed; new buys blocked pending reconciliation", "token", sig.Token, "err", err)
 			// Attempt position storage before a slow notifier can delay the
 			// known holding becoming visible to the independent exit monitor.
-			defer p.notify(ctx, model.Notification{
-				Kind: "error", Trade: res,
-				Text: "buy fill confirmed for " + sig.Token + " but trade accounting could not be persisted; all new buys blocked pending reconciliation. Do not restart to clear this state. Fill signature: " + res.Signature,
-			})
+			defer p.notify(ctx, reconciliationAlert("buy fill confirmed for "+sig.Token+" but trade accounting could not be persisted. All new buys blocked pending reconciliation. Do not restart to clear this state. Fill signature: "+res.Signature, res))
 		}
 	}
 	pos, err := positionFromBuy(settings.ChatID, req, res)
 	if err != nil {
-		p.notify(ctx, model.Notification{Kind: "error", Text: "buy accounting unavailable for " + sig.Token + "; review the fill: " + err.Error()})
+		defer p.notify(ctx, reconciliationAlert("buy accounting unavailable for "+sig.Token+". Review the fill and any subsequent sell.", res))
 		if receiptMatches(req, res) == nil {
 			p.flattenUnrecorded(ctx, settings, sig, res)
 		} else {
@@ -402,67 +392,152 @@ func (p *Pipeline) executeBuy(ctx context.Context, sig *model.Signal) {
 	}
 	opened, err := p.positions.OpenPosition(ctx, pos)
 	if err != nil {
+		p.buyAccountingFailed.Store(true)
 		slog.Error("record position after buy", "token", sig.Token, "err", err)
-		p.notify(ctx, model.Notification{Kind: "error", Text: "bought " + sig.Token + " but could not record the position; selling it back: " + err.Error()})
-		p.flattenUnrecorded(ctx, settings, sig, res)
+		p.notify(ctx, reconciliationAlert("buy fill confirmed for "+sig.Token+" but position persistence is uncertain. New buys blocked pending reconciliation. No automatic sell was attempted.", res))
 	} else if !opened {
-		p.notify(ctx, model.Notification{Kind: "error", Text: "bought " + sig.Token + " while a position was already open; exposure may exceed the cap"})
+		p.buyAccountingFailed.Store(true)
+		p.notify(ctx, reconciliationAlert("buy fill confirmed for "+sig.Token+" but a conflicting position already exists. New buys blocked pending reconciliation.", res))
 	}
-	if !p.buyAccountingFailed {
-		p.notify(ctx, model.Notification{Kind: "trade", Signal: sig, Trade: res})
+	if opened && err == nil && tradeRecorded {
+		p.recordedBuys.Add(1)
+		if !p.buyAccountingFailed.Load() {
+			p.notify(ctx, model.Notification{Kind: "trade", Signal: sig, Trade: res})
+		}
 	}
 }
 
-// flattenUnrecorded sells a fill whose position row could not be written.
-// Holding tokens that no exit rule can see is worse than paying a round trip.
-func (p *Pipeline) flattenUnrecorded(ctx context.Context, settings model.Settings, sig *model.Signal, res *model.TradeResult) {
-	key := tradeKey(sig.Chain, sig.Token)
-	if _, pending := p.unresolved.LoadOrStore(key, true); pending {
-		p.notify(ctx, model.Notification{Kind: "error", Text: "unrecorded holding already requires reconciliation; no duplicate sell submitted"})
-		return
+// admitBuy orders local admission against exits without delaying the monitor
+// for a buy's execution. A concurrent exit invalidates the pending decision.
+func (p *Pipeline) admitBuy(ctx context.Context, revision uint64) bool {
+	if !p.exitMu.TryLock() {
+		return false
 	}
+	defer p.exitMu.Unlock()
+	if ctx.Err() != nil || len(p.exiting) != 0 || revision != p.exitRevision.Load() || p.buyAccountingFailed.Load() || p.hasUnresolved() {
+		return false
+	}
+	p.approved.Add(1)
+	return true
+}
+
+func (p *Pipeline) checkBuyRisk(ctx context.Context, settings model.Settings, sig *model.Signal, amount float64) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if p.buyAccountingFailed.Load() {
+		return fmt.Errorf("buy accounting requires reconciliation")
+	}
+	if p.hasUnresolved() {
+		return fmt.Errorf("unresolved execution requires reconciliation")
+	}
+	open, err := p.positions.Positions(ctx, settings.ChatID)
+	if err != nil {
+		return fmt.Errorf("load open positions: %w", err)
+	}
+	realized, err := p.positions.RealizedPnL(ctx, settings.ChatID, p.currentTime().Add(-24*time.Hour))
+	if err != nil {
+		return fmt.Errorf("load daily realized PnL: %w", err)
+	}
+	realized += p.unsavedPnL()
+	return checkBuy(open, realized, amount, sig.Chain, sig.Token, p.cfg.Risk)
+}
+
+// flattenUnrecorded handles a known fill with no usable position basis before
+// any position write. An ambiguous write must never trigger an automatic sell.
+func (p *Pipeline) flattenUnrecorded(ctx context.Context, settings model.Settings, sig *model.Signal, res *model.TradeResult) {
+	if n := p.attemptFlatten(ctx, settings, sig, res); n.Kind != "" {
+		p.notify(ctx, n)
+	}
+}
+
+func (p *Pipeline) attemptFlatten(ctx context.Context, settings model.Settings, sig *model.Signal, res *model.TradeResult) model.Notification {
+	key := tradeKey(sig.Chain, sig.Token)
+	buy := model.TradeRequest{Chain: sig.Chain, Token: sig.Token, Side: model.SideBuy}
+	if p.validateReceipt(buy, res) != nil || !p.liveExecution {
+		// This path has no reliable USD basis. A simulator cannot use the
+		// unusable entry mark to invent a second fill or realized proceeds.
+		p.unresolved.Store(key, true)
+		return reconciliationAlert("unrecorded holding lacks a verified buy receipt for "+sig.Token+". No emergency sell attempted.", res)
+	}
+	p.exitMu.Lock()
+	if p.flattenedBuys[res.Signature] {
+		p.exitMu.Unlock()
+		return model.Notification{}
+	}
+	_, pending := p.unresolved.LoadOrStore(key, true)
+	p.exitMu.Unlock()
+	if pending {
+		return reconciliationAlert("unrecorded holding already requires reconciliation. No duplicate sell submitted for "+sig.Token, nil)
+	}
+	if ctx.Err() != nil || p.executor == nil {
+		return reconciliationAlert("no emergency sell attempted for "+sig.Token+". Reconcile the unrecorded holding.", res)
+	}
+	// As with a monitored exit, fetch the conversion outside the sell lock.
+	// The token hold protects the unrecorded holding throughout this wait.
 	quote, _ := p.nativeQuote(ctx)
+	p.exitMu.Lock()
+	defer p.exitMu.Unlock()
+	if ctx.Err() != nil {
+		return reconciliationAlert("emergency sell canceled for "+sig.Token+". Reconcile the unrecorded holding.", res)
+	}
+	if quote.Validate(p.currentTime(), config.NativePriceMaxAge) != nil {
+		quote = nil
+	}
 	req := model.TradeRequest{
 		Chain:       sig.Chain,
 		Token:       sig.Token,
 		Side:        model.SideSell,
 		AmountToken: res.AmountToken,
-		PriceUSD:    res.PriceUSD,
 		USDQuote:    quote,
 		SlippagePct: settings.SlippagePct,
 		TipSOL:      settings.JitoTipSOL,
 		Reason:      "unrecorded position",
 	}
+	defer p.exitRevision.Add(1)
 	sold, err := p.executor.Sell(ctx, req)
 	if err != nil {
-		p.noteUncertain(req, err)
-		slog.Error("flatten unrecorded position", "token", sig.Token, "err", err)
-		p.notify(ctx, model.Notification{Kind: "error", Text: "could not sell unrecorded " + sig.Token + "; sell it manually: " + err.Error()})
-		return
+		// The hold was installed before the attempt. Keep it even on a
+		// pre-submission failure because this holding has no position row.
+		return reconciliationAlert("no confirmed exit for unrecorded "+sig.Token+". Reconcile the sell attempt and holdings before any retry.", nil)
 	}
 	if err := p.validateReceipt(req, sold); err != nil {
-		p.unresolved.Store(tradeKey(req.Chain, req.Token), true)
-		p.notify(ctx, model.Notification{Kind: "error", Text: "unrecorded flatten receipt invalid for " + sig.Token + "; reconcile before another sell: " + err.Error()})
-		return
+		return reconciliationAlert("unrecorded flatten receipt invalid for "+sig.Token+". Reconcile before another sell.", nil)
 	}
-	if sold.Simulated != res.Simulated {
-		p.notify(ctx, model.Notification{Kind: "error", Text: "flatten receipt execution mode does not match the buy; reconcile holding"})
-		return
+	if p.flattenedBuys == nil {
+		p.flattenedBuys = make(map[string]bool)
 	}
-	p.unresolved.Delete(key)
+	p.flattenedBuys[res.Signature] = true
 	sold.PnLSOL = sold.AmountSOL - res.AmountSOL
+	if !model.Finite(sold.PnLSOL) {
+		p.buyAccountingFailed.Store(true)
+		return reconciliationAlert("emergency sell confirmed for "+sig.Token+" but net PnL is out of range. Reconcile accounting.", sold)
+	}
 	if p.ledger != nil {
 		if err := p.ledger.SaveTrade(ctx, settings.ChatID, req, *sold); err != nil {
+			p.buyAccountingFailed.Store(true)
 			slog.Error("persist unrecorded flatten", "token", sig.Token, "err", err)
 			p.addUnsavedPnL(sold.PnLSOL)
+			return reconciliationAlert("flatten fill confirmed for "+sig.Token+" but trade accounting could not be persisted. Reconcile before enabling new buys.", sold)
 		}
 	}
-	p.notify(ctx, model.Notification{Kind: "trade", Signal: sig, Trade: sold})
+	p.unresolved.Delete(key)
+	return model.Notification{Kind: "trade", Signal: sig, Trade: sold}
 }
 
 func (p *Pipeline) addUnsavedPnL(pnlSOL float64) {
+	// Unknown commit outcomes may already be reflected by the ledger. Preserve
+	// only adverse PnL so this fallback can never manufacture buying headroom.
+	if !model.Finite(pnlSOL) || pnlSOL >= 0 {
+		return
+	}
 	p.pnlMu.Lock()
-	p.unsavedPnLSOL += pnlSOL
+	updated := p.unsavedPnLSOL + pnlSOL
+	if !math.IsInf(updated, -1) {
+		p.unsavedPnLSOL = updated
+	} else {
+		p.unsavedPnLSOL = -math.MaxFloat64
+	}
 	p.pnlMu.Unlock()
 }
 
@@ -493,21 +568,57 @@ func (p *Pipeline) loadWallets(ctx context.Context) ([]string, error) {
 	return wallets, nil
 }
 
+func (p *Pipeline) configuredSettings() model.Settings {
+	s := model.DefaultSettings(p.cfg.TelegramChatID)
+	s.AutoBuyAmount = p.cfg.Trade.AmountSOL
+	s.SlippagePct = p.cfg.Trade.SlippagePct
+	s.JitoTipSOL = p.cfg.Trade.TipSOL
+	s.MinScore = p.cfg.Limits.MinScore
+	s.MinKOLs = p.cfg.Limits.MinKOLs
+	s.MaxTokenAgeMin = p.cfg.Limits.MaxTokenAgeMin
+	return s
+}
+
+// OperatorSettings observes one row without creating it. A missing or unreadable
+// row cannot tell the operator whether an intentional pause is in effect.
+func (p *Pipeline) OperatorSettings(ctx context.Context, chatID int64) (model.OperatorSettings, error) {
+	if p.cfg == nil || chatID <= 0 || chatID != p.cfg.TelegramChatID || ctx == nil || ctx.Err() != nil {
+		return model.OperatorSettings{}, model.ErrUnavailable
+	}
+	var s model.Settings
+	if p.settingsStore == nil {
+		if p.cfg.Postgres.Enabled {
+			return model.OperatorSettings{}, model.ErrUnavailable
+		}
+		s = p.configuredSettings()
+	} else {
+		var err error
+		s, err = p.settingsStore.LookupSettings(ctx, chatID)
+		if err != nil || ctx.Err() != nil || s.ChatID != chatID {
+			return model.OperatorSettings{}, model.ErrUnavailable
+		}
+	}
+	s = p.effectiveThresholds(s)
+	if s.MinKOLs < 1 || s.MaxTokenAgeMin < 1 || (model.AdmissionSettings{Settings: s}).Validate() != nil {
+		return model.OperatorSettings{}, model.ErrUnavailable
+	}
+	return model.OperatorSettings{Effective: s, FromStore: p.settingsStore != nil}, nil
+}
+
 func (p *Pipeline) settings(ctx context.Context) model.Settings {
 	if p.settingsStore == nil {
-		s := model.DefaultSettings(p.cfg.TelegramChatID)
-		s.AutoBuyAmount = p.cfg.Trade.AmountSOL
-		s.SlippagePct = p.cfg.Trade.SlippagePct
-		s.JitoTipSOL = p.cfg.Trade.TipSOL
-		s.MinScore = p.cfg.Limits.MinScore
-		s.MinKOLs = p.cfg.Limits.MinKOLs
-		s.MaxTokenAgeMin = p.cfg.Limits.MaxTokenAgeMin
+		s := p.configuredSettings()
+		if p.cfg.Postgres.Enabled {
+			// A missing configured adapter must not silently switch to
+			// configuration-backed buys. Preserve the monitor's operator ID.
+			s.EngineRunning = false
+		}
 		return s
 	}
 	s, err := p.settingsStore.Settings(ctx, p.cfg.TelegramChatID)
 	if err != nil {
 		// Fail closed: an unreadable settings row must not re-enable buying.
-		slog.Error("load settings; pausing new buys", "err", err)
+		slog.Error("settings unavailable, pausing new buys")
 		s = model.DefaultSettings(p.cfg.TelegramChatID)
 		s.EngineRunning = false
 		return s
@@ -515,35 +626,64 @@ func (p *Pipeline) settings(ctx context.Context) model.Settings {
 	return s
 }
 
+func reconciliationAlert(text string, fill *model.TradeResult) model.Notification {
+	return model.Notification{Kind: "error", ReconciliationRequired: true, Text: text, Trade: fill}
+}
+
 func (p *Pipeline) notify(ctx context.Context, n model.Notification) {
 	if p.notifier == nil {
 		return
 	}
+	// Bound delivery without shortening the execution or accounting context.
+	if p.cfg != nil && p.cfg.APIs.Timeout > 0 {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, p.cfg.APIs.Timeout)
+		defer cancel()
+	}
 	n.At = time.Now().UTC()
 	if err := p.notifier.Notify(ctx, n); err != nil {
-		slog.Warn("notify", "err", err)
+		slog.Warn("notification delivery failed", "kind", n.Kind, "reconciliation_required", n.ReconciliationRequired)
 	}
 }
 
-// Stats reports live telemetry for /status.
-func (p *Pipeline) Stats(ctx context.Context) Stats {
+// ProcessStats includes reconciliation holds without probing either store.
+func (p *Pipeline) ProcessStats() Stats {
 	p.walletsMu.RLock()
 	n := len(p.wallets)
 	p.walletsMu.RUnlock()
 
 	st := Stats{
-		Wallets:  n,
-		Events:   p.events.Load(),
-		Signals:  p.signals.Load(),
-		Approved: p.approved.Load(),
-		Trades:   p.traded.Load(),
-		Uptime:   time.Since(p.started).Round(time.Second),
+		Wallets:        n,
+		Events:         p.events.Load(),
+		Signals:        p.signals.Load(),
+		Approved:       p.approved.Load(),
+		Trades:         p.traded.Load(),
+		Simulated:      !p.liveExecution,
+		RecordedBuys:   p.recordedBuys.Load(),
+		RecordedExits:  p.recordedExits.Load(),
+		AccountingHold: p.buyAccountingFailed.Load(),
+		Uptime:         time.Since(p.started).Round(time.Second),
 	}
+	p.pendingMu.Lock()
+	st.PendingExits = len(p.pendingExits)
+	p.pendingMu.Unlock()
+	p.unresolved.Range(func(_, _ any) bool { st.UnresolvedTokens++; return true })
+	return st
+}
+
+// Stats adds store health probes for /status. A failed ping also has an
+// elapsed time, which must not be displayed as a successful measurement.
+func (p *Pipeline) Stats(ctx context.Context) Stats {
+	st := p.ProcessStats()
 	if p.state != nil {
-		st.RedisPing, _ = p.state.Ping(ctx)
+		if elapsed, err := p.state.Ping(ctx); err == nil {
+			st.RedisPing = elapsed
+		}
 	}
 	if p.pg != nil {
-		st.PostgresPing, _ = p.pg.Ping(ctx)
+		if elapsed, err := p.pg.Ping(ctx); err == nil {
+			st.PostgresPing = elapsed
+		}
 	}
 	return st
 }

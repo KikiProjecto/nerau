@@ -1,0 +1,13 @@
+test_counts_and_order_match_the_declaration_index (__main__.CurrentChecks.test_counts_and_order_match_the_declaration_index) ... ok
+test_history_cannot_consume_a_paper_or_child_gap (__main__.CurrentChecks.test_history_cannot_consume_a_paper_or_child_gap) ... ok
+test_later_results_do_not_change_the_historical_gap_list (__main__.CurrentChecks.test_later_results_do_not_change_the_historical_gap_list) ... ok
+test_missing_race_or_prior_credit_cannot_consume_a_gap (__main__.CurrentChecks.test_missing_race_or_prior_credit_cannot_consume_a_gap) ... ok
+test_missing_skipped_duplicate_and_misattributed_events (__main__.CurrentChecks.test_missing_skipped_duplicate_and_misattributed_events) ... ok
+test_receipt_identity_exit_and_resources (__main__.CurrentChecks.test_receipt_identity_exit_and_resources) ... ok
+test_sequence_stops_on_overlapping_mode_clocks (__main__.CurrentChecks.test_sequence_stops_on_overlapping_mode_clocks) ... ok
+test_stream_line_references_and_unchanged_remaining_rows (__main__.CurrentChecks.test_stream_line_references_and_unchanged_remaining_rows) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.057s
+
+OK

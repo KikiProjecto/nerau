@@ -1,0 +1,9 @@
+{
+  "scope": "market-before-scope.json",
+  "run": "before-market",
+  "start_utc": "2026-12-14T23:47:16.796323+00:00",
+  "end_utc": "2026-12-14T23:47:20.267073+00:00",
+  "exit": 1,
+  "stdout_sha256": "6305bb54bd3cbfad2d45ce71953bdd8c68500ea5622e7314628e8a1f55d7a737",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,9 @@
+{
+  "scope": "position-scope.json",
+  "run": "position-race",
+  "start_utc": "2026-12-15T00:07:55.051052+00:00",
+  "end_utc": "2026-12-15T00:08:00.113343+00:00",
+  "exit": 0,
+  "stdout_sha256": "bbc57cd47ea2d8f0202ab97abef6024df5b1d748e12bcb586556b9a2e0053b5f",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

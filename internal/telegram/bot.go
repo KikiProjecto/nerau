@@ -5,12 +5,15 @@ package telegram
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"html"
 	"log/slog"
+	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/PaulSonOfLars/gotgbot/v2"
@@ -27,19 +30,14 @@ import (
 // StatsProvider is satisfied by the pipeline.
 type StatsProvider interface {
 	Stats(ctx context.Context) Stats
+	ProcessStats() Stats
+	OperatorSettings(context.Context, int64) (model.OperatorSettings, error)
+	// Only live configuration returns a nil snapshot without an error.
+	SimulatedPortfolio(context.Context, int64) (*model.SimulatedPortfolio, error)
 }
 
-// Stats mirrors the pipeline's telemetry shape.
-type Stats struct {
-	Wallets      int           `json:"wallets"`
-	RedisPing    time.Duration `json:"redis_ping"`
-	PostgresPing time.Duration `json:"postgres_ping"`
-	Events       uint64        `json:"events"`
-	Signals      uint64        `json:"signals"`
-	Approved     uint64        `json:"approved"`
-	Trades       uint64        `json:"trades"`
-	Uptime       time.Duration `json:"uptime"`
-}
+// Stats is shared with the pipeline so a new hold cannot get lost in an adapter.
+type Stats = model.PipelineStats
 
 type settingsStore interface {
 	UpdateSetting(context.Context, int64, model.SettingUpdate) (model.Settings, error)
@@ -61,8 +59,7 @@ type Bot struct {
 	runCtx        context.Context
 	runStartedAt  time.Time
 	delivery      *researchDelivery
-	bot           *gotgbot.Bot
-	updater       *ext.Updater
+	bot           atomic.Pointer[gotgbot.Bot]
 }
 
 // New builds the controller. A StatsProvider adapter is passed in so this
@@ -111,6 +108,12 @@ func pollingGetUpdatesOpts() *gotgbot.GetUpdatesOpts {
 
 // Run starts long polling and blocks until the context is cancelled.
 func (b *Bot) Run(ctx context.Context) error {
+	if ctx == nil {
+		return errors.New("telegram context is nil")
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	if b.researchOnly && b.chatID <= 0 {
 		return fmt.Errorf("TELEGRAM_ADMIN_CHAT_ID not set: research bot is disabled")
 	}
@@ -124,9 +127,12 @@ func (b *Bot) Run(ctx context.Context) error {
 		if b.researchOnly {
 			return fmt.Errorf("telegram research bot initialization failed")
 		}
-		return fmt.Errorf("telegram new bot: %w", err)
+		return errors.New("telegram bot initialization failed")
 	}
-	b.bot = bot
+	return b.poll(ctx, bot)
+}
+
+func (b *Bot) poll(ctx context.Context, bot *gotgbot.Bot) error {
 	logger := b.logger()
 	runCtx, cancelRun := b.startRunContext(ctx)
 	defer cancelRun()
@@ -148,7 +154,7 @@ func (b *Bot) Run(ctx context.Context) error {
 		},
 		MaxRoutines: ext.DefaultMaxRoutines,
 	})
-	b.updater = ext.NewUpdater(dispatcher, &ext.UpdaterOpts{Logger: logger})
+	updater := ext.NewUpdater(newJoiningDispatcher(dispatcher), &ext.UpdaterOpts{Logger: logger})
 
 	type command struct {
 		cmd string
@@ -185,22 +191,49 @@ func (b *Bot) Run(ctx context.Context) error {
 	}
 
 	logger.Info("telegram bot polling", "username", bot.Username)
-	err = runPollingLifecycle(runCtx,
+	defer b.bot.Store(nil)
+	err := runPollingLifecycle(runCtx,
 		func() error {
-			return b.updater.StartPolling(bot, &ext.PollingOpts{
+			if err := updater.StartPolling(bot, &ext.PollingOpts{
 				DropPendingUpdates: !b.researchOnly,
 				GetUpdatesOpts:     pollingGetUpdatesOpts(),
-			})
+			}); err != nil {
+				return err
+			}
+			b.bot.Store(bot)
+			return nil
 		},
-		b.updater.Stop,
+		updater.Stop,
 	)
 	if err != nil && err != ctx.Err() {
 		if b.researchOnly {
 			return fmt.Errorf("telegram research polling failed")
 		}
-		return fmt.Errorf("telegram polling: %w", err)
+		return errors.New("telegram polling failed")
 	}
 	return ctx.Err()
+}
+
+// Each updater owns exactly one polling bot. Its Stop closes the update
+// channel before stopping the dispatcher. Wait for the receiving loop to
+// finish registering handlers before the dispatcher waits for them.
+type joiningDispatcher struct {
+	dispatcher ext.UpdateDispatcher
+	done       chan struct{}
+}
+
+func newJoiningDispatcher(d ext.UpdateDispatcher) *joiningDispatcher {
+	return &joiningDispatcher{dispatcher: d, done: make(chan struct{})}
+}
+
+func (d *joiningDispatcher) Start(bot *gotgbot.Bot, updates <-chan json.RawMessage) {
+	defer close(d.done)
+	d.dispatcher.Start(bot, updates)
+}
+
+func (d *joiningDispatcher) Stop() {
+	<-d.done
+	d.dispatcher.Stop()
 }
 
 // runPollingLifecycle starts polling, waits for cancellation, then stops the
@@ -228,36 +261,51 @@ func runPollingLifecycle(ctx context.Context, start, stop func() error) error {
 
 // Notify implements the pipeline's notifier.
 func (b *Bot) Notify(ctx context.Context, n model.Notification) error {
-	if !b.Enabled() || b.bot == nil {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	bot := b.bot.Load()
+	if !b.Enabled() {
 		b.logger().Info("notification", "kind", n.Kind, "text", n.Text)
 		return nil
 	}
+	if bot == nil {
+		return errors.New("telegram notification client unavailable")
+	}
 	chatID := b.chatID
-	if chatID == 0 {
+	if chatID <= 0 {
 		return fmt.Errorf("TELEGRAM_ADMIN_CHAT_ID not set")
 	}
 	// A closed position gets a card; if rendering or upload fails the text
 	// notification below still reaches the operator.
-	if n.Kind == "exit" && n.Trade != nil && n.Position != nil {
-		if err := b.sendPnLCard(chatID, n); err == nil {
+	if n.Kind == "exit" && !n.ReconciliationRequired && n.Trade != nil && n.Position != nil {
+		if err := sendPnLCard(ctx, bot, chatID, n); err == nil {
 			return nil
-		} else {
-			b.logger().Warn("send pnl card", "err", err)
 		}
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		b.logger().Warn("telegram PnL card failed, sending text")
 	}
-	_, err := b.bot.SendMessage(chatID, render(n), &gotgbot.SendMessageOpts{
+	_, err := bot.SendMessageWithContext(ctx, chatID, render(n), &gotgbot.SendMessageOpts{
 		ParseMode:          "HTML",
 		LinkPreviewOptions: &gotgbot.LinkPreviewOptions{IsDisabled: true},
 	})
-	return err
+	if err != nil {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		return errors.New("telegram notification delivery failed")
+	}
+	return nil
 }
 
-func (b *Bot) sendPnLCard(chatID int64, n model.Notification) error {
+func sendPnLCard(ctx context.Context, bot *gotgbot.Bot, chatID int64, n model.Notification) error {
 	card, err := pnlrender.PnLCard(pnlCardData(n))
 	if err != nil {
 		return err
 	}
-	_, err = b.bot.SendPhoto(chatID, &gotgbot.FileReader{Name: "pnl.png", Data: bytes.NewReader(card)}, &gotgbot.SendPhotoOpts{
+	_, err = bot.SendPhotoWithContext(ctx, chatID, &gotgbot.FileReader{Name: "pnl.png", Data: bytes.NewReader(card)}, &gotgbot.SendPhotoOpts{
 		Caption:   render(n),
 		ParseMode: "HTML",
 	})
@@ -295,6 +343,18 @@ func pnlCardData(n model.Notification) pnlrender.PnLData {
 
 func render(n model.Notification) string {
 	t := n.Trade
+	if n.Kind == "error" || n.ReconciliationRequired {
+		heading := "WARNING"
+		// Errors carrying a fill always need review, including older alerts
+		// that predate the explicit flag for submissions without receipts.
+		if n.ReconciliationRequired || t != nil {
+			heading = "RECONCILIATION REQUIRED"
+		}
+		if t != nil && t.Simulated {
+			heading += " SIMULATED"
+		}
+		return fmt.Sprintf("<b>%s</b>\n%s", heading, html.EscapeString(n.Text))
+	}
 	if t != nil && n.Signal != nil {
 		s := n.Signal
 		return fmt.Sprintf(
@@ -341,14 +401,7 @@ func short(s string) string {
 // ---------------------------------------------------------------------------
 
 func (b *Bot) onStart(bot *gotgbot.Bot, ctx *ext.Context) error {
-	st := b.pipeline.Stats(context.Background())
-	s := b.settings(context.Background(), ctx.EffectiveChat.Id)
-	text := fmt.Sprintf(
-		"<b>nerau</b> — meme coin sniper\n\nEngine: <b>%s</b>\nWallet: %d KOLs tracked\nAuto-buy: <b>%.3f SOL</b> @ %.1f%% slippage (tip %.4f)\nMin score: <b>%d</b>\n\n/status /settings /positions /pnl /pause /resume /kol_manage",
-		onOff(s.EngineRunning), st.Wallets, s.AutoBuyAmount, s.SlippagePct, s.JitoTipSOL, s.MinScore,
-	)
-	_, err := ctx.EffectiveMessage.Reply(bot, text, &gotgbot.SendMessageOpts{ParseMode: "HTML"})
-	return err
+	return b.operatorReply(bot, ctx, "start")
 }
 
 func (b *Bot) onResearchStart(bot *gotgbot.Bot, ctx *ext.Context) error {
@@ -462,14 +515,23 @@ func (b *Bot) sendResearchMessage(ctx context.Context, bot *gotgbot.Bot, message
 }
 
 func (b *Bot) onStatus(bot *gotgbot.Bot, ctx *ext.Context) error {
-	st := b.pipeline.Stats(context.Background())
-	text := fmt.Sprintf(
-		"<b>live status</b>\nUptime: %s\nKOL wallets: <b>%d</b>\nRedis ping: %s\nPostgres ping: %s\n\nEvents in: %d\nSignals scored: %d\nApproved: %d\nTrades: %d",
-		st.Uptime, st.Wallets, ping(st.RedisPing), ping(st.PostgresPing),
-		st.Events, st.Signals, st.Approved, st.Trades,
-	)
-	_, err := ctx.EffectiveMessage.Reply(bot, text, &gotgbot.SendMessageOpts{ParseMode: "HTML"})
-	return err
+	return b.operatorReply(bot, ctx, "status")
+}
+
+func executionStatus(st Stats) string {
+	mode := "Live configuration (Jupiter V1 signing refused)"
+	if st.Simulated {
+		mode = "SIMULATED (in memory)"
+	}
+	hold := "no"
+	if st.AccountingHold {
+		hold = "yes"
+	}
+	text := fmt.Sprintf("%s\nPending position exits: %d\nUnresolved tokens: %d\nAccounting hold: %s", mode, st.PendingExits, st.UnresolvedTokens, hold)
+	if st.AccountingHold || st.UnresolvedTokens > 0 {
+		text += "\n<b>New buys blocked pending reconciliation.</b> Resuming or restarting cannot reconcile a fill."
+	}
+	return text
 }
 
 func ping(d time.Duration) string {
@@ -479,21 +541,46 @@ func ping(d time.Duration) string {
 	return d.Round(time.Microsecond).String()
 }
 
-func (b *Bot) onPositions(bot *gotgbot.Bot, ctx *ext.Context) error {
-	if b.pg == nil {
-		_, err := ctx.EffectiveMessage.Reply(bot, "POSTGRES_ENABLED=false: positions are not persisted.", nil)
-		return err
+func (b *Bot) operatorPortfolio(chatID int64) (*model.SimulatedPortfolio, error) {
+	if b.pipeline == nil || chatID <= 0 || chatID != b.chatID {
+		return nil, model.ErrUnavailable
 	}
-	positions, err := b.pg.Positions(context.Background(), ctx.EffectiveChat.Id)
-	if err != nil {
-		return err
+	return b.pipeline.SimulatedPortfolio(b.handlerContext(), chatID)
+}
+
+func simulationHeading(view *model.SimulatedPortfolio) string {
+	text := "<b>SIMULATED</b> · This process only\n"
+	if view.ReconciliationRequired {
+		text += "Reconciliation required. Recorded totals may be incomplete.\n"
+	}
+	return text
+}
+
+func (b *Bot) onPositions(bot *gotgbot.Bot, ctx *ext.Context) error {
+	view, err := b.operatorPortfolio(ctx.EffectiveChat.Id)
+	const unavailable = "Position ledger unavailable. Check /status."
+	if err != nil || (view == nil && b.pg == nil) {
+		_, replyErr := ctx.EffectiveMessage.Reply(bot, unavailable, nil)
+		return replyErr
+	}
+	var positions []model.Position
+	var sb strings.Builder
+	if view != nil {
+		sb.WriteString(simulationHeading(view))
+		positions = view.Open
+	} else {
+		positions, err = b.pg.Positions(b.handlerContext(), ctx.EffectiveChat.Id)
+		if err != nil {
+			_, replyErr := ctx.EffectiveMessage.Reply(bot, unavailable, nil)
+			return replyErr
+		}
+		sb.WriteString("<b>Persisted positions</b>\n")
 	}
 	if len(positions) == 0 {
-		_, err = ctx.EffectiveMessage.Reply(bot, "No open positions.", nil)
-		return err
+		sb.WriteString("No open positions recorded.")
+	} else {
+		fmt.Fprintf(&sb, "<b>Open positions: %d</b>", len(positions))
 	}
-	var sb strings.Builder
-	fmt.Fprintf(&sb, "<b>%d open positions</b>", len(positions))
 	for _, pos := range positions {
 		entry := "unavailable (review legacy accounting)"
 		if pos.PriceBasisKnown() {
@@ -508,16 +595,24 @@ func (b *Bot) onPositions(bot *gotgbot.Bot, ctx *ext.Context) error {
 }
 
 func (b *Bot) onPnL(bot *gotgbot.Bot, ctx *ext.Context) error {
-	if b.pg == nil {
-		_, err := ctx.EffectiveMessage.Reply(bot, "POSTGRES_ENABLED=false: PnL is not persisted.", nil)
+	view, err := b.operatorPortfolio(ctx.EffectiveChat.Id)
+	if err != nil || (view == nil && b.pg == nil) {
+		_, err := ctx.EffectiveMessage.Reply(bot, "PnL unavailable. Check /status.", nil)
 		return err
 	}
-	p, err := b.pg.PnL(context.Background(), ctx.EffectiveChat.Id)
-	if err != nil {
+	if view != nil {
+		text := fmt.Sprintf("%sClosed positions: %d\nOpen positions: %d\nRealized PnL: <b>%+.4f SOL</b>\nExcludes open positions, fees, slippage and rent.",
+			simulationHeading(view), view.Closed, len(view.Open), view.RealizedPnLSOL)
+		_, err := ctx.EffectiveMessage.Reply(bot, text, &gotgbot.SendMessageOpts{ParseMode: "HTML"})
 		return err
+	}
+	p, err := b.pg.PnL(b.handlerContext(), ctx.EffectiveChat.Id)
+	if err != nil {
+		_, replyErr := ctx.EffectiveMessage.Reply(bot, "PnL unavailable. Check /status.", nil)
+		return replyErr
 	}
 	text := fmt.Sprintf(
-		"<b>PnL</b>\nBuys: %d (%.4f SOL)\nSells: %d (%.4f SOL)\nNet: <b>%+.4f SOL</b>",
+		"<b>Persisted trade history</b>\nBuys: %d (%.4f SOL)\nSells: %d (%.4f SOL)\nNet cash flow: <b>%+.4f SOL</b>",
 		p.Buys, p.SpentSOL, p.Sells, p.BackSOL, p.NetSOL,
 	)
 	_, err = ctx.EffectiveMessage.Reply(bot, text, &gotgbot.SendMessageOpts{ParseMode: "HTML"})
@@ -540,7 +635,7 @@ func (b *Bot) setEngineRunning(bot *gotgbot.Bot, ctx *ext.Context, running bool)
 		_, err := ctx.EffectiveMessage.Reply(bot, "POSTGRES_ENABLED=false: settings are read-only.", nil)
 		return err
 	}
-	_, err := b.settingsStore.UpdateSetting(context.Background(), chatID, model.SettingUpdate{
+	_, err := b.settingsStore.UpdateSetting(b.handlerContext(), chatID, model.SettingUpdate{
 		Field:   model.SettingEngineRunning,
 		Running: running,
 	})
@@ -550,26 +645,110 @@ func (b *Bot) setEngineRunning(bot *gotgbot.Bot, ctx *ext.Context, running bool)
 	}
 	text := "Engine paused. New buys are disabled; open positions are still managed by the exit loop."
 	if running {
-		text = "Engine resumed. New buys are enabled."
+		text = "Engine resumed. Risk checks and reconciliation holds still apply. Check /status for pending exits and holds."
 	}
 	_, err = ctx.EffectiveMessage.Reply(bot, text, nil)
 	return err
 }
 
 func (b *Bot) onSettings(bot *gotgbot.Bot, ctx *ext.Context) error {
-	s := b.settings(context.Background(), ctx.EffectiveChat.Id)
-	_, err := ctx.EffectiveMessage.Reply(bot, settingsText(s), &gotgbot.SendMessageOpts{
-		ParseMode:   "HTML",
-		ReplyMarkup: settingsKeyboard(s),
-	})
-	return err
+	return b.operatorReply(bot, ctx, "settings")
 }
 
-func settingsText(s model.Settings) string {
+// All three display commands use the pipeline's view. Only /status probes
+// store health. Neither a successful ping nor a running setting clears a hold.
+func (b *Bot) operatorReply(bot *gotgbot.Bot, ctx *ext.Context, command string) error {
+	request := b.handlerContext()
+	if err := request.Err(); err != nil {
+		return err
+	}
+	chatID := ctx.EffectiveChat.Id
+	if b.pipeline == nil || chatID <= 0 || chatID != b.chatID || b.researchOnly {
+		return b.reply(bot, ctx, "Operator status unavailable.")
+	}
+	var st Stats
+	if command == "status" {
+		st = b.pipeline.Stats(request)
+	} else {
+		st = b.pipeline.ProcessStats()
+	}
+	view, err := b.pipeline.OperatorSettings(request, chatID)
+	if request.Err() != nil {
+		return request.Err()
+	}
+	s := view.Effective
+	available := err == nil && s.ChatID == chatID
+	writable := available && view.FromStore && b.settingsStore != nil
+	settings := "Engine setting: <b>unavailable</b>\nBuy admission requires valid settings. Check /settings again."
+	if available {
+		origin := "configuration (read-only)"
+		if view.FromStore {
+			origin = "PostgreSQL"
+			if !writable {
+				origin += " (read-only)"
+			}
+		}
+		settings = fmt.Sprintf("Settings source: %s\nEngine setting: <b>%s</b>", origin, onOff(s.EngineRunning))
+		if !s.EngineRunning {
+			settings += "\nNew buys paused. The pause does not disable exit monitoring."
+		}
+		if command != "status" {
+			settings += "\n" + settingsValues(s)
+		}
+	}
+	opts := &gotgbot.SendMessageOpts{ParseMode: "HTML", ReplyParameters: &gotgbot.ReplyParameters{MessageId: ctx.EffectiveMessage.MessageId}}
+	text := settings + "\n\n" + executionStatus(st)
+	switch command {
+	case "start":
+		text = fmt.Sprintf("<b>nerau</b>\n%s\nKOL wallets: <b>%d</b>\n\n/status /settings /positions /pnl /kol_manage", text, st.Wallets)
+		if writable {
+			text += " /pause /resume"
+		}
+	case "settings":
+		text = "<b>Effective settings</b>\n" + text
+		if writable {
+			text += "\n\nTap a value to apply it."
+			opts.ReplyMarkup = settingsKeyboard(s)
+		}
+	case "status":
+		text = fmt.Sprintf(
+			"<b>Process status</b>\n%s\nUptime: %s\nKOL wallets: <b>%d</b>\nRedis ping: %s\nPostgres ping: %s\n\nEvents: %d\nSignals: %d\nBuys admitted: %d\nValid buy receipts: %d\nEntries recorded: %d\nPosition exits recorded: %d",
+			text, st.Uptime, st.Wallets, ping(st.RedisPing), ping(st.PostgresPing),
+			st.Events, st.Signals, st.Approved, st.Trades, st.RecordedBuys, st.RecordedExits,
+		)
+	}
+	_, err = bot.SendMessageWithContext(request, chatID, text, opts)
+	if err != nil {
+		return errors.New("telegram operator reply failed")
+	}
+	return nil
+}
+
+// Keep familiar minimum decimal places without rounding small amounts to zero.
+func settingNumber(v float64, places int) string {
+	text := strconv.FormatFloat(v, 'f', -1, 64)
+	_, fraction, _ := strings.Cut(text, ".")
+	if len(fraction) < places {
+		return strconv.FormatFloat(v, 'f', places, 64)
+	}
+	return text
+}
+
+func settingsValues(s model.Settings) string {
 	return fmt.Sprintf(
-		"<b>settings</b>\nEngine: <b>%s</b>\nAuto-buy: <b>%.3f SOL</b>\nSlippage: <b>%.0f%%</b>\nJito tip: <b>%.4f SOL</b>\nMin score: <b>%d</b>\n\nTap a value to apply it.",
-		onOff(s.EngineRunning), s.AutoBuyAmount, s.SlippagePct, s.JitoTipSOL, s.MinScore,
+		"Auto-buy: <b>%s SOL</b>\nSlippage: <b>%s%%</b>\nJito tip: <b>%s SOL</b>\nMin score: <b>%d</b>\nMin KOLs: <b>%d</b>\nMax token age: <b>%d min</b>",
+		settingNumber(s.AutoBuyAmount, 3), settingNumber(s.SlippagePct, 0), settingNumber(s.JitoTipSOL, 4), s.MinScore, s.MinKOLs, s.MaxTokenAgeMin,
 	)
+}
+
+// The callback reports the row returned by the update. Do not issue a second
+// read that could attribute a concurrent operator's change to this action.
+func settingsText(s model.Settings) string {
+	text := fmt.Sprintf("<b>Stored settings</b>\nEngine: <b>%s</b>\n%s", onOff(s.EngineRunning), settingsValues(s))
+	if s.MinScore == 0 || s.MinKOLs == 0 || s.MaxTokenAgeMin == 0 {
+		text += "\nZero score, KOL or age limits inherit configuration. See /settings."
+	}
+	return text + "\n\nTap a value to apply it."
 }
 
 func settingsKeyboard(s model.Settings) gotgbot.InlineKeyboardMarkup {
@@ -618,7 +797,7 @@ func (b *Bot) onSettingButton(bot *gotgbot.Bot, ctx *ext.Context) error {
 		_, err := cq.Answer(bot, &gotgbot.AnswerCallbackQueryOpts{Text: "settings are read-only"})
 		return err
 	}
-	s, err := b.settingsStore.UpdateSetting(context.Background(), chatID, update)
+	s, err := b.settingsStore.UpdateSetting(b.handlerContext(), chatID, update)
 	if err != nil {
 		_, answerErr := cq.Answer(bot, &gotgbot.AnswerCallbackQueryOpts{Text: "Cannot update settings"})
 		return errors.Join(err, answerErr)
@@ -634,7 +813,7 @@ func (b *Bot) onSettingButton(bot *gotgbot.Bot, ctx *ext.Context) error {
 
 func (b *Bot) onKOLManage(bot *gotgbot.Bot, ctx *ext.Context) error {
 	args := ctx.Args()
-	state := context.Background()
+	state := b.handlerContext()
 
 	if len(args) == 0 || args[0] == "list" {
 		wallets, err := b.state.Wallets(state)
@@ -752,18 +931,6 @@ func (b *Bot) authorize(chatID int64, chatType string) error {
 		return nil
 	}
 	return fmt.Errorf("not authorized")
-}
-
-func (b *Bot) settings(ctx context.Context, chatID int64) model.Settings {
-	if b.pg == nil {
-		return model.DefaultSettings(chatID)
-	}
-	s, err := b.pg.Settings(ctx, chatID)
-	if err != nil {
-		b.logger().Warn("telegram load settings", "err", err)
-		return model.DefaultSettings(chatID)
-	}
-	return s
 }
 
 func onOff(v bool) string {

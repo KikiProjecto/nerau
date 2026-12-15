@@ -7,6 +7,7 @@ import (
 	"reflect"
 	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"nerau/internal/config"
@@ -14,6 +15,29 @@ import (
 	"nerau/internal/model"
 	"nerau/internal/source"
 )
+
+func TestSocketlessHarnessApprovedSyntheticLifecycle(t *testing.T) {
+	effects := &harnessEffects{}
+	transport := http.DefaultTransport
+	http.DefaultTransport = effects
+	t.Cleanup(func() { http.DefaultTransport = transport })
+	synctest.Test(t, func(t *testing.T) {
+		got, err := RunOfflineSelfTest(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := OfflineSelfTestReport{Events: 10, Signals: 3, Approved: 1, Trades: 1, Score: 100,
+			RealizedPnLSOL: 0.1, BuyRequests: 1, SellRequests: 1, OpenPositions: 0,
+			ExitReason: "take profit", ExecutionMode: "simulated", MissingTaxHeld: true, PausedBuyHeld: true}
+		if got != want {
+			t.Fatalf("unexpected synthetic trace: %+v", got)
+		}
+	})
+	if calls := effects.http.Load(); calls != 0 {
+		t.Fatalf("attempted %d outbound HTTP requests", calls)
+	}
+	t.Log("SYNTHETIC_SOCKETLESS_PIPELINE_APPROVAL events=10 signals=3 duplicate=1 missing_tax_held=1 paused_buy_held=1 buy=1 sell=1 recorded_entries=1 recorded_exits=1 notify=2 native_quote=2 default_http=0 joined=true")
+}
 
 func TestSocketlessHarnessRefusalHasZeroSideEffects(t *testing.T) {
 	cfg := &config.Config{
@@ -95,7 +119,7 @@ func TestSocketlessHarnessRefusalHasZeroSideEffects(t *testing.T) {
 	if !reflect.DeepEqual(unavailable, map[string]bool{"market": true, "security": true, "holders": true, "virality": true}) || pillars.market.Load() != 1 || pillars.security.Load() != 1 || pillars.holders.Load() != 1 || pillars.virality.Load() != 1 {
 		t.Fatal("four unavailable pillars did not each run exactly once")
 	}
-	if effects.buy.Load() != 0 || effects.sell.Load() != 0 || effects.notify.Load() != 0 || effects.native.Load() != 0 || effects.http.Load() != 0 || positions.writes.Load() != 0 || len(memory.open) != 0 || len(memory.closed) != 0 || pipeline.unsavedPnL() != 0 || pipeline.buyAccountingFailed || len(pipeline.soldPositions) != 0 || pipeline.hasUnresolved() {
+	if effects.buy.Load() != 0 || effects.sell.Load() != 0 || effects.notify.Load() != 0 || effects.native.Load() != 0 || effects.http.Load() != 0 || positions.writes.Load() != 0 || len(memory.open) != 0 || len(memory.closed) != 0 || pipeline.unsavedPnL() != 0 || pipeline.buyAccountingFailed.Load() || len(pipeline.soldPositions) != 0 || pipeline.hasUnresolved() {
 		t.Fatal("rejected signal caused execution, accounting, notification, or outbound effects")
 	}
 	t.Log("SYNTHETIC_SOCKETLESS_PIPELINE_REJECTION events=4 signals=1 approved=0 trades=0 cached_rejected=1 pillar_calls=1,1,1,1 buy=0 sell=0 position_writes=0 notify=0 native_quote=0 default_http=0 joined=true")

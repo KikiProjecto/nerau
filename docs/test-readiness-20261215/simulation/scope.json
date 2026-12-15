@@ -1,0 +1,119 @@
+{
+  "task": "WP00 task 01 and scenario C11. Compare 37 fixed examples under two proposals, 16 ordered requests and 125 repeated replies. No G03 descriptor, digest or approval.",
+  "head": "be4582d3589692989b5e17496e05db65007d41fb",
+  "frozen_at_utc": "2026-12-15T05:21:02.952421+00:00",
+  "source_refs_sha256": {
+    "docs/next-phases-20261215/acceptance.json": "47bc370bfa94b7899ccc3b4fa4c3d7fa3db065fa870b4be333135e06153b93e1",
+    "docs/evidence/application-20261215/source.sha256": "4d45660174a478f1f121d34aca61ed33cc9c329942993904cfc182974ede5700",
+    "docs/semantic-route-contract-20261127.md": "f1ce35baf066aae33415d4c7271b1dda3565b7b44a5b498e2ff454641f4e6447",
+    "internal/model/simulation.go": "e790db2e6f2183415c94ca48a416ae3421f681b445f8213555733570dcaf2438",
+    "internal/exec/journal_stage.go": "949e45d8551f45784d4e3ee38a085c358f1eae05bdfe3cf655f27f3fa4063ae4"
+  },
+  "rows": [
+    {
+      "ordinal": 44,
+      "row_key": "named_record_rows:SimulationCoverageV2",
+      "row_sha256": "9c773146653c6e39a9bafcea6491778962004ab66c202b526b3b27716f6a92bc",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW"
+    },
+    {
+      "ordinal": 79,
+      "row_key": "mandatory_case_rows:S01",
+      "row_sha256": "1e64eafe64dc530c0eff743bbb609182cb718a4a710f7a4957445ae680f01e6e",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW"
+    },
+    {
+      "ordinal": 80,
+      "row_key": "mandatory_case_rows:S02",
+      "row_sha256": "715df27ee8a4986f97181d61ca02dfbd8222abd5720787e60fd5f8a25eebb35e",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW"
+    },
+    {
+      "ordinal": 81,
+      "row_key": "mandatory_case_rows:S03",
+      "row_sha256": "ed0899ce493da0da345dd017e171ee240cfe7b37fe1c0ff34fcabb39ec9b5a25",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW"
+    },
+    {
+      "ordinal": 82,
+      "row_key": "mandatory_case_rows:S04",
+      "row_sha256": "a00958af9e2d2dcaabd1e4ad88ece86d76606ad7dd0c0bfd3607bdc287358f3a",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW"
+    }
+  ],
+  "inputs_sha256": {
+    "cases.json": "f0cafd902f8f74f4ab6a4cd0d30536ff4b397811209a29fd551d2b713c3be84d",
+    "probe.py": "e9098323ffef0a6915c3ddce7abd6c54350871bef3390ce1dc7163d8714b5561",
+    "test_probe.py": "4b84d3a9178e020c6ae3e0e869fb7cbef4b69b10f6cbf070cd62519335a567d7"
+  },
+  "tools_sha256": {
+    "/usr/bin/env": "9eb348120d7d8b0483606800bca91fb5bb00321b77ead088cbc93a88163cdcff",
+    "/usr/bin/timeout": "3b5a0cab7f2db7bd4afbbfe94bd40899d29e34cddbf383bd6bfb2e19a368d31d",
+    "/usr/bin/bwrap": "33516b9cd1fa6432307ad71f23765fa30604b0a8d769dac0d2ba054e85aeec83",
+    "/usr/bin/python3": "2f02aa4f93265e0ad19d8ffaaef9703d515921c14474a451b8e2d83c583ca233"
+  },
+  "cwd": "repository root",
+  "argv": [
+    "/usr/bin/env",
+    "-i",
+    "/usr/bin/timeout",
+    "--kill-after=2s",
+    "15s",
+    "/usr/bin/bwrap",
+    "--unshare-user",
+    "--unshare-ipc",
+    "--unshare-pid",
+    "--unshare-uts",
+    "--unshare-net",
+    "--disable-userns",
+    "--new-session",
+    "--die-with-parent",
+    "--cap-drop",
+    "ALL",
+    "--ro-bind",
+    "/usr",
+    "/usr",
+    "--symlink",
+    "usr/lib",
+    "/lib",
+    "--symlink",
+    "usr/lib",
+    "/lib64",
+    "--dev",
+    "/dev",
+    "--ro-bind",
+    "docs/test-readiness-20261215/simulation",
+    "/examples",
+    "--chdir",
+    "/examples",
+    "--clearenv",
+    "/usr/bin/python3",
+    "-B",
+    "-S",
+    "test_probe.py",
+    "-v"
+  ],
+  "expected": {
+    "names": [
+      "test_every_baseline_evidence_field_is_needed",
+      "test_literal_examples",
+      "test_malformed_examples",
+      "test_message_and_request_indexes_differ",
+      "test_missing_state_cannot_hide_another_contradiction",
+      "test_no_implicit_zero_profile",
+      "test_occurrence_bijection",
+      "test_symbolic_examples_unchanged",
+      "test_two_key_requests",
+      "test_unbound_values_cannot_supply_identity"
+    ],
+    "exit": 0,
+    "stdout_bytes": 0,
+    "skips": 0,
+    "stderr": "unittest verbose results only"
+  },
+  "boundary": "Independent examples for the requested readiness analysis. Local user, read-only inputs, new network namespace, no bytecode cache or service access. No live wallets, Go or G01 commands, provider, database, process restart or spending. Save output once and stop on a mismatch. No production or ledger disposition.",
+  "output": [
+    "results.txt",
+    "receipt.json"
+  ]
+}

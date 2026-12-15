@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"time"
 
 	"nerau/internal/config"
@@ -13,11 +14,13 @@ import (
 
 func tradeKey(chain model.Chain, token string) string { return string(chain) + ":" + token }
 
-func (p *Pipeline) noteUncertain(req model.TradeRequest, err error) {
+func (p *Pipeline) noteUncertain(req model.TradeRequest, err error) bool {
 	var uncertain *exec.UncertainOutcome
-	if errors.As(err, &uncertain) {
-		p.unresolved.Store(tradeKey(req.Chain, req.Token), true)
+	if !errors.As(err, &uncertain) {
+		return false
 	}
+	p.unresolved.Store(tradeKey(req.Chain, req.Token), true)
+	return true
 }
 
 func (p *Pipeline) hasUnresolved() bool {
@@ -68,8 +71,13 @@ func receiptMatches(req model.TradeRequest, res *model.TradeResult) error {
 	if err := res.ValidateNative(); err != nil {
 		return err
 	}
-	if res.Chain != req.Chain || res.Token != req.Token || res.Side != req.Side || res.Signature == "" || (!res.Simulated && !res.Verified) {
+	if res.Chain != req.Chain || res.Token != req.Token || res.Side != req.Side || res.Signature == "" || (!res.Simulated && !res.Verified) || (res.Simulated && res.Verified) {
 		return fmt.Errorf("%w: receipt does not establish the requested fill", model.ErrUnavailable)
+	}
+	if req.Side == model.SideSell {
+		if !model.Finite(req.AmountToken) || req.AmountToken <= 0 || math.Abs(res.AmountToken-req.AmountToken) > req.AmountToken*1e-6 {
+			return fmt.Errorf("%w: sell receipt quantity differs from the requested position", model.ErrUnavailable)
+		}
 	}
 	return nil
 }
@@ -78,8 +86,11 @@ func (p *Pipeline) validateReceipt(req model.TradeRequest, res *model.TradeResul
 	if err := receiptMatches(req, res); err != nil {
 		return err
 	}
-	if p.liveExecution && res.Simulated {
-		return fmt.Errorf("%w: simulated receipt cannot mutate a live ledger", model.ErrUnavailable)
+	if p.liveExecution && (!res.Verified || res.Simulated) {
+		return fmt.Errorf("%w: live ledger requires a verified non-simulated receipt", model.ErrUnavailable)
+	}
+	if !p.liveExecution && (!res.Simulated || res.Verified) {
+		return fmt.Errorf("%w: simulated mode requires an explicitly simulated receipt", model.ErrUnavailable)
 	}
 	return nil
 }

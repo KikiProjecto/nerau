@@ -1,0 +1,9 @@
+{
+  "scope": "peak-before-scope.json",
+  "run": "before-peak",
+  "start_utc": "2026-12-15T00:02:13.523421+00:00",
+  "end_utc": "2026-12-15T00:02:16.208383+00:00",
+  "exit": 1,
+  "stdout_sha256": "97b11e3507ec88bce9757205ce5e15c2abc259c2e70f0be20b881270f07a9cb9",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -12,8 +12,6 @@ import (
 
 	"github.com/gagliardetto/solana-go"
 
-	"golang.org/x/sync/singleflight"
-
 	"nerau/internal/config"
 	"nerau/internal/model"
 )
@@ -26,9 +24,20 @@ type HTTPMarket struct {
 	mu      sync.Mutex
 	history map[string][]volumeSample
 	cache   map[string]marketSnapshot
-	flight  singleflight.Group
+	flights map[string]*marketFlight
 	now     func() time.Time
 }
+
+// Analysis, promotion and position checks can share a fetch. Each owns its
+// wait independently. The last departing waiter cancels and joins the fetch.
+type marketFlight struct {
+	waiters int
+	cancel  context.CancelFunc
+	done    chan struct{}
+	result  marketSnapshot
+	err     error
+}
+
 type volumeSample struct {
 	at     time.Time
 	volume float64
@@ -104,18 +113,64 @@ func (h *HTTPMarket) snapshot(ctx context.Context, token string, chain model.Cha
 	if chain != model.ChainSolana {
 		return marketSnapshot{}, fmt.Errorf("Solana is the only supported chain")
 	}
+	if h.api == nil || h.api.HTTP == nil || h.api.HTTP.Timeout <= 0 {
+		return marketSnapshot{}, fmt.Errorf("%w: bounded market client required", model.ErrUnavailable)
+	}
 	key := string(chain) + ":" + token
 	h.mu.Lock()
-	cached, ok := h.cache[key]
-	h.mu.Unlock()
-	if ok && h.clock().Sub(cached.at) >= 0 && h.clock().Sub(cached.at) < 5*time.Second {
-		return cached, nil
-	}
-	result, err, _ := h.flight.Do(key, func() (any, error) { return h.fetch(ctx, token, chain) })
-	if err != nil {
+	if err := ctx.Err(); err != nil {
+		h.mu.Unlock()
 		return marketSnapshot{}, err
 	}
-	return result.(marketSnapshot), nil
+	if cached, ok := h.cache[key]; ok {
+		if age := h.clock().Sub(cached.at); age >= 0 && age < 5*time.Second {
+			h.mu.Unlock()
+			return cached, nil
+		}
+	}
+	f := h.flights[key]
+	if f == nil {
+		if h.flights == nil {
+			h.flights = make(map[string]*marketFlight)
+		}
+		// The provider budget starts once, including time in the pacing queue.
+		request, cancel := context.WithTimeout(context.Background(), h.api.HTTP.Timeout)
+		f = &marketFlight{cancel: cancel, done: make(chan struct{})}
+		h.flights[key] = f
+		go func() {
+			f.result, f.err = h.fetch(request, token, chain)
+			cancel()
+			h.mu.Lock()
+			if h.flights[key] == f {
+				delete(h.flights, key)
+			}
+			close(f.done)
+			h.mu.Unlock()
+		}()
+	}
+	f.waiters++
+	h.mu.Unlock()
+
+	select {
+	case <-f.done:
+		if err := ctx.Err(); err != nil {
+			return marketSnapshot{}, err
+		}
+		return f.result, f.err
+	case <-ctx.Done():
+		h.mu.Lock()
+		f.waiters--
+		last := f.waiters == 0
+		if last && h.flights[key] == f {
+			delete(h.flights, key)
+			f.cancel()
+		}
+		h.mu.Unlock()
+		if last {
+			<-f.done
+		}
+		return marketSnapshot{}, ctx.Err()
+	}
 }
 
 func (h *HTTPMarket) fetch(ctx context.Context, token string, chain model.Chain) (marketSnapshot, error) {
@@ -214,6 +269,11 @@ func (h *HTTPMarket) fetch(ctx context.Context, token string, chain model.Chain)
 	}
 	h.mu.Lock()
 	defer h.mu.Unlock()
+	// A late response from an abandoned fetch must never overwrite its
+	// replacement or enter the volume history. Cancellation takes this lock.
+	if err := ctx.Err(); err != nil {
+		return marketSnapshot{}, err
+	}
 	if h.history == nil {
 		h.history = make(map[string][]volumeSample)
 		h.cache = make(map[string]marketSnapshot)

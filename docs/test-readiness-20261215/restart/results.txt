@@ -1,0 +1,11 @@
+test_calls_per_process (__main__.RestartExamples.test_calls_per_process) ... ok
+test_image_loss_and_type_confusion (__main__.RestartExamples.test_image_loss_and_type_confusion) ... ok
+test_missing_duplicate_and_stale_checkpoint (__main__.RestartExamples.test_missing_duplicate_and_stale_checkpoint) ... ok
+test_same_final_cash_cannot_prove_no_resend (__main__.RestartExamples.test_same_final_cash_cannot_prove_no_resend) ... ok
+test_same_recovered_hold_with_and_without_a_call (__main__.RestartExamples.test_same_recovered_hold_with_and_without_a_call) ... ok
+test_wrong_lot_or_principal_despite_conservation (__main__.RestartExamples.test_wrong_lot_or_principal_despite_conservation) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.034s
+
+OK

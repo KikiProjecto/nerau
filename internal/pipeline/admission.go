@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"nerau/internal/config"
+	"nerau/internal/engine"
 	"nerau/internal/model"
 )
 
@@ -19,6 +20,21 @@ func sameAdmissionSettings(a, b model.Settings) bool {
 	// A metadata-only timestamp change does not alter an order's bounds.
 	a.UpdatedAt, b.UpdatedAt = time.Time{}, time.Time{}
 	return a == b
+}
+
+// Keep the original row intact for change detection. Only these three zero
+// values inherit configuration. Negative values must still be rejected.
+func (p *Pipeline) effectiveThresholds(s model.Settings) model.Settings {
+	if s.MinScore == 0 {
+		s.MinScore = p.cfg.Limits.MinScore
+	}
+	if s.MinKOLs == 0 {
+		s.MinKOLs = p.cfg.Limits.MinKOLs
+	}
+	if s.MaxTokenAgeMin == 0 {
+		s.MaxTokenAgeMin = p.cfg.Limits.MaxTokenAgeMin
+	}
+	return s
 }
 
 // validateBuyAdmission bounds reuse of an already approved analysis. It does not
@@ -40,19 +56,11 @@ func (p *Pipeline) validateBuyAdmission(s model.Settings, sig *model.Signal, now
 			return fmt.Errorf("invalid operator execution bounds")
 		}
 	}
-	minScore, minKOLs, maxAge := s.MinScore, s.MinKOLs, s.MaxTokenAgeMin
-	if minKOLs < 0 || maxAge < 0 {
+	if s.MinKOLs < 0 || s.MaxTokenAgeMin < 0 {
 		return fmt.Errorf("invalid operator confluence or age bounds")
 	}
-	if minScore == 0 {
-		minScore = p.cfg.Limits.MinScore
-	}
-	if minKOLs <= 0 {
-		minKOLs = p.cfg.Limits.MinKOLs
-	}
-	if maxAge <= 0 {
-		maxAge = p.cfg.Limits.MaxTokenAgeMin
-	}
+	s = p.effectiveThresholds(s)
+	minScore, minKOLs, maxAge := s.MinScore, s.MinKOLs, s.MaxTokenAgeMin
 	if minScore < 0 || minScore > 100 || minKOLs < 1 || maxAge < 1 || int64(maxAge) > (1<<63-1)/int64(time.Minute) || sig.Score < minScore || sig.Score > 100 || sig.KOLCount < minKOLs {
 		return fmt.Errorf("signal does not meet current score, confluence or age bounds")
 	}
@@ -64,15 +72,7 @@ func (p *Pipeline) validateBuyAdmission(s model.Settings, sig *model.Signal, now
 	if sig.DecidedAt.Before(sig.DetectedAt) {
 		return fmt.Errorf("analysis timestamps out of order")
 	}
-	m := sig.Market
-	if err := m.Validate(now); err != nil {
-		return err
-	}
-	if m.Token != sig.Token || m.Chain != sig.Chain || m.ObservedAt.IsZero() || m.ObservedAt.After(now) || now.Sub(m.ObservedAt) > config.NativePriceMaxAge {
-		return fmt.Errorf("market identity or retrieval timestamp invalid")
-	}
-	if m.Age(now) > time.Duration(maxAge)*time.Minute || m.LiquidityUSD < p.cfg.Limits.MinLiquidityUSD || m.Volume5mUSD < p.cfg.Limits.MinVolume5mUSD {
-		return fmt.Errorf("market no longer meets current bounds")
-	}
-	return nil
+	limits := p.cfg.Limits
+	limits.MinKOLs, limits.MaxTokenAgeMin = minKOLs, maxAge
+	return engine.RecheckEvidence(sig, limits, now)
 }

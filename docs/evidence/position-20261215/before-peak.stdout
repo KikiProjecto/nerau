@@ -1,0 +1,16 @@
+{"Time":"2026-12-15T00:02:16.1943374Z","Action":"start","Package":"nerau/internal/pipeline"}
+{"Time":"2026-12-15T00:02:16.201794568Z","Action":"run","Package":"nerau/internal/pipeline","Test":"TestTrailingStopRetainsPeakAfterWriteFailure"}
+{"Time":"2026-12-15T00:02:16.201890176Z","Action":"output","Package":"nerau/internal/pipeline","Test":"TestTrailingStopRetainsPeakAfterWriteFailure","Output":"=== RUN   TestTrailingStopRetainsPeakAfterWriteFailure\n","OutputType":"frame"}
+{"Time":"2026-12-15T00:02:16.201936183Z","Action":"output","Package":"nerau/internal/pipeline","Test":"TestTrailingStopRetainsPeakAfterWriteFailure","Output":"2026/12/15 00:02:16 ERROR update position peak token=held err=\"synthetic write detail\"\n"}
+{"Time":"2026-12-15T00:02:16.201945995Z","Action":"output","Package":"nerau/internal/pipeline","Test":"TestTrailingStopRetainsPeakAfterWriteFailure","Output":"2026/12/15 00:02:16 ERROR update position peak token=held err=\"synthetic write detail\"\n"}
+{"Time":"2026-12-15T00:02:16.201954862Z","Action":"output","Package":"nerau/internal/pipeline","Test":"TestTrailingStopRetainsPeakAfterWriteFailure","Output":"    peak_test.go:57: expected one peak reconciliation alert and a buy hold, got hold=false alerts=0\n","OutputType":"error"}
+{"Time":"2026-12-15T00:02:16.20196545Z","Action":"output","Package":"nerau/internal/pipeline","Test":"TestTrailingStopRetainsPeakAfterWriteFailure","Output":"2026/12/15 00:02:16 ERROR update position peak token=held err=\"synthetic write detail\"\n"}
+{"Time":"2026-12-15T00:02:16.201978309Z","Action":"output","Package":"nerau/internal/pipeline","Test":"TestTrailingStopRetainsPeakAfterWriteFailure","Output":"    peak_test.go:67: retracement missed: open=1 sells=0 recorded=0\n","OutputType":"error"}
+{"Time":"2026-12-15T00:02:16.201986417Z","Action":"output","Package":"nerau/internal/pipeline","Test":"TestTrailingStopRetainsPeakAfterWriteFailure","Output":"    peak_test.go:74: attempted lower peak 1.3\n","OutputType":"error"}
+{"Time":"2026-12-15T00:02:16.20199433Z","Action":"output","Package":"nerau/internal/pipeline","Test":"TestTrailingStopRetainsPeakAfterWriteFailure","Output":"    peak_test.go:74: attempted lower peak 1.04\n","OutputType":"error"}
+{"Time":"2026-12-15T00:02:16.202010671Z","Action":"output","Package":"nerau/internal/pipeline","Test":"TestTrailingStopRetainsPeakAfterWriteFailure","Output":"    peak_test.go:79: sale or resume cleared an accounting incident\n","OutputType":"error"}
+{"Time":"2026-12-15T00:02:16.202025109Z","Action":"output","Package":"nerau/internal/pipeline","Test":"TestTrailingStopRetainsPeakAfterWriteFailure","Output":"--- FAIL: TestTrailingStopRetainsPeakAfterWriteFailure (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-15T00:02:16.202035187Z","Action":"fail","Package":"nerau/internal/pipeline","Test":"TestTrailingStopRetainsPeakAfterWriteFailure","Elapsed":0}
+{"Time":"2026-12-15T00:02:16.202049813Z","Action":"output","Package":"nerau/internal/pipeline","Output":"FAIL\n","OutputType":"frame"}
+{"Time":"2026-12-15T00:02:16.202350578Z","Action":"output","Package":"nerau/internal/pipeline","Output":"FAIL\tnerau/internal/pipeline\t0.008s\n","OutputType":"frame"}
+{"Time":"2026-12-15T00:02:16.202409292Z","Action":"fail","Package":"nerau/internal/pipeline","Elapsed":0.008}

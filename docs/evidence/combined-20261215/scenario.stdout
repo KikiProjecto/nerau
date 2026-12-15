@@ -1,0 +1,1 @@
+{"mode":"offline_synthetic_pipeline","status":"passed","report":{"events":10,"signals":3,"approved":1,"trades":1,"score":100,"realized_pnl_sol":0.1,"buy_requests":1,"sell_requests":1,"open_positions":0,"exit_reason":"take profit","execution_mode":"simulated","missing_tax_held":true,"paused_buy_held":true}}

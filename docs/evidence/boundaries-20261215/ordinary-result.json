@@ -1,0 +1,14 @@
+{
+  "run": "ordinary",
+  "scope_sha256": "192706a02f0a6179723204f7b0542338f12d7224484593cc4cc8c5c09bc62d14",
+  "source_sha256": "a5925121603c2486bfec34eae4c788008f9a506f722efb9ae4c2f5c17e4844eb",
+  "preflight": {
+    "available_bytes": 3548631040,
+    "scratch_bytes": 13977174016
+  },
+  "start_utc": "2026-12-15T05:25:51.755266+00:00",
+  "exit": 0,
+  "end_utc": "2026-12-15T05:30:38.552492+00:00",
+  "stdout_sha256": "412b5ae9e989282a70a51962a1a954ad4346687534fe91c5ac599a30774bc971",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

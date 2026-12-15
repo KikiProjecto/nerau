@@ -154,7 +154,8 @@ func LoadWithoutDotEnv() (*Config, error) {
 func load(loadDotEnv bool) (*Config, error) {
 	if loadDotEnv {
 		if err := godotenv.Load(); err != nil && !errors.Is(err, fs.ErrNotExist) {
-			return nil, fmt.Errorf("load .env: %w", err)
+			// Parser errors may include the contents of the offending line.
+			return nil, errors.New("unable to load project .env")
 		}
 	}
 	if err := validateNumericEnvironment(); err != nil {
@@ -265,9 +266,45 @@ func TelegramConfig() Telegram {
 	}
 }
 
+// ValidateApplication adds the full pipeline's admission checks. Research
+// and inspection never use operator execution settings. When PostgreSQL is
+// enabled, admission checks its actual row instead of these three defaults.
+func (c *Config) ValidateApplication() error {
+	if err := c.Validate(); err != nil {
+		return err
+	}
+	if c.Postgres.Enabled {
+		return nil
+	}
+	for _, bound := range []struct {
+		name  string
+		field model.SettingField
+		value float64
+	}{
+		{"TRADE_AMOUNT_SOL", model.SettingBuy, c.Trade.AmountSOL},
+		{"TRADE_SLIPPAGE_PCT", model.SettingSlippage, c.Trade.SlippagePct},
+		{"TRADE_JITO_TIP_SOL", model.SettingTip, c.Trade.TipSOL},
+	} {
+		if err := (model.SettingUpdate{Field: bound.field, Value: bound.value}).Validate(); err != nil {
+			return fmt.Errorf("%s outside operator admission bounds", bound.name)
+		}
+	}
+	return nil
+}
+
 // Validate fails fast on configurations that cannot work, rather than
 // silently running a sniper bot with a broken safety gate.
 func (c *Config) Validate() error {
+	if c.Solana.Chain != model.ChainSolana {
+		return errors.New("Solana is the only supported chain")
+	}
+	// The listener doubles the current delay before applying the maximum.
+	if c.Solana.ReconnectMinMs < 1 || c.Solana.ReconnectMinMs > c.Solana.ReconnectMaxMs || int64(c.Solana.ReconnectMaxMs) > math.MaxInt64/int64(2*time.Millisecond) {
+		return errors.New("invalid Solana reconnect interval bounds")
+	}
+	if c.Postgres.Enabled && strings.TrimSpace(c.Postgres.DSN) == "" {
+		return errors.New("POSTGRES_ENABLED requires a configured POSTGRES_DSN")
+	}
 	// IEEE NaN passes ordinary comparison checks; reject it before any bounds.
 	for name, value := range map[string]float64{
 		"LIMIT_MIN_LIQUIDITY_USD": c.Limits.MinLiquidityUSD, "LIMIT_MIN_VOLUME_5M_USD": c.Limits.MinVolume5mUSD,
@@ -294,14 +331,14 @@ func (c *Config) Validate() error {
 	if c.Limits.MinKOLs < 1 {
 		return fmt.Errorf("TRIGGER_MIN_KOLS must be >= 1, got %d", c.Limits.MinKOLs)
 	}
-	if c.Limits.WindowSeconds < 1 {
-		return fmt.Errorf("TRIGGER_WINDOW_SECONDS must be >= 1, got %d", c.Limits.WindowSeconds)
+	if c.Limits.WindowSeconds < 1 || int64(c.Limits.WindowSeconds) > math.MaxInt64/int64(time.Second) {
+		return errors.New("TRIGGER_WINDOW_SECONDS must be a positive representable duration")
 	}
 	if c.Limits.MinScore < 0 || c.Limits.MinScore > 100 {
 		return fmt.Errorf("LIMIT_MIN_SCORE must be 0..100, got %d", c.Limits.MinScore)
 	}
-	if c.Limits.MaxTokenAgeMin < 1 {
-		return fmt.Errorf("LIMIT_MAX_TOKEN_AGE_MIN must be >= 1, got %d", c.Limits.MaxTokenAgeMin)
+	if c.Limits.MaxTokenAgeMin < 1 || int64(c.Limits.MaxTokenAgeMin) > math.MaxInt64/int64(time.Minute) {
+		return errors.New("LIMIT_MAX_TOKEN_AGE_MIN must be a positive representable duration")
 	}
 	if c.Limits.MaxTaxPct < 0 || c.Limits.MaxTaxPct > 100 {
 		return fmt.Errorf("LIMIT_MAX_TAX_PCT must be 0..100, got %v", c.Limits.MaxTaxPct)
@@ -343,8 +380,7 @@ func (c *Config) Validate() error {
 	if c.Trade.MaxPriceImpactPct < 0 || c.Trade.MaxPriceImpactPct > 100 {
 		return fmt.Errorf("JUPITER_MAX_PRICE_IMPACT_PCT must be 0..100, got %v", c.Trade.MaxPriceImpactPct)
 	}
-	// The swap transaction comes from this host and is signed as returned, so a
-	// plaintext endpoint would let a network attacker choose what gets signed.
+	// Endpoint checks are independent of the Jupiter V1 pre-sign refusal.
 	for name, raw := range map[string]string{
 		"JUPITER_BASE_URL":      c.Trade.JupiterBaseURL,
 		"JITO_BLOCK_ENGINE_URL": c.Trade.JitoURL,
@@ -354,8 +390,8 @@ func (c *Config) Validate() error {
 			continue
 		}
 		u, err := url.Parse(raw)
-		if err != nil || u.Scheme != "https" {
-			return fmt.Errorf("%s must be an https URL, got %q", name, raw)
+		if err != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil {
+			return fmt.Errorf("%s must be an https URL without user information", name)
 		}
 	}
 	if c.Trade.TipSOL < 0 {
@@ -403,14 +439,14 @@ func (r Risk) validate() error {
 	if r.TrailingStopPct < 0 || r.TrailingStopPct >= 100 {
 		return fmt.Errorf("RISK_TRAILING_STOP_PCT must be 0..99, got %v", r.TrailingStopPct)
 	}
-	if r.MaxHoldMinutes < 0 {
-		return fmt.Errorf("RISK_MAX_HOLD_MINUTES must be >= 0, got %d", r.MaxHoldMinutes)
+	if r.MaxHoldMinutes < 0 || int64(r.MaxHoldMinutes) > math.MaxInt64/int64(time.Minute) {
+		return errors.New("RISK_MAX_HOLD_MINUTES must be a nonnegative representable duration")
 	}
-	if r.MonitorSeconds < 1 {
-		return fmt.Errorf("RISK_MONITOR_SECONDS must be >= 1, got %d", r.MonitorSeconds)
+	if r.MonitorSeconds < 1 || int64(r.MonitorSeconds) > math.MaxInt64/int64(time.Second) {
+		return errors.New("RISK_MONITOR_SECONDS must be a positive representable duration")
 	}
-	if r.StaleDataMinutes < 0 {
-		return fmt.Errorf("RISK_STALE_DATA_MINUTES must be >= 0, got %d", r.StaleDataMinutes)
+	if r.StaleDataMinutes < 0 || int64(r.StaleDataMinutes) > math.MaxInt64/int64(time.Minute) {
+		return errors.New("RISK_STALE_DATA_MINUTES must be a nonnegative representable duration")
 	}
 	return nil
 }

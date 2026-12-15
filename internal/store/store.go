@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 
@@ -35,6 +36,7 @@ func NewRedis(ctx context.Context, addr, password string, db int) (*Redis, error
 		MinIdleConns: 8,
 	})
 	if err := client.Ping(ctx).Err(); err != nil {
+		_ = client.Close()
 		return nil, fmt.Errorf("redis ping: %w", err)
 	}
 	return &Redis{client: client}, nil
@@ -343,10 +345,29 @@ func (p *Postgres) OpenPosition(ctx context.Context, pos model.Position) (bool, 
 	return tag.RowsAffected() == 1, nil
 }
 
-// UpdatePositionPeak raises a position's high-water price.
-func (p *Postgres) UpdatePositionPeak(ctx context.Context, id int64, peak float64) error {
-	_, err := p.pool.Exec(ctx, `UPDATE positions SET peak_price_usd = $2 WHERE id = $1`, id, peak)
+// ErrPositionConflict means the store could not confirm the targeted position.
+var ErrPositionConflict = errors.New("position mutation did not affect exactly one row")
+
+func checkPositionWrite(tag pgconn.CommandTag, err error, expected string) error {
 	if err != nil {
+		return err
+	}
+	// PostgreSQL reports success even for zero rows. Check the whole command
+	// tag so a different operation with a count of one cannot stand in for it.
+	if tag.String() != expected {
+		return ErrPositionConflict
+	}
+	return nil
+}
+
+// UpdatePositionPeak raises a position's high-water price. Retrying a missed
+// observation must never lower a higher peak that already reached the store.
+func (p *Postgres) UpdatePositionPeak(ctx context.Context, id int64, peak float64) error {
+	if !model.Finite(peak) || peak <= 0 {
+		return fmt.Errorf("update position peak: invalid price")
+	}
+	tag, err := p.pool.Exec(ctx, `UPDATE positions SET peak_price_usd = GREATEST(peak_price_usd, $2) WHERE id = $1`, id, peak)
+	if err := checkPositionWrite(tag, err, "UPDATE 1"); err != nil {
 		return fmt.Errorf("update position peak: %w", err)
 	}
 	return nil
@@ -355,8 +376,11 @@ func (p *Postgres) UpdatePositionPeak(ctx context.Context, id int64, peak float6
 // UpdatePositionQuantity replaces the ledger quantity with the on-chain
 // balance after a restart reconciliation.
 func (p *Postgres) UpdatePositionQuantity(ctx context.Context, id int64, quantity float64) error {
-	_, err := p.pool.Exec(ctx, `UPDATE positions SET quantity = $2 WHERE id = $1`, id, quantity)
-	if err != nil {
+	if !model.Finite(quantity) || quantity <= 0 {
+		return fmt.Errorf("update position quantity: invalid quantity")
+	}
+	tag, err := p.pool.Exec(ctx, `UPDATE positions SET quantity = $2 WHERE id = $1`, id, quantity)
+	if err := checkPositionWrite(tag, err, "UPDATE 1"); err != nil {
 		return fmt.Errorf("update position quantity: %w", err)
 	}
 	return nil
@@ -365,8 +389,8 @@ func (p *Postgres) UpdatePositionQuantity(ctx context.Context, id int64, quantit
 // ClosePosition removes a filled position. The realised PnL already lives on
 // the sell row in trades, so the value is not stored here.
 func (p *Postgres) ClosePosition(ctx context.Context, id int64, _ float64, _ time.Time) error {
-	_, err := p.pool.Exec(ctx, `DELETE FROM positions WHERE id = $1`, id)
-	if err != nil {
+	tag, err := p.pool.Exec(ctx, `DELETE FROM positions WHERE id = $1`, id)
+	if err := checkPositionWrite(tag, err, "DELETE 1"); err != nil {
 		return fmt.Errorf("close position: %w", err)
 	}
 	return nil

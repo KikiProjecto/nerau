@@ -1,0 +1,34 @@
+{"Time":"2026-12-14T23:47:20.25931603Z","Action":"start","Package":"nerau/internal/source"}
+{"Time":"2026-12-14T23:47:20.262819945Z","Action":"run","Package":"nerau/internal/source","Test":"TestMarketCancellationIsPerCaller"}
+{"Time":"2026-12-14T23:47:20.262876952Z","Action":"output","Package":"nerau/internal/source","Test":"TestMarketCancellationIsPerCaller","Output":"=== RUN   TestMarketCancellationIsPerCaller\n","OutputType":"frame"}
+{"Time":"2026-12-14T23:47:20.262906215Z","Action":"run","Package":"nerau/internal/source","Test":"TestMarketCancellationIsPerCaller/first"}
+{"Time":"2026-12-14T23:47:20.262910297Z","Action":"output","Package":"nerau/internal/source","Test":"TestMarketCancellationIsPerCaller/first","Output":"=== RUN   TestMarketCancellationIsPerCaller/first\n","OutputType":"frame"}
+{"Time":"2026-12-14T23:47:20.263099011Z","Action":"output","Package":"nerau/internal/source","Test":"TestMarketCancellationIsPerCaller/first","Output":"    market_shared_test.go:80: before release: analysis=1 monitor=1; final: analysis=dexscreener: context canceled monitor=dexscreener: context canceled requests=1\n"}
+{"Time":"2026-12-14T23:47:20.263110133Z","Action":"output","Package":"nerau/internal/source","Test":"TestMarketCancellationIsPerCaller/first","Output":"    market_shared_test.go:82: caller cancellation crossed the shared request boundary\n","OutputType":"error"}
+{"Time":"2026-12-14T23:47:20.263128982Z","Action":"output","Package":"nerau/internal/source","Test":"TestMarketCancellationIsPerCaller/first","Output":"--- FAIL: TestMarketCancellationIsPerCaller/first (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-14T23:47:20.263134207Z","Action":"fail","Package":"nerau/internal/source","Test":"TestMarketCancellationIsPerCaller/first","Elapsed":0}
+{"Time":"2026-12-14T23:47:20.26314152Z","Action":"run","Package":"nerau/internal/source","Test":"TestMarketCancellationIsPerCaller/second"}
+{"Time":"2026-12-14T23:47:20.263144767Z","Action":"output","Package":"nerau/internal/source","Test":"TestMarketCancellationIsPerCaller/second","Output":"=== RUN   TestMarketCancellationIsPerCaller/second\n","OutputType":"frame"}
+{"Time":"2026-12-14T23:47:20.263306706Z","Action":"output","Package":"nerau/internal/source","Test":"TestMarketCancellationIsPerCaller/second","Output":"    market_shared_test.go:80: before release: analysis=0 monitor=0; final: analysis=\u003cnil\u003e monitor=\u003cnil\u003e requests=1\n"}
+{"Time":"2026-12-14T23:47:20.263314167Z","Action":"output","Package":"nerau/internal/source","Test":"TestMarketCancellationIsPerCaller/second","Output":"    market_shared_test.go:82: caller cancellation crossed the shared request boundary\n","OutputType":"error"}
+{"Time":"2026-12-14T23:47:20.263322573Z","Action":"output","Package":"nerau/internal/source","Test":"TestMarketCancellationIsPerCaller/second","Output":"--- FAIL: TestMarketCancellationIsPerCaller/second (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-14T23:47:20.263327284Z","Action":"fail","Package":"nerau/internal/source","Test":"TestMarketCancellationIsPerCaller/second","Elapsed":0}
+{"Time":"2026-12-14T23:47:20.263331497Z","Action":"output","Package":"nerau/internal/source","Test":"TestMarketCancellationIsPerCaller","Output":"--- FAIL: TestMarketCancellationIsPerCaller (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-14T23:47:20.263335377Z","Action":"fail","Package":"nerau/internal/source","Test":"TestMarketCancellationIsPerCaller","Elapsed":0}
+{"Time":"2026-12-14T23:47:20.263339542Z","Action":"run","Package":"nerau/internal/source","Test":"TestMarketCacheHonorsCancellationAndCopy"}
+{"Time":"2026-12-14T23:47:20.263343653Z","Action":"output","Package":"nerau/internal/source","Test":"TestMarketCacheHonorsCancellationAndCopy","Output":"=== RUN   TestMarketCacheHonorsCancellationAndCopy\n","OutputType":"frame"}
+{"Time":"2026-12-14T23:47:20.263352122Z","Action":"run","Package":"nerau/internal/source","Test":"TestMarketCacheHonorsCancellationAndCopy/canceled"}
+{"Time":"2026-12-14T23:47:20.263355832Z","Action":"output","Package":"nerau/internal/source","Test":"TestMarketCacheHonorsCancellationAndCopy/canceled","Output":"=== RUN   TestMarketCacheHonorsCancellationAndCopy/canceled\n","OutputType":"frame"}
+{"Time":"2026-12-14T23:47:20.263427104Z","Action":"output","Package":"nerau/internal/source","Test":"TestMarketCacheHonorsCancellationAndCopy/canceled","Output":"    market_shared_test.go:103: canceled caller received cached metrics\n","OutputType":"error"}
+{"Time":"2026-12-14T23:47:20.263436485Z","Action":"output","Package":"nerau/internal/source","Test":"TestMarketCacheHonorsCancellationAndCopy/canceled","Output":"--- FAIL: TestMarketCacheHonorsCancellationAndCopy/canceled (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-14T23:47:20.263440535Z","Action":"fail","Package":"nerau/internal/source","Test":"TestMarketCacheHonorsCancellationAndCopy/canceled","Elapsed":0}
+{"Time":"2026-12-14T23:47:20.263451099Z","Action":"run","Package":"nerau/internal/source","Test":"TestMarketCacheHonorsCancellationAndCopy/copy"}
+{"Time":"2026-12-14T23:47:20.263457161Z","Action":"output","Package":"nerau/internal/source","Test":"TestMarketCacheHonorsCancellationAndCopy/copy","Output":"=== RUN   TestMarketCacheHonorsCancellationAndCopy/copy\n","OutputType":"frame"}
+{"Time":"2026-12-14T23:47:20.263515035Z","Action":"output","Package":"nerau/internal/source","Test":"TestMarketCacheHonorsCancellationAndCopy/copy","Output":"    market_shared_test.go:108: a caller mutated cached promotion evidence\n","OutputType":"error"}
+{"Time":"2026-12-14T23:47:20.263535861Z","Action":"output","Package":"nerau/internal/source","Test":"TestMarketCacheHonorsCancellationAndCopy/copy","Output":"--- FAIL: TestMarketCacheHonorsCancellationAndCopy/copy (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-14T23:47:20.263542392Z","Action":"fail","Package":"nerau/internal/source","Test":"TestMarketCacheHonorsCancellationAndCopy/copy","Elapsed":0}
+{"Time":"2026-12-14T23:47:20.263549483Z","Action":"output","Package":"nerau/internal/source","Test":"TestMarketCacheHonorsCancellationAndCopy","Output":"--- FAIL: TestMarketCacheHonorsCancellationAndCopy (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-14T23:47:20.263557522Z","Action":"fail","Package":"nerau/internal/source","Test":"TestMarketCacheHonorsCancellationAndCopy","Elapsed":0}
+{"Time":"2026-12-14T23:47:20.263563356Z","Action":"output","Package":"nerau/internal/source","Output":"FAIL\n","OutputType":"frame"}
+{"Time":"2026-12-14T23:47:20.263708706Z","Action":"output","Package":"nerau/internal/source","Output":"FAIL\tnerau/internal/source\t0.004s\n","OutputType":"frame"}
+{"Time":"2026-12-14T23:47:20.263741658Z","Action":"fail","Package":"nerau/internal/source","Elapsed":0.004}

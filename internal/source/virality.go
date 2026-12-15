@@ -16,5 +16,9 @@ func (v *FreeVirality) Signal(ctx context.Context, token string, chain model.Cha
 	if err != nil {
 		return nil, err
 	}
-	return &model.ViralityReport{DexPaid: snapshot.paid}, nil
+	report := &model.ViralityReport{}
+	if snapshot.paid != nil {
+		report.DexPaid = model.Ptr(*snapshot.paid)
+	}
+	return report, nil
 }

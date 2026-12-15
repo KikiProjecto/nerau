@@ -1,0 +1,602 @@
+file	line	test	dec14	dec15_original	dec15_contracts	ordinary_run	ordinary_pass	race_run	race_pass	december
+cmd/nerau/app_test.go	22	TestRunApplicationCancelsAndJoinsSiblingAfterFailure	paired	unmatched						paired
+cmd/nerau/app_test.go	72	TestRunApplicationJoinsTasksBeforeCallerClosesResources	paired	unmatched						paired
+cmd/nerau/app_test.go	124	TestRunApplicationCancellationJoinsTasks	paired	unmatched						paired
+cmd/nerau/app_test.go	173	TestRunApplicationRejectsUnexpectedNormalReturn	paired	unmatched						paired
+cmd/nerau/app_test.go	194	TestRunApplicationDoesNotHideUnexpectedCancellation	paired	unmatched						paired
+cmd/nerau/app_test.go	237	TestRunApplicationReturnsFirstTaskFailureNotSiblingFailure	paired	unmatched						paired
+cmd/nerau/app_test.go	257	TestRunApplicationRejectsInvalidTaskSet	paired	unmatched						paired
+cmd/nerau/app_test.go	285	TestRunApplicationDoesNotStartTasksForCanceledParent	paired	unmatched						paired
+cmd/nerau/app_test.go	301	TestRunApplicationRejectsNilContext	paired	unmatched						paired
+cmd/nerau/inspect_test.go	15	TestMockInspectNeedsNoRedisWalletOrAI	paired	unmatched						paired
+cmd/nerau/inspect_test.go	43	TestRealAdapterInspectionRetainsUnknownEvidenceAndRejects	paired	unmatched						paired
+cmd/nerau/research_test.go	9	TestResearchConfigurationCannotArmTradingOrUseWallet	paired	current						paired
+cmd/nerau/research_test.go	28	TestResearchConfigurationDoesNotReadProjectDotEnv	paired	current						paired
+cmd/nerau/research_test.go	56	TestResearchRequiresPrivateAdministratorBeforePolling	paired	unmatched						paired
+cmd/nerau/selftest_test.go	13	TestSelfTestIsSocketlessAndExercisesBuyAndExit	paired	current						paired
+cmd/nerau/selftest_test.go	59	TestSelfTestReportsOutputFailure	paired	current						paired
+cmd/nerau/selftest_test.go	65	TestSelfTestRejectsExtraCLIArgumentsBeforeLoadingConfiguration	paired	current						paired
+cmd/nerau/startup_test.go	30	TestStartupRefusesUnusableConfiguredSettingsBeforeRedis		current						paired
+cmd/nerau/startup_test.go	62	TestStartupRejectsBeforeConstructingResources	paired	current						paired
+cmd/nerau/startup_test.go	103	TestStartupClosesOnlyOwnedResourcesAfterJoin	paired	current						paired
+cmd/nerau/wallet_study_test.go	65	TestWalletStudyCommandUnknownAndDeterministic	paired	unmatched						paired
+cmd/nerau/wallet_study_test.go	114	TestWalletStudyCommandConsumesQualifiedAndUnqualifiedEconomics	paired	unmatched						paired
+cmd/nerau/wallet_study_test.go	236	TestWalletStudyCommandInputAndOutputFailures	paired	unmatched						paired
+cmd/nerau/wallet_study_test.go	272	TestWalletStudyBasenames	paired	unmatched						paired
+cmd/nerau/wallet_study_test.go	285	TestWalletStudyFileSafety	paired	unmatched						paired
+cmd/nerau/wallet_study_test.go	345	TestWalletStudyProcessHelper	paired	unmatched						paired
+cmd/nerau/wallet_study_test.go	372	TestWalletStudyDispatchProcessIsolation	paired	unmatched						paired
+cmd/nerau/wallet_study_test.go	386	TestWalletStudyFIFORefusedWithoutHang	paired	unmatched						paired
+cmd/nerau-paper/main_linux_test.go	112	TestPaperCLISeparateRoundtripAndRecovery		current						paired
+cmd/nerau-paper/main_linux_test.go	145	TestPaperCLIObservationFixtureHoldOnly		unmatched						unmatched
+cmd/nerau-paper/main_linux_test.go	180	TestPaperCLIForbiddenPathsNeverCollect		unmatched						unmatched
+cmd/nerau-paper/main_linux_test.go	215	TestPaperCLIPartialCaptureErrorWithholdsState		unmatched						unmatched
+cmd/nerau-paper/main_linux_test.go	232	TestPaperCLIUnsetTargetNeverCollects		unmatched						unmatched
+cmd/nerau-paper/main_linux_test.go	259	TestPaperCLIRejectsUnsafeInputFiles		unmatched						unmatched
+cmd/nerau-paper/main_linux_test.go	297	TestPaperCLIChild		unmatched						unmatched
+cmd/nerau-paper/main_linux_test.go	349	TestPaperCLIFreshProcessesAndLiteralExits		current						paired
+cmd/nerau-paper/main_linux_test.go	378	TestPaperCLIOutputErrorReturnsFailure		current						paired
+cmd/nerau-paper/main_linux_test.go	390	TestPaperCLIBoundarySyntax		unmatched						unmatched
+cmd/nerau-paper/main_linux_test.go	467	TestPaperCLIV2Preflight		current						paired
+cmd/nerau-paper/main_linux_test.go	538	TestPaperCLIV2Child		unmatched						unmatched
+cmd/nerau-paper/main_linux_test.go	671	TestPaperCLIV2FirstRefusalFreshProcess		current						paired
+cmd/nerau-paper/main_linux_test.go	672	TestPaperCLIV2OrderedFixture		current						paired
+cmd/nerau-paper/main_linux_test.go	674	TestPaperCLIV2LostOutputRecoversWithoutCollecting		current						paired
+cmd/nerau-paper/main_linux_test.go	734	TestPaperCLIV2BoundaryIsolation		current						paired
+internal/ai/xingchi_test.go	22	TestXingchiRequestIsToollessAndBounded		unmatched						unmatched
+internal/ai/xingchi_test.go	58	TestAdvisorRejectsMalformedIncompleteAndActionOutputs	ordinary	unmatched						ordinary
+internal/ai/xingchi_test.go	88	TestAdvisorRejectsAmbiguousResponseEnvelopeKeys	ordinary	unmatched						ordinary
+internal/ai/xingchi_test.go	112	TestAdvisorDisabledAndNoPaidFallbackHost	ordinary	unmatched						ordinary
+internal/config/config_test.go	22	TestApplicationSettingsBoundsFollowSelectedSource		current						paired
+internal/config/config_test.go	56	TestConfigRejectsNonfiniteAndInvalidSourceSettings	ordinary	current						paired
+internal/config/config_test.go	74	TestLiveTradingRequiresPersistentPostgres	ordinary	current						paired
+internal/config/config_test.go	133	TestMalformedEnvironmentNeverSilentlyUsesDefaults	ordinary	current						paired
+internal/config/config_test.go	145	TestLoadWithoutDotEnvIgnoresFileAndUsesProcessEnvironment	ordinary	current						paired
+internal/config/config_test.go	218	TestConfigRejectsUnsupportedChainAndOverflowingDurations	ordinary	current						paired
+internal/engine/analysis_test.go	62	TestAnalysisCompletionIncludesAdvisoryWaitWithoutRefreshingEvidence	paired	unmatched						paired
+internal/engine/analysis_test.go	95	TestAIOnlyRunsAfterApprovalAndCannotMutateEvidence	paired	unmatched						paired
+internal/engine/analysis_test.go	111	TestFailedGatesRetainEvidenceAndNeverCallAI	paired	unmatched						paired
+internal/engine/analysis_test.go	147	TestNoKOLConfluenceNeverApprovesEvenWithZeroScoreThreshold	paired	unmatched						paired
+internal/engine/analysis_test.go	157	TestMissingOptionalEvidenceNeverEarnsPoints	paired	unmatched						paired
+internal/engine/analysis_test.go	170	TestMarketGateRejectsNonfiniteAndFutureValues	paired	unmatched						paired
+internal/engine/analysis_test.go	183	TestPaidBoostNeverQualifiesAsIndependentMentions	paired	unmatched						paired
+internal/engine/analysis_test.go	197	TestMismatchedMarketNeverReachesScoringOrAdvisor	paired	unmatched						paired
+internal/engine/diagnostics_test.go	12	TestDiagnosticsShowEveryMissingSafetyFieldWithoutApproving	paired	unmatched						paired
+internal/engine/diagnostics_test.go	37	TestMarketFreshnessRejectsStaleOrFutureEvidence	paired	unmatched						paired
+internal/engine/engine_test.go	29	TestScoreMaxes100	paired	unmatched						paired
+internal/engine/engine_test.go	40	TestScoreRequiresEveryPillar	paired	unmatched						paired
+internal/engine/engine_test.go	68	TestVolumeSurgeIgnoresMissingBaseline	paired	unmatched						paired
+internal/engine/engine_test.go	77	TestGateSecurityRejectsUnsafeContracts	paired	unmatched						paired
+internal/engine/engine_test.go	108	TestClaimHoldsCooldownAcrossSequentialEvents	paired	unmatched						paired
+internal/engine/engine_test.go	126	TestGateMarketRejectsStaleToken	paired	unmatched						paired
+internal/exec/accounting_test.go	89	TestExecutorBindsStatusAndFillToSubmittedTransaction		unmatched						unmatched
+internal/exec/accounting_test.go	157	TestExecutorRejectsInvalidSubmittedIdentityBeforeIO		unmatched						unmatched
+internal/exec/accounting_test.go	203	TestSendBundleDeclaresBase64EncodingAndPreservesTransaction		unmatched						unmatched
+internal/exec/accounting_test.go	244	TestBuyRejectsInvalidSendBundleResponsesBeforeStatusPolling		unmatched						unmatched
+internal/exec/accounting_test.go	296	TestVerifiedBuyAccountsForNativeFeesThenConvertsUSD		unmatched						unmatched
+internal/exec/accounting_test.go	311	TestBuyRequiresFreshConversionBeforeBuilding		unmatched						unmatched
+internal/exec/accounting_test.go	328	TestEmergencySellKeepsSignedNativeProceedsWithoutUSD		unmatched						unmatched
+internal/exec/accounting_test.go	345	TestVerifiedFillCannotFallBackToRequestedAmounts		unmatched						unmatched
+internal/exec/accounting_test.go	371	TestMissingVerifierRefusesBeforeBuilder		unmatched						unmatched
+internal/exec/accounting_test.go	379	TestSubmissionErrorsRequireReconciliation		unmatched						unmatched
+internal/exec/accounting_test.go	395	TestSimulatedRoundTripUsesEachSOLUSDObservation	ordinary	unmatched						ordinary
+internal/exec/admission_stage_test.go	84	TestAdmissionStageFreshOrderAndReplay		unmatched						unmatched
+internal/exec/admission_stage_test.go	107	TestAdmissionStageReadbackIsNeverFresh		unmatched						unmatched
+internal/exec/admission_stage_test.go	131	TestAdmissionStageCommitLossNeverRestartsPreparation		unmatched						unmatched
+internal/exec/admission_stage_test.go	152	TestAdmissionStageRefusesMismatchedAuthorization		unmatched						unmatched
+internal/exec/admission_stage_test.go	172	TestAdmissionStageFailuresAndCancellationStopSigning		unmatched						unmatched
+internal/exec/admission_stage_test.go	204	TestAdmissionStageRejectsChangedPostClaimRecord		unmatched						unmatched
+internal/exec/admission_stage_test.go	225	TestAdmissionStageOwnerLossBetweenAdmissionAndClaim		unmatched						unmatched
+internal/exec/admission_stage_test.go	244	TestAdmissionStageConstructorAndFrozenProjection		unmatched						unmatched
+internal/exec/admission_stage_test.go	272	TestAdmissionStageBindsExistingOutcomeToRequest		unmatched						unmatched
+internal/exec/balance_test.go	16	TestBalanceReaderReturnsRawAndUIAmount		unmatched						unmatched
+internal/exec/balance_test.go	50	TestBalanceReaderMissingMintIsZero		unmatched						unmatched
+internal/exec/balance_test.go	70	TestBalanceReaderRejectsMalformedUIAmount		unmatched						unmatched
+internal/exec/balance_test.go	95	TestBalanceAmountCanonicalUnits		unmatched						unmatched
+internal/exec/balance_test.go	119	TestBalanceReaderRejectsInconsistentOrInvalidBalances		unmatched						unmatched
+internal/exec/fees_test.go	21	TestTipLamports		unmatched						unmatched
+internal/exec/fees_test.go	53	TestTipLamportsWithoutOracleUsesConfiguredTip		unmatched						unmatched
+internal/exec/fees_test.go	64	TestTipLamportsCapsConfiguredAboveCeiling		unmatched						unmatched
+internal/exec/impact_validation_test.go	11	TestQuoteRejectsNonfiniteNegativeAndOverflowingImpact		unmatched						unmatched
+internal/exec/journal_stage_test.go	280	TestJournalStageAccountsOnceWithoutPersistingPayload		unmatched						unmatched
+internal/exec/journal_stage_test.go	321	TestJournalStageFailuresStopEveryLaterEffect		unmatched						unmatched
+internal/exec/journal_stage_test.go	345	TestJournalStageNoSendAfterAmbiguousOrRepeatedFence		unmatched						unmatched
+internal/exec/journal_stage_test.go	381	TestJournalStageLostSendResponseKeepsIdentityAndRequiresRecovery		unmatched						unmatched
+internal/exec/journal_stage_test.go	404	TestJournalStageCancellationAndOwnerLoss		unmatched						unmatched
+internal/exec/journal_stage_test.go	433	TestJournalStageUnavailableValidatorAndMissingDependencies		unmatched						unmatched
+internal/exec/journal_stage_test.go	445	TestJournalStageRejectsConcurrentEntry		unmatched						unmatched
+internal/exec/journal_stage_test.go	473	TestJournalStageRejectsInvalidApprovalBeforeSigning		unmatched						unmatched
+internal/exec/journal_stage_test.go	509	TestJournalStageRejectsSignedMessageSubstitution		unmatched						unmatched
+internal/exec/journal_stage_test.go	552	TestJournalStageRejectsInvalidCryptographicSignature		unmatched						unmatched
+internal/exec/journal_stage_test.go	581	TestJournalStageRejectsMalformedMessageBeforeSigning		unmatched						unmatched
+internal/exec/journal_stage_test.go	617	TestJournalStageRejectsOutcomeSubstitutionAndIncompleteEvidence		unmatched						unmatched
+internal/exec/journal_stage_test.go	652	TestJournalStageRejectsAcknowledgementSubstitution		unmatched						unmatched
+internal/exec/journal_stage_test.go	670	TestJournalStageValidatesEveryJournalResponse		unmatched						unmatched
+internal/exec/journal_stage_test.go	715	TestJournalStageCommitAcknowledgementLossNeverResends		unmatched						unmatched
+internal/exec/journal_stage_test.go	751	TestJournalStageReplayCannotClearCommittedUncertainty		unmatched						unmatched
+internal/exec/journal_stage_test.go	774	TestJournalStageReadbackBeforeSignAndSendMustMatch		unmatched						unmatched
+internal/exec/journal_stage_test.go	791	TestJournalStageRechecksExpiryAfterSigningAndFencing		unmatched						unmatched
+internal/exec/journal_stage_test.go	809	TestJournalStageProjectionCannotAliasCallerOrDependency		unmatched						unmatched
+internal/exec/journal_stage_test.go	828	TestJournalStageCancellationAfterCommitDoesNotDetachRecovery		unmatched						unmatched
+internal/exec/journal_stage_test.go	863	TestJournalStageInstanceCannotAdmitAnotherAttempt		unmatched						unmatched
+internal/exec/journal_stage_test.go	877	TestJournalStageReconciliationWriteFailureNeverResends		unmatched						unmatched
+internal/exec/journal_stage_test.go	910	TestJournalStageOutcomeAtApprovedContextSlot		unmatched						unmatched
+internal/exec/journal_stage_test.go	918	TestJournalStageVerifiedReplayRequiresDurableReceiptComponents		unmatched						unmatched
+internal/exec/journal_stage_test.go	1011	TestJournalStageF1ARentContainmentReplay		unmatched						unmatched
+internal/exec/receipt_components_test.go	70	TestReceiptComponentsExactCosts		unmatched						unmatched
+internal/exec/receipt_components_test.go	120	TestReceiptComponentsRejectMissingOrContradictoryFacts		unmatched						unmatched
+internal/exec/receipt_components_test.go	158	TestReceiptComponentsRejectNettingBeforeCaps		unmatched						unmatched
+internal/exec/receipt_components_test.go	173	TestReceiptComponentsPersistRentReleaseAndHoldAccounting		unmatched						unmatched
+internal/exec/receipt_components_test.go	189	TestReceiptComponentsRejectFailedSideEffects		unmatched						unmatched
+internal/exec/receipt_components_test.go	211	TestJournalStageRequiresReceiptComponents		unmatched						unmatched
+internal/exec/receipt_components_test.go	234	TestJournalStageRecoveredReceiptRequiresDurableComponents		unmatched						unmatched
+internal/exec/solana_test.go	95	TestSolanaBuilderRefusesRedirects		unmatched						unmatched
+internal/exec/solana_test.go	172	TestSolanaBuilderDirectResponsesAndTipRedirectFallback		unmatched						unmatched
+internal/exec/solana_test.go	241	TestBuildBuyForwardsQuoteButRefusesUnverifiedTransaction		unmatched						unmatched
+internal/exec/solana_test.go	295	TestBuildBuyRejectsHighPriceImpact		unmatched						unmatched
+internal/exec/solana_test.go	309	TestSignFailsClosedWithoutIntentVerifier		unmatched						unmatched
+internal/exec/solana_test.go	318	TestSignRetainsMalformedForeignPayerAndExtraSignerChecks		unmatched						unmatched
+internal/exec/solana_test.go	339	TestSignRejectsZeroBlockhash		unmatched						unmatched
+internal/exec/solana_test.go	357	TestSignFailsClosedForUnresolvedLookupTableMessage		unmatched						unmatched
+internal/exec/solana_test.go	366	TestSignFailsClosedForUnverifiedMessageShapes		unmatched						unmatched
+internal/exec/solana_test.go	384	TestBuildSellUsesOnchainBalance		unmatched						unmatched
+internal/exec/solana_test.go	437	TestToRaw		unmatched						unmatched
+internal/exec/solana_test.go	460	TestToRawRejectsUnrepresentableAmounts		unmatched						unmatched
+internal/exec/solana_test.go	492	TestSolanaBuilderRejectsInvalidParametersBeforeIO		unmatched						unmatched
+internal/exec/verify_test.go	60	TestVerifyBuyCreditsTokens		unmatched						unmatched
+internal/exec/verify_test.go	92	TestVerifySellDebitsTokens		unmatched						unmatched
+internal/exec/verify_test.go	122	TestVerifyRejectsFailedTransaction		unmatched						unmatched
+internal/exec/verify_test.go	142	TestVerifyRejectsForeignFeePayer		unmatched						unmatched
+internal/exec/verify_test.go	162	TestTokenTotalSumsAccountsAndSkipsOtherOwners		unmatched						unmatched
+internal/exec/verify_test.go	184	TestTokenTotalRejectsAmbiguousBalances		unmatched						unmatched
+internal/exec/verify_test.go	223	TestVerifyRequiresConsistentTokenDecimals		unmatched						unmatched
+internal/exec/verify_test.go	261	TestVerifyTokenAccountCreationAndClosure		unmatched						unmatched
+internal/exec/verify_test.go	287	TestVerifyForeignOwnerMintDecimalsRemainBinding		unmatched						unmatched
+internal/exec/verify_test.go	327	TestVerifyBindsReturnedSignatureAndMessage		unmatched						unmatched
+internal/model/account_state_test.go	95	TestAccountStateV2Goldens		unmatched	paired	3	40	3	40	paired
+internal/model/account_state_test.go	135	TestAccountStateV2TypedRejections		unmatched	paired	41	140	41	140	paired
+internal/model/account_state_test.go	191	TestAccountStateV2DescriptiveBoundaries		unmatched	paired	141	144	141	144	paired
+internal/model/account_state_test.go	238	TestAccountStateV2StrictParsing		unmatched	paired	145	660	145	660	paired
+internal/model/account_state_test.go	318	TestAccountStateV2RawCanonicalAndLimits		unmatched	paired	661	728	661	728	paired
+internal/model/account_state_test.go	341	TestAccountStateV2AtomicUnmarshal		unmatched	paired	729	732	729	732	paired
+internal/model/account_state_test.go	366	TestAccountStateV2DigestBindsEveryField		unmatched	paired	733	840	733	840	paired
+internal/model/admission_revision_test.go	20	TestAdmissionEffectiveAndRepeatedUpdates		unmatched	paired	841	868	841	868	paired
+internal/model/admission_revision_test.go	50	TestAdmissionPauseResumeABA		unmatched	paired	869	880	869	880	paired
+internal/model/admission_revision_test.go	83	TestAdmissionImmutableCopyAndMetadata		unmatched	paired	881	884	881	884	paired
+internal/model/admission_revision_test.go	109	TestAdmissionRejectsChangedBindings		unmatched	paired	885	964	885	964	paired
+internal/model/admission_revision_test.go	150	TestAdmissionInvalidStateReturnsZero		unmatched	paired	965	1060	965	1060	paired
+internal/model/admission_revision_test.go	194	TestAdmissionCounterLimitsAndNoEffectErrors		unmatched	paired	1061	1064	1061	1064	paired
+internal/model/entry_security_facts_test.go	24	TestEntrySecurityFactsV2GoldenRoundTrip		unmatched	paired	1065	1068	1065	1068	paired
+internal/model/entry_security_facts_test.go	49	TestEntrySecurityFactsV2ValidationAndBoundaries		unmatched	paired	1069	1120	1069	1120	paired
+internal/model/entry_security_facts_test.go	100	TestEntrySecurityFactsV2StrictParserAndAtomicUnmarshal		unmatched	paired	1121	1176	1121	1176	paired
+internal/model/evidence_test.go	8	TestUnknownHolderEvidenceDoesNotExportAZeroClusterObservation		unmatched	paired	1177	1180	1177	1180	paired
+internal/model/execution_time_annotation_test.go	20	TestExecutionTimeAnnotationV2GoldensAndRoundTrip		unmatched	paired	1181	1196	1181	1196	paired
+internal/model/execution_time_annotation_test.go	59	TestExecutionTimeAnnotationV2ValuesAndBoundaries		unmatched	paired	1197	1252	1197	1252	paired
+internal/model/execution_time_annotation_test.go	117	TestExecutionTimeAnnotationV2StrictParserAndAtomicUnmarshal		unmatched	paired	1253	1256	1253	1256	paired
+internal/model/execution_time_annotation_test.go	185	TestExecutionTimeAnnotationV2DigestBindsFields		unmatched	paired	1257	1284	1257	1284	paired
+internal/model/native_price_facts_test.go	23	TestNativePriceFactsV2GoldenRoundTrip		unmatched	paired	1285	1288	1285	1288	paired
+internal/model/native_price_facts_test.go	48	TestNativePriceFactsV2ValidationAndBoundaries		unmatched	paired	1289	1348	1289	1348	paired
+internal/model/native_price_facts_test.go	101	TestNativePriceFactsV2StrictParserAndAtomicUnmarshal		unmatched	paired	1349	1408	1349	1408	paired
+internal/model/network_observation_test.go	26	TestNetworkObservationV2GoldenRoundTrip		unmatched	paired	1409	1412	1409	1412	paired
+internal/model/network_observation_test.go	51	TestNetworkObservationV2InclusiveHeightAndUintBoundaries		unmatched	paired	1413	1440	1413	1440	paired
+internal/model/network_observation_test.go	88	TestNetworkObservationV2RejectsInvalidValues		unmatched	paired	1441	1520	1441	1520	paired
+internal/model/network_observation_test.go	139	TestNetworkObservationV2StrictParserAndAtomicUnmarshal		unmatched	paired	1521	1524	1521	1524	paired
+internal/model/network_observation_test.go	212	TestNetworkObservationV2DigestBindsFields		unmatched	paired	1525	1560	1525	1560	paired
+internal/model/order_semantics_test.go	26	TestNativeReserveAssetV2GoldenAndRoundTrip		unmatched	paired	1561	1564	1561	1564	paired
+internal/model/order_semantics_test.go	53	TestNativeReserveAssetV2ValidationAndStrictDecode		unmatched	paired	1565	1620	1565	1620	paired
+internal/model/order_semantics_test.go	106	TestNativeReserveAssetV2ReleaseIsOneWayAndRevisioned		unmatched	paired	1621	1644	1621	1644	paired
+internal/model/order_test.go	127	TestOrderValidBuyAndSellLifecycle		unmatched	paired	1645	1656	1645	1656	paired
+internal/model/order_test.go	145	TestOrderPreFenceAbortIsTerminal		unmatched	paired	1657	1660	1657	1660	paired
+internal/model/order_test.go	158	TestOrderCrashAndUncertainRecoveryPreservesFence		unmatched	paired	1661	1664	1661	1664	paired
+internal/model/order_test.go	190	TestOrderRejectsIllegalAndRegressiveTransitions		unmatched	paired	1665	1736	1665	1736	paired
+internal/model/order_test.go	211	TestOrderRejectsMissingAndMalformedIntent		unmatched	paired	1737	1844	1737	1844	paired
+internal/model/order_test.go	272	TestOrderRejectsInvalidSnapshotAndPreparation		unmatched	paired	1845	1848	1845	1848	paired
+internal/model/order_test.go	308	TestOrderImmutableIdentityPreparationAndEvidence		unmatched	paired	1849	1852	1849	1852	paired
+internal/model/order_test.go	352	TestOrderRejectsUnboundOrContradictoryEvidence		unmatched	paired	1853	1856	1853	1856	paired
+internal/model/order_test.go	383	TestOrderFailedTransactionHasOnlyNativeFeeOutcome		unmatched	paired	1857	1860	1857	1860	paired
+internal/model/order_test.go	410	TestOrderFilledBuyRequiresInputAndFeeDebit		unmatched	paired	1861	1904	1861	1904	paired
+internal/model/order_test.go	455	TestOrderFilledSellRequiresSeparateBoundedFeeAndProceeds		unmatched	paired	1905	1976	1905	1976	paired
+internal/model/order_test.go	506	TestOrderSellRequiresObservedNativeAmounts		unmatched	paired	1977	1992	1977	1992	paired
+internal/model/order_test.go	546	TestOrderTransitionRejectsInvalidPriorOrNextSnapshot		unmatched	paired	1993	1996	1993	1996	paired
+internal/model/order_test.go	564	TestOrderDigestsAreStableAndBindPreparation		unmatched	paired	1997	2000	1997	2000	paired
+internal/model/order_test.go	601	TestOrderReceiptProfileRoundTripAndLegacyHold		unmatched	paired	2001	2004	2001	2004	paired
+internal/model/order_test.go	652	TestLegacyOrderEvidenceJSONShapePreserved		unmatched	paired	2005	2008	2005	2008	paired
+internal/model/order_test.go	674	TestOrderReceiptProfileRetainsRentReleaseWithoutAccountingIt		unmatched	paired	2009	2012	2009	2012	paired
+internal/model/order_test.go	695	TestOrderRawAmountsRejectLossyJSON		unmatched	paired	2013	2016	2013	2016	paired
+internal/model/order_test.go	755	TestF1AOverlayLiteralRentContainment		unmatched	paired	2017	2068	2017	2068	paired
+internal/model/order_test.go	817	TestF1AOverlayGrossBoundsAndRedigestedFailures		unmatched	paired	2069	2100	2069	2100	paired
+internal/model/order_test.go	885	TestF1AOverlaySyntheticCallerEffects		unmatched	paired	2101	2156	2101	2152	paired
+internal/model/order_test.go	935	TestF1AOverlayHistoricalBasisRemainsOpen		unmatched	paired	2157	2160	2153	2156	paired
+internal/model/order_test.go	958	TestF1AOverlayAggregateLegacyAccountedReplay		unmatched	paired	2161	2164	2157	2160	paired
+internal/model/prerequisite_facts_test.go	39	TestPrerequisiteFactsV2GoldenRoundTrip		unmatched	paired	2165	2176	2161	2172	paired
+internal/model/prerequisite_facts_test.go	75	TestPrerequisiteFactsV2ContextRulesAndBoundaries		unmatched	paired	2177	2212	2173	2208	paired
+internal/model/prerequisite_facts_test.go	132	TestPrerequisiteFactsV2RejectsMalformedAndUnknownValues		unmatched	paired	2213	2240	2209	2236	paired
+internal/model/prerequisite_facts_test.go	157	TestPrerequisiteFactsV2StrictParserAndAtomicReceiver		unmatched	paired	2241	2308	2237	2304	paired
+internal/model/pricing_test.go	10	TestNativePriceRejectsMissingMalformedAndStale	ordinary	unmatched						ordinary
+internal/model/pricing_test.go	40	TestFillUSDConversionPreservesUnitsAndObservation	ordinary	unmatched						ordinary
+internal/model/pricing_test.go	62	TestNegativeAndZeroSellProceedsAreKnownLosses	ordinary	unmatched						ordinary
+internal/model/pricing_test.go	72	TestAccountingRejectsInconsistentOrUnrepresentableValues	ordinary	unmatched						ordinary
+internal/model/pricing_test.go	96	TestLegacyPriceBasisIsNotReinterpreted	ordinary	unmatched						ordinary
+internal/model/projection_test.go	31	TestProjectionV2IndependentGoldensAndRoundTrip		unmatched	paired	2309	2320	2305	2316	paired
+internal/model/projection_test.go	69	TestProjectionV2ExactDecimalBoundaries		unmatched	paired	2321	2324	2317	2320	paired
+internal/model/projection_test.go	104	TestProjectionV2RejectsInvalidIdentityAndDigests		unmatched	paired	2325	2340	2321	2336	paired
+internal/model/projection_test.go	132	TestProjectionV2StrictParserAndAtomicReceiver		unmatched	paired	2341	2400	2337	2396	paired
+internal/model/provider_trust_policy_test.go	30	TestProviderTrustPolicyV2GoldenRoundTrip		unmatched	paired	2401	2404	2397	2400	paired
+internal/model/provider_trust_policy_test.go	58	TestProviderTrustPolicyV2CanonicalOrderingAndDenyAll		unmatched	paired	2405	2408	2401	2404	paired
+internal/model/provider_trust_policy_test.go	78	TestProviderTrustPolicyV2RejectsInvalidValues		unmatched	paired	2409	2472	2405	2468	paired
+internal/model/provider_trust_policy_test.go	117	TestProviderTrustPolicyV2StrictParserAndAtomicReceiver		unmatched	paired	2473	2476	2469	2472	paired
+internal/model/provider_trust_policy_test.go	146	TestProviderTrustPolicyV2ErrorsDoNotEchoUntrustedData		unmatched	paired	2477	2480	2473	2476	paired
+internal/model/semantic_codec_test.go	24	TestCoreIdentityV2Golden		unmatched	paired	2481	2484	2477	2480	paired
+internal/model/semantic_codec_test.go	55	TestCoreIdentityV2IndependentOperatorGoldens		unmatched	paired	2485	2488	2481	2484	paired
+internal/model/semantic_codec_test.go	85	TestCoreIdentityV2BindsEveryFieldAndExactOperator		unmatched	paired	2489	2492	2485	2488	paired
+internal/model/semantic_codec_test.go	117	TestCoreIdentityV2Validation		unmatched	paired	2493	2584	2489	2580	paired
+internal/model/semantic_codec_test.go	170	TestCoreIdentityV2StrictRawDecode		unmatched	paired	2585	2588	2581	2584	paired
+internal/model/semantic_codec_test.go	204	TestSemanticCodecV2EscapingGolden		unmatched	paired	2589	2592	2585	2588	paired
+internal/model/semantic_codec_test.go	258	TestSemanticCodecV2RejectsUnsupportedValues		unmatched	paired	2593	2596	2589	2592	paired
+internal/model/semantic_codec_test.go	271	TestSemanticCodecV2Numbers		unmatched	paired	2597	2600	2593	2596	paired
+internal/model/semantic_codec_test.go	315	TestSemanticCodecV2Options		unmatched	paired	2601	2604	2597	2600	paired
+internal/model/semantic_codec_test.go	368	TestSemanticCodecV2ResourceLimits		unmatched	paired	2605	2636	2601	2604	paired
+internal/model/semantic_codec_test.go	452	TestSemanticCodecV2PreservesV1References		unmatched	paired	2637	2640	2605	2608	paired
+internal/model/semantic_preparation_test.go	25	TestOrderPreparationV2GoldenRoundTripAndHeights		unmatched	paired	2641	2660	2609	2628	paired
+internal/model/semantic_preparation_test.go	60	TestOrderPreparationV2ValuesAndDigestBinding		unmatched	paired	2661	2712	2629	2680	paired
+internal/model/semantic_preparation_test.go	116	TestOrderPreparationV2StrictParserAndAtomicUnmarshal		unmatched	paired	2713	2716	2681	2684	paired
+internal/model/semantic_time_test.go	25	TestExecutionTimeFactsV2IndependentGoldens		unmatched	paired	2717	2744	2685	2712	paired
+internal/model/semantic_time_test.go	96	TestExecutionTimeFactsV2Validation		unmatched	paired	2745	2840	2713	2800	paired
+internal/model/semantic_time_test.go	129	TestExecutionTimeFactsV2PublicIdentityBoundaries		unmatched	paired	2841	2844	2801	2804	paired
+internal/model/semantic_time_test.go	184	TestExecutionTimeFactsV2BindsFields		unmatched	paired	2845	2850	2805	2808	paired
+internal/model/semantic_time_test.go	214	TestExecutionTimeFactsV2StrictRawAndAtomicReceiver		unmatched	paired	2851	2854	2809	2812	paired
+internal/model/semantic_time_test.go	266	TestExecutionTimeFactsV2ErrorsDoNotEchoInputs		unmatched	paired	2855	2858	2813	2816	paired
+internal/model/semantic_time_test.go	294	TestExecutionTimeFactsV2FixedFieldTypes		unmatched	paired	2859	3138	2817	3092	paired
+internal/model/semantic_time_test.go	322	TestExecutionTimeFactsV2IntegerInclusiveEdges		unmatched	paired	3139	3170	3093	3124	paired
+internal/model/semantic_time_test.go	343	TestExecutionTimeFactsV2TruncationAndRedactedAtomicErrors		unmatched	paired	3171	3174	3125	3128	paired
+internal/model/semantic_trust_test.go	23	TestProviderTrustRootV2IndependentGoldens		unmatched	paired	3175	3194	3129	3148	paired
+internal/model/semantic_trust_test.go	72	TestProviderTrustRootV2RejectsInvalidDescriptor		unmatched	paired	3195	3298	3149	3252	paired
+internal/model/semantic_trust_test.go	145	TestProviderTrustRootV2CompleteIdentifierAlphabet		unmatched	paired	3299	3306	3253	3256	paired
+internal/model/semantic_trust_test.go	165	TestProviderTrustRootV2IdentifierBoundariesAndBinding		unmatched	paired	3307	3310	3257	3260	paired
+internal/model/semantic_trust_test.go	196	TestProviderTrustRootV2OriginProfile		unmatched	paired	3311	3732	3261	3678	paired
+internal/model/semantic_trust_test.go	238	TestProviderTrustRootV2StrictRawParseAndAtomicReceiver		unmatched	paired	3733	3736	3679	3682	paired
+internal/model/semantic_trust_test.go	282	TestProviderTrustRootV2ErrorsDoNotEchoInputs		unmatched	paired	3738	3744	3683	3686	paired
+internal/model/semantic_trust_test.go	312	TestProviderTrustRootV2PreservesReleasedGoldens		unmatched	paired	3745	3748	3687	3690	paired
+internal/model/settings_update_test.go	9	TestSettingUpdatePreservesEveryUnselectedField		unmatched	paired	3749	3780	3691	3722	paired
+internal/model/settings_update_test.go	36	TestSettingUpdateParserRejectsMalformedPayloads		unmatched	paired	3781	3860	3723	3802	paired
+internal/model/settings_update_test.go	53	TestSettingUpdateParserBoundaries		unmatched	paired	3861	3900	3803	3842	paired
+internal/model/settings_update_test.go	67	TestSettingUpdateDirectValuesFailClosed		unmatched	paired	3901	3904	3843	3846	paired
+internal/model/settings_update_test.go	84	TestSettingUpdatesKeepPauseAndScoreAcrossUnrelatedEdits		unmatched	paired	3905	3908	3847	3850	paired
+internal/model/simulation_state_delta_test.go	17	TestSimulationStateDeltaV2GoldenRoundTrip		unmatched	paired	3909	3912	3851	3854	paired
+internal/model/simulation_state_delta_test.go	42	TestSimulationStateDeltaV2ValidationAndDigestBinding		unmatched	paired	3913	3916	3855	3858	paired
+internal/model/simulation_state_delta_test.go	91	TestSimulationStateDeltaV2StrictParserAndAtomicUnmarshal		unmatched	paired	3917	3920	3859	3862	paired
+internal/model/simulation_test.go	19	TestSimulationV2GoldenAndBoundaries		unmatched	paired	3921	3940	3863	3882	paired
+internal/model/simulation_test.go	58	TestSimulationV2InvalidValues		unmatched	paired	3941	3996	3883	3938	paired
+internal/model/simulation_test.go	86	TestSimulationV2DigestBindsVariableFields		unmatched	paired	3997	4056	3939	3998	paired
+internal/model/simulation_test.go	114	TestSimulationV2StrictParserAndAtomicUnmarshal		unmatched	paired	4057	4064	3999	4002	paired
+internal/model/source_observation_test.go	22	TestSourceObservationV2GoldensAndRoundTrip		unmatched	paired	4065	4082	4003	4018	paired
+internal/model/source_observation_test.go	68	TestSourceObservationV2ValuesAndDigestBinding		unmatched	paired	4083	4172	4019	4106	paired
+internal/model/source_observation_test.go	145	TestSourceObservationV2StrictParsingAndAtomicUnmarshal		unmatched	paired	4173	4180	4107	4110	paired
+internal/model/token_delta_facts_test.go	25	TestTokenDeltaFactsV2GoldensRoundTripAndSetOrder		unmatched	paired	4181	4192	4111	4122	paired
+internal/model/token_delta_facts_test.go	74	TestTokenDeltaFactsV2ValuesLimitsAndDigestBinding		unmatched	paired	4193	4260	4123	4186	paired
+internal/model/token_delta_facts_test.go	166	TestTokenDeltaFactsV2StrictParserAndAtomicUnmarshal		unmatched	paired	4261	4264	4187	4190	paired
+internal/model/validation_test.go	10	TestFalseAndZeroStayDistinctFromUnknown	ordinary	unmatched						ordinary
+internal/model/validation_test.go	27	TestPercentRejectsUnknownOutOfRangeAndNonfinite	ordinary	unmatched						ordinary
+internal/paperjournal/journal_linux_test.go	131	TestPaperJournalPJ01LiteralGolden		unmatched						unmatched
+internal/paperjournal/journal_linux_test.go	150	TestPaperJournalPJ02PJ03PJ24PJ42ReconcileAndNoopBarrier		unmatched						unmatched
+internal/paperjournal/journal_linux_test.go	183	TestPaperJournalFrozenNegativeVectors		unmatched						unmatched
+internal/paperjournal/journal_linux_test.go	209	TestPaperJournalPJ04PJ05PJ06PJ10PJ11ExactArithmetic		unmatched						unmatched
+internal/paperjournal/journal_linux_test.go	278	TestPaperJournalPJ08PJ12PJ13PJ14To19PJ23Holds		unmatched						unmatched
+internal/paperjournal/journal_linux_test.go	327	TestPaperJournalPJ07PJ20To23PJ39PreflightAtomic		unmatched						unmatched
+internal/paperjournal/journal_linux_test.go	390	TestPaperJournalPJ25PJ26PJ27PJ40LogRefusalNoPrefix		unmatched						unmatched
+internal/paperjournal/journal_linux_test.go	422	TestPaperJournalPJ29FilesystemRefusal		unmatched						unmatched
+internal/paperjournal/journal_linux_test.go	494	TestPaperJournalPJ30FaultPoisonAndWriteAll		unmatched						unmatched
+internal/paperjournal/journal_linux_test.go	550	TestPaperJournalPJ41RecoveryBarrierWithholdsNoopState		unmatched						unmatched
+internal/paperjournal/journal_linux_test.go	588	TestPaperJournalPJ36ResourceBounds		unmatched						unmatched
+internal/paperjournal/journal_linux_test.go	627	TestPaperJournalObservationLiteralAndRecovery		unmatched						unmatched
+internal/paperjournal/journal_linux_test.go	660	TestPaperJournalObservationInterruptedAndMalformed		unmatched						unmatched
+internal/paperjournal/journal_linux_test.go	709	TestPaperJournalSelfChild		unmatched						unmatched
+internal/paperjournal/journal_linux_test.go	818	TestPaperJournalPJ28PJ31To35CrashAndLockProcesses		unmatched						unmatched
+internal/paperjournal/journal_linux_test.go	902	TestPaperJournalObservationClosedSchemaReviewRegressions		unmatched						unmatched
+internal/paperjournal/journal_linux_test.go	953	TestPaperJournalPJ41ActualCloseSyncFailureAndFreshControl		unmatched						unmatched
+internal/paperjournal/journal_linux_test.go	1005	TestPaperJournalObservationRecoveryBarrierBeforeDirectAppend		unmatched						unmatched
+internal/paperjournal/journal_linux_test.go	1027	TestPaperJournalObservationDedupAndCallerIsolation		unmatched						unmatched
+internal/paperjournal/journal_linux_test.go	1062	TestPaperJournalAllSixCostsExplicitAndTipAccounting		unmatched						unmatched
+internal/paperjournal/journal_linux_test.go	1088	TestPaperJournalPJ41PJ42IndependentRecoveryProcesses		unmatched						unmatched
+internal/paperjournal/journal_linux_test.go	1154	TestPaperJournalActualFailureReportNegativeControls		unmatched						unmatched
+internal/paperjournal/journal_linux_test.go	1185	TestPaperJournalObservationCrashFreshRecovery		unmatched						unmatched
+internal/paperjournal/journal_linux_test.go	1285	TestPaperJournalV2LiteralGoldens		unmatched						unmatched
+internal/paperjournal/journal_linux_test.go	1336	TestPaperJournalV2FreshRecoveryBarrier		unmatched						unmatched
+internal/paperjournal/journal_linux_test.go	1406	TestPaperJournalV2ClosedSchema		unmatched						unmatched
+internal/paperjournal/journal_linux_test.go	1503	TestPaperJournalV2LegacyOfflineOnly		unmatched						unmatched
+internal/pipeline/accounting_test.go	25	TestNativeQuoteRequiresFreshCompleteEvidence	paired	unmatched						paired
+internal/pipeline/accounting_test.go	47	TestBuyReceiptBecomesPositionWithExplicitUnits	paired	unmatched						paired
+internal/pipeline/accounting_test.go	87	TestSellReceiptMustMatchExactExecutionModeAndQuantity	paired	unmatched						paired
+internal/pipeline/accounting_test.go	119	TestExitValuesSOLUsingCurrentConversion	paired	unmatched						paired
+internal/pipeline/accounting_test.go	145	TestPausedMaxHoldExitWorksWithoutPricesOrKnownLegacyUnits	paired	current						paired
+internal/pipeline/accounting_test.go	169	TestUnknownLegacyBasisAlertsOnceAndKeepsSecurityMonitor	paired	unmatched						paired
+internal/pipeline/accounting_test.go	207	TestUnknownSellOutcomeStopsRetriesAndNewBuysButKeepsOtherExits	paired	current						paired
+internal/pipeline/accounting_test.go	236	TestInvalidSellReceiptCannotBeRepeatedOrCloseLedger	paired	unmatched						paired
+internal/pipeline/admission_test.go	17	TestBuyFinalAdmissionRejectsCanceledOrExpiredEvidence	paired	current						paired
+internal/pipeline/admission_test.go	86	TestOperatorSettingsReadOnlyAndRecovery		current						paired
+internal/pipeline/admission_test.go	126	TestOperatorSettingsRefusesMalformedOrCanceledRead		current						paired
+internal/pipeline/admission_test.go	183	TestOperatorStatsDiscardsFailedPingDuration		current						paired
+internal/pipeline/admission_test.go	205	TestQueuedBuyUsesCurrentSettingsAndEvidence	paired	current						paired
+internal/pipeline/admission_test.go	263	TestBuyRechecksAfterBlockingDependencies	paired	current						paired
+internal/pipeline/admission_test.go	309	TestBuyRechecksRiskAfterQuote	paired	current						paired
+internal/pipeline/admission_test.go	363	TestExitCanFinishDuringBuyQuoteAndInvalidatesAdmission	paired	current						paired
+internal/pipeline/admission_test.go	416	TestBuyRejectsChangesDuringFinalRiskRead	paired	current						paired
+internal/pipeline/admission_test.go	459	TestAdmissionRejectsMalformedAndStaleSignals	paired	current						paired
+internal/pipeline/admission_test.go	531	TestBuyCountersRequireAdmissionAndValidReceipt	paired	current						paired
+internal/pipeline/admission_test.go	552	TestBuyEvidenceRecheckedBeforeAndAfterQuote	paired	current						paired
+internal/pipeline/escape_test.go	18	TestEscapeSeverityScoresPostEntryChanges	paired	unmatched						paired
+internal/pipeline/escape_test.go	46	TestHoneypotAloneCrossesEscapeThreshold	paired	unmatched						paired
+internal/pipeline/escape_test.go	54	TestEscapeSeveritySkipsPositionsWithoutSnapshot	paired	unmatched						paired
+internal/pipeline/escape_test.go	134	TestExpiredExitMarkWaitsForFreshEvidence	paired	current						paired
+internal/pipeline/escape_test.go	178	TestPendingExitEscalatesReconciliationOnce	paired	current						paired
+internal/pipeline/escape_test.go	211	TestExitWarningDoesNotInheritAnotherTokensHold	paired	unmatched						paired
+internal/pipeline/escape_test.go	225	TestPriceOutageKeepsSecurityExitPendingUntilMeasuredRecovery	paired	current						paired
+internal/pipeline/escape_test.go	304	TestPositionMarkRequiresFreshMatchingIdentity	paired	current						paired
+internal/pipeline/escape_test.go	343	TestManagePositionEscapesWhenPriceFeedIsDown	paired	unmatched						paired
+internal/pipeline/escape_test.go	401	TestFilledSellIsNotRepeatedAfterLedgerFailure	paired	current						paired
+internal/pipeline/escape_test.go	416	TestUnknownAuthorityDoesNotInventSecurityChange	paired	unmatched						paired
+internal/pipeline/harness_test.go	19	TestSocketlessHarnessApprovedSyntheticLifecycle	paired	current						paired
+internal/pipeline/harness_test.go	42	TestSocketlessHarnessRefusalHasZeroSideEffects	paired	current						paired
+internal/pipeline/lifecycle_test.go	60	TestPipelineRunJoinsListenerBeforeReturning	paired	unmatched						paired
+internal/pipeline/lifecycle_test.go	87	TestPipelineRunJoinsMonitorOnCancellationOrListenerExit	paired	unmatched						paired
+internal/pipeline/monitor_test.go	78	TestExitSlowDependencyDoesNotStarveOtherPosition	paired	current						paired
+internal/pipeline/monitor_test.go	86	TestPausedBuysKeepOtherExitsProgressing	paired	current						paired
+internal/pipeline/monitor_test.go	92	TestNotificationDeadlineLeavesRiskContextActive	paired	current						paired
+internal/pipeline/monitor_test.go	112	TestExitQuoteGuardsAdmissionAndSamePosition	paired	current						paired
+internal/pipeline/peak_test.go	28	TestTrailingStopRetainsPeakAfterWriteFailure		current						paired
+internal/pipeline/peak_test.go	84	TestPeakRepairNeverLowersHighOrClearsHold		current						paired
+internal/pipeline/peak_test.go	119	TestMissingPeakRowHoldsOnlyAffectedSale		current						paired
+internal/pipeline/peak_test.go	145	TestPeakInvalidStoredValuePreservesRisk		current						paired
+internal/pipeline/pipeline_test.go	20	TestFlattenUnrecordedSellsTheFill	paired	unmatched						paired
+internal/pipeline/pipeline_test.go	49	TestFlattenCancellationKeepsUnrecordedHoldingBlocked	paired	unmatched						paired
+internal/pipeline/pipeline_test.go	80	TestFlattenRefusesUnverifiedOrSimulatedPurchase	paired	unmatched						paired
+internal/pipeline/pipeline_test.go	111	TestUnrepresentableSellLossCannotBeRecordedOrRetried	paired	unmatched						paired
+internal/pipeline/pipeline_test.go	170	TestFlattenSerializesThroughAccountingAndDeduplicatesByFill	paired	unmatched						paired
+internal/pipeline/positions_test.go	26	TestCheckBuyEnforcesCaps	paired	unmatched						paired
+internal/pipeline/positions_test.go	70	TestExitDecisionOrdering	paired	current						paired
+internal/pipeline/positions_test.go	112	TestLegacyBasisCannotTriggerUSDPriceExit	paired	current						paired
+internal/pipeline/reconcile_test.go	64	TestReconcileAdjustsQuantityToOnchainBalance	paired	current						paired
+internal/pipeline/reconcile_test.go	84	TestReconcileLeavesMatchingQuantityUntouched	paired	current						paired
+internal/pipeline/reconcile_test.go	100	TestReconcileClosesMissingBalanceWithoutPnL	paired	current						paired
+internal/pipeline/reconcile_test.go	124	TestReconcileKeepsLedgerOnRPCError	paired	current						paired
+internal/pipeline/reconcile_test.go	146	TestReconcileKeepsLedgerOnInconsistentRPCBalance	paired	unmatched						paired
+internal/pipeline/reconcile_test.go	253	TestLivePipelineRunRefusesInconsistentRealRPCBeforeListener	paired	unmatched						paired
+internal/pipeline/reconcile_test.go	284	TestReconcileConsistentRealRPCAppliesExpectedMutation	paired	unmatched						paired
+internal/pipeline/selftest_test.go	10	TestOfflineSelfTestRequiresLiveContext	paired	current						paired
+internal/pipeline/workflow_safety_test.go	20	TestSimulatedPipelinesNeverUsePersistentTradingLedger	paired	unmatched						paired
+internal/pipeline/workflow_safety_test.go	34	TestSimulatedPortfolioUsesOperatorLedgerAndCopiesBasis	paired	unmatched						paired
+internal/pipeline/workflow_safety_test.go	73	TestSimulatedPortfolioRefusesUnavailableEvidence	paired	unmatched						paired
+internal/pipeline/workflow_safety_test.go	104	TestLivePipelineRunRejectsMissingDurablePrerequisites	paired	unmatched						paired
+internal/pipeline/workflow_safety_test.go	147	TestLivePipelineRunStopsBeforeListenerOnPartialReconcileFailure	paired	unmatched						paired
+internal/pipeline/workflow_safety_test.go	171	TestSimulationStartupRefusesToHidePersistentHoldings	paired	unmatched						paired
+internal/pipeline/workflow_safety_test.go	195	TestSimulationStartupRejectsUnreadablePersistentLedger	paired	unmatched						paired
+internal/pipeline/workflow_safety_test.go	214	TestOrdinaryEmergencySellFailureKeepsHoldingBlocked	paired	unmatched						paired
+internal/pipeline/workflow_safety_test.go	230	TestUncertainFlattenRequiresReviewBeforeAnyRetry	paired	unmatched						paired
+internal/pipeline/workflow_safety_test.go	248	TestBuyAlertFollowsOutcomeWithoutProviderText	paired	unmatched						paired
+internal/pipeline/workflow_safety_test.go	269	TestSimulatedSellCannotCloseLiveLedgerPosition	paired	unmatched						paired
+internal/pipeline/workflow_safety_test.go	378	TestBuyLedgerFailureBlocksEveryNewBuyAndKeepsMonitoredExit	paired	current						paired
+internal/pipeline/workflow_safety_test.go	440	TestMetricsNeverReportUnaccountedAsFinalized	paired	current						paired
+internal/pipeline/workflow_safety_test.go	471	TestPauseResumeDoesNotClearRecoveryHolds	paired	current						paired
+internal/pipeline/workflow_safety_test.go	491	TestBuyLedgerFailureBlocksQueuedWorkers	paired	unmatched						paired
+internal/pipeline/workflow_safety_test.go	516	TestBuyLedgerFailureStoresPositionBeforeAccountingAlert	paired	unmatched						paired
+internal/pipeline/workflow_safety_test.go	539	TestSuccessfulBuyAccountingAndDryRunRemainUnchanged	paired	unmatched						paired
+internal/pipeline/workflow_safety_test.go	571	TestUncertainPositionWriteNeverBlindlyFlattensOrReportsBuySuccess	paired	unmatched						paired
+internal/pipeline/workflow_safety_test.go	597	TestSellAccountingFailureClosesOnceAlertsAndBlocksNewBuys	paired	current						paired
+internal/render/pnl_test.go	13	TestPnLCardRendersFixedSizePNG		unmatched	paired	7	2114	11	4193	paired
+internal/render/pnl_test.go	58	TestPriceDisplaysMissingAsUnavailable		unmatched	paired	2115	2608	4194	4197	paired
+internal/source/holders_test.go	74	TestRPCHolderScanAggregatesOwnersAndReconcilesSupply		unmatched						unmatched
+internal/source/holders_test.go	92	TestRPCHolderScanRejectsIncompleteAndMalformedAccounts		unmatched						unmatched
+internal/source/holders_test.go	121	TestRawAmountNeverRoundsOrOverflows		unmatched						unmatched
+internal/source/http_test.go	40	TestHTTPQueuedRequestRechecksCooldown		current						paired
+internal/source/http_test.go	105	TestHTTPConcurrentCooldownCannotBeShortened		current						paired
+internal/source/http_test.go	156	TestHTTPWaitAdmissionBoundaries		current						paired
+internal/source/http_test.go	204	TestJSONBodyRejectsIncompleteTrailingAndOversizedResponses	ordinary	unmatched						ordinary
+internal/source/http_test.go	217	TestJSONBodyRejectsDuplicateObjectKeysAtEveryDepth	ordinary	unmatched						ordinary
+internal/source/http_test.go	234	TestJSONBodyAllowsSameObjectKeyInSeparateObjects	ordinary	unmatched						ordinary
+internal/source/http_test.go	241	TestHTTPCooldownAvoidsRepeatedCalls		current						paired
+internal/source/http_test.go	261	TestHTTPDoesNotFollowRedirectOrEchoCredentials		unmatched						unmatched
+internal/source/http_test.go	274	TestHTTPCancellationIsBounded		current						paired
+internal/source/listener_evidence_test.go	26	TestListenerRefusesUnknownBalanceEvidence		current						paired
+internal/source/listener_evidence_test.go	57	TestListenerMeasuredBalances		current						paired
+internal/source/listener_lifecycle_test.go	98	TestListenerRunReconnectsBacksOffAndResubscribes		current						paired
+internal/source/listener_lifecycle_test.go	230	TestListenerRunCancellationInterruptsReconnectBackoff		current						paired
+internal/source/listener_lifecycle_test.go	279	TestListenerSessionSubscribeFailureReleasesCancellation		current						paired
+internal/source/listener_lifecycle_test.go	341	TestListenerSessionJoinsRunningCancellationBeforeReturning		current						paired
+internal/source/listener_subscription_test.go	86	TestListenerRequiresCurrentWalletSubscription		current						paired
+internal/source/listener_subscription_test.go	121	TestListenerSubscriptionReconnectAndEarlyDelivery		current						paired
+internal/source/listener_subscription_test.go	168	TestListenerSubscriptionRejectsAmbiguousFrames		current						paired
+internal/source/listener_subscription_test.go	209	TestListenerSubscriptionIntegerIdentity		current						paired
+internal/source/listener_subscription_test.go	229	TestListenerSubscriptionTimeoutAndOverflow		current						paired
+internal/source/listener_test.go	30	TestDiffBalancesPicksLargestIncrease		current						paired
+internal/source/listener_test.go	44	TestDiffBalancesIgnoresSellsAndUntrackedWallets		current						paired
+internal/source/listener_test.go	54	TestDiffBalancesIgnoresQuoteMints		current						paired
+internal/source/listener_test.go	68	TestSpentQuoteRequiresPayment		current						paired
+internal/source/listener_test.go	94	TestDiffBalancesAggregatesAccounts		current						paired
+internal/source/listener_test.go	119	TestSpentQuoteAggregatesAccounts		current						paired
+internal/source/listener_test.go	142	TestTokenDeltasRejectMalformedRelevantAmounts		current						paired
+internal/source/listener_test.go	167	TestTokenDeltasRejectOverflowAndDecimalMismatch		current						paired
+internal/source/listener_test.go	199	TestTokenDeltasRejectInvalidOrMixedAccountDecimals		current						paired
+internal/source/listener_test.go	236	TestDiffBalancesStableTiesAndPermutations		current						paired
+internal/source/listener_test.go	248	TestListenerResolveAcceptsSupportedVersions		current						paired
+internal/source/listener_test.go	293	TestListenerResolveRejectsUntrustedResponses		current						paired
+internal/source/listener_test.go	411	TestListenerSessionReleasesCancellationOnEveryDisconnect		earlier						paired
+internal/source/listener_test.go	467	TestListenerSessionCancellationClosesQuietRead		earlier						paired
+internal/source/listener_test.go	520	TestListenerSessionMessageLimitIncludesFragments		earlier						paired
+internal/source/market_enrichment_test.go	15	TestMarketContextKeepsIdentityUnitsAndCachedTimestamp		current						paired
+internal/source/market_enrichment_test.go	54	TestAbsentAndInvalidOptionalMarketValuesStayUnknown		current						paired
+internal/source/market_shared_test.go	39	TestMarketCancellationIsPerCaller		current						paired
+internal/source/market_shared_test.go	89	TestMarketCacheHonorsCancellationAndCopy		current						paired
+internal/source/market_shared_test.go	118	TestMarketLastCallerJoinsAndDiscardsLateResponse		current						paired
+internal/source/market_shared_test.go	164	TestMarketProviderDeadlineAndCacheExpiry		current						paired
+internal/source/market_shared_test.go	198	TestMarketRejectsUnboundedOrCanceledFetch		current						paired
+internal/source/market_test.go	22	TestSOLUSDUsesExactWrappedSOLAndPreservesCachedObservationTime		current						paired
+internal/source/market_test.go	69	TestSOLUSDRejectsWrongIdentityAndMalformedPrice		current						paired
+internal/source/market_test.go	93	TestMarketUsesOwnBaselineAndSharesCachedRequest		current						paired
+internal/source/market_test.go	136	TestMarketRejectsIncompleteWrongIdentityAndNonfinitePairs		current						paired
+internal/source/observation_test.go	75	TestPaperObservationPositiveMockedBranch		unmatched						unmatched
+internal/source/observation_test.go	104	TestPaperObservationRPCFailuresStopSequence		unmatched						unmatched
+internal/source/observation_test.go	136	TestPaperObservationMintPresenceAndUnits		unmatched						unmatched
+internal/source/observation_test.go	174	TestPaperObservationWireStrictnessAndBounds		unmatched						unmatched
+internal/source/observation_test.go	204	TestPaperObservationHTTPErrorsNoRetry		unmatched						unmatched
+internal/source/observation_test.go	218	TestPaperObservationMarketIdentityAndExactDecimals		unmatched						unmatched
+internal/source/observation_test.go	260	TestPaperObservationUnknownProviderFieldsRetained		unmatched						unmatched
+internal/source/observation_test.go	273	TestPaperObservationCancellationAndPreflight		unmatched						unmatched
+internal/source/observation_test.go	300	TestPaperObservationRedirectRefusalLoopback		unmatched						unmatched
+internal/source/observation_test.go	326	TestPaperObservationPacerCancellation		unmatched						unmatched
+internal/source/observation_test.go	339	TestPaperObservationInFlightCancellation		unmatched						unmatched
+internal/source/observation_test.go	362	TestPaperObservationIncompleteReadHasPrefixOnly		unmatched						unmatched
+internal/source/observation_test.go	375	TestPaperObservationNullErrorMemberRefusesSuccess		unmatched						unmatched
+internal/source/observation_test.go	591	TestObservationV2FirstRefusal		unmatched						unmatched
+internal/source/observation_test.go	592	TestObservationV2TransportConfinement		unmatched						unmatched
+internal/source/observation_test.go	595	TestObservationV2Strictness		unmatched						unmatched
+internal/source/observation_test.go	596	TestObservationV2Collision		unmatched						unmatched
+internal/source/observation_test.go	606	TestObservationV2CancellationAndBounds		unmatched						unmatched
+internal/source/observation_test.go	615	TestObservationV2OrderedProjection		unmatched						unmatched
+internal/source/observation_test.go	622	TestObservationV2ClosedProjection		unmatched						unmatched
+internal/source/observation_test.go	629	TestObservationV2Preflight		unmatched						unmatched
+internal/source/rpc_test.go	25	TestRPCAuthoritiesAndRequestContract		unmatched						unmatched
+internal/source/rpc_test.go	57	TestRPCMalformedAndMissingDataFailsClosed		unmatched						unmatched
+internal/source/rpc_test.go	104	TestRPCRequiresSecureEndpoint		unmatched						unmatched
+internal/source/rpc_test.go	135	TestCompositeUsesChainAndPreservesOtherFields		unmatched						unmatched
+internal/source/rpc_test.go	148	TestLiveSourcesUseOnlyKeylessAdapters		unmatched						unmatched
+internal/source/security_test.go	32	TestSecurityMissingValuesRemainUnknown		unmatched						unmatched
+internal/source/security_test.go	45	TestSecurityRejectsEmptyAndMalformedAuthority		unmatched						unmatched
+internal/source/security_test.go	54	TestSecurityDevHoldAndWorstMarketLock		unmatched						unmatched
+internal/store/accounting_test.go	15	TestNativeQuoteJSONBRoundTripAndLegacyNull		unmatched						unmatched
+internal/store/accounting_test.go	39	TestLedgerRefusesAmbiguousUnitsBeforeDatabaseAccess		unmatched						unmatched
+internal/store/admission_postgres_test.go	41	TestAdmissionPostgresApprovalControl		unmatched						unmatched
+internal/store/admission_postgres_test.go	166	TestAdmissionPostgresIntegration		unmatched						unmatched
+internal/store/admission_restart_test.go	68	TestAdmissionRestartApprovalAndInputControl		unmatched						unmatched
+internal/store/admission_restart_test.go	142	TestAdmissionRestartMarkerControl		unmatched						unmatched
+internal/store/admission_restart_test.go	183	TestAdmissionPostgresServerRestartFixture		unmatched						unmatched
+internal/store/admission_test.go	174	TestAdmissionStoreNewReadbackAndOneTimeClaim		unmatched						unmatched
+internal/store/admission_test.go	207	TestAdmissionStoreRejectsStaleAndConflictingBindings		unmatched						unmatched
+internal/store/admission_test.go	244	TestAdmissionStoreProjectionFrozenAndConflictingReuse		unmatched						unmatched
+internal/store/admission_test.go	276	TestAdmissionStoreLegacyIntentNeverRetrofitted		unmatched						unmatched
+internal/store/admission_test.go	285	TestAdmissionStoreEveryStatementFailureReturnsNoDecision		unmatched						unmatched
+internal/store/admission_test.go	311	TestAdmissionStoreClaimRefusalsAndReadback		unmatched						unmatched
+internal/store/admission_test.go	353	TestAdmissionMigrationSourceGuards		unmatched						unmatched
+internal/store/admission_test.go	388	TestAdmissionMigrationChecksumAndFailureProtocol		unmatched						unmatched
+internal/store/admission_test.go	423	TestAdmissionStorePublicNilHandlesFailClosed		unmatched						unmatched
+internal/store/journal_decode_test.go	168	TestJournalDecodeAdmittedProfiles		unmatched						unmatched
+internal/store/journal_decode_test.go	171	TestJournalDecodePreservesIntegerDigests		unmatched						unmatched
+internal/store/journal_decode_test.go	174	TestJournalDecodeStructuralRejections		unmatched						unmatched
+internal/store/journal_decode_test.go	177	TestJournalDecodeResourceBoundaries		unmatched						unmatched
+internal/store/orders_fault_test.go	93	TestJournalCommitFaultWire		unmatched						unmatched
+internal/store/orders_fault_test.go	149	TestJournalPostgresLostCommitResponse		unmatched						unmatched
+internal/store/orders_fault_test.go	257	TestJournalPostgresCrashHelper		unmatched						unmatched
+internal/store/orders_fault_test.go	321	TestJournalPostgresAbruptOwnerDeath		unmatched						unmatched
+internal/store/orders_migration_test.go	40	TestJournalPostgresExactIntegerRoundTrip		unmatched						unmatched
+internal/store/orders_migration_test.go	89	TestJournalMigrationPopulatedLegacy		unmatched						unmatched
+internal/store/orders_migration_test.go	150	TestJournalMigrationRejectsAmbiguousLegacyAtomically		unmatched						unmatched
+internal/store/orders_migration_test.go	179	TestJournalMigrationChecksumMismatch		unmatched						unmatched
+internal/store/orders_migration_test.go	193	TestJournalPostgresOriginBoundaryAndConcurrentApply		unmatched						unmatched
+internal/store/orders_recovery_test.go	91	TestRecoveryInventoryStatesAndTerminalSelection		unmatched						unmatched
+internal/store/orders_recovery_test.go	124	TestRecoveryInventoryRoundTripsVersionedReceiptProfile		unmatched						unmatched
+internal/store/orders_recovery_test.go	148	TestRecoveryInventoryPreservesExactSellPosition		unmatched						unmatched
+internal/store/orders_recovery_test.go	171	TestRecoveryInventoryRejectsMalformedOrForeignRecords		unmatched						unmatched
+internal/store/orders_recovery_test.go	217	TestRecoveryInventoryPaginationAndBoundCursors		unmatched						unmatched
+internal/store/orders_recovery_test.go	286	TestRecoveryInventoryRequiresWalletWideHolds		unmatched						unmatched
+internal/store/orders_recovery_test.go	365	TestRecoveryInventoryPostgresRequiredHolds		unmatched						unmatched
+internal/store/orders_recovery_test.go	457	TestRecoveryInventoryPostgresIntegration		unmatched						unmatched
+internal/store/orders_recovery_test.go	607	TestJournalRecoveryStrictDecode		unmatched						unmatched
+internal/store/orders_recovery_test.go	683	TestJournalRecoveryRowsWithholdsPartial		unmatched						unmatched
+internal/store/orders_restart_test.go	34	TestJournalPostgresServerRestartFixture		unmatched						unmatched
+internal/store/orders_test.go	51	TestJournalCanonicalAccounting		unmatched						unmatched
+internal/store/orders_test.go	77	TestJournalRequiresExplicitDecimalsAndBuyValuation		unmatched						unmatched
+internal/store/orders_test.go	89	TestJournalProjectionRejectsUnavailableOrMalformedValuation		unmatched						unmatched
+internal/store/orders_test.go	129	TestJournalCanonicalAccountingRetainsFullIntegerRange		unmatched						unmatched
+internal/store/orders_test.go	173	TestJournalNativeLossAndMissingEvidence		unmatched						unmatched
+internal/store/orders_test.go	210	TestJournalPnLProjectsCanonicalLamportsBeforeFloat		unmatched						unmatched
+internal/store/orders_test.go	226	TestJournalNumericCodecPreservesCanonicalIntegers		unmatched						unmatched
+internal/store/orders_test.go	404	TestJournalPostgresIntegration		unmatched						unmatched
+internal/store/orders_test.go	777	TestLegacyPnLQueriesWithoutJournalMigration		unmatched						unmatched
+internal/store/orders_test.go	781	TestLegacyPnLQueriesWithJournalMigration		unmatched						unmatched
+internal/store/orders_test.go	825	TestJournalFeeOnlyPnLCountsLossOnce		unmatched						unmatched
+internal/store/orders_test.go	882	TestPnLQueriesPropagateUnavailablePool		unmatched						unmatched
+internal/store/orders_test.go	971	TestJournalLoadStrictDecode		unmatched						unmatched
+internal/store/position_write_test.go	12	TestPositionWriteRequiresExactCompletion		current						paired
+internal/store/position_write_test.go	27	TestPositionWriteRejectsInvalidValuesBeforePool		current						paired
+internal/store/settings_postgres_test.go	39	TestSettingsPostgresApprovalControl		unmatched						unmatched
+internal/store/settings_postgres_test.go	60	TestSettingsPostgresIntegration		unmatched						unmatched
+internal/store/settings_test.go	98	TestSettingsUpdateUsesOneSelectedParameterizedAssignment		unmatched						unmatched
+internal/store/settings_test.go	133	TestSettingsUpdateValidationBeforeDatabaseCalls		unmatched						unmatched
+internal/store/settings_test.go	146	TestSettingsUpdateScanFailureReturnsNoUsableRow		unmatched						unmatched
+internal/store/settings_test.go	157	TestSettingsToggleCommittedBeforeScanErrorIsNotRetried		unmatched						unmatched
+internal/store/settings_test.go	176	TestOperatorLookupOnlySelectsExistingRow		current						paired
+internal/store/settings_test.go	216	TestSettingsFreshInitializationReturnsReadback		current						paired
+internal/store/settings_test.go	238	TestSettingsLoadExistingNeverInitializes		current						paired
+internal/store/settings_test.go	250	TestSettingsInitializationConflictPreservesConcurrentWinner		current						paired
+internal/store/settings_test.go	282	TestSettingsLoadFailuresNeverReturnDefaultsOrSuccess		current						paired
+internal/store/settings_test.go	313	TestSettingsCanceledContextNeverCallsDatabase		current						paired
+internal/store/settings_test.go	328	TestSettingsUnconfiguredStorageFailsClosed		current						paired
+internal/store/settings_test.go	339	TestSettingsCancellationBetweenInitializationStatementsStopsFurtherCalls		current						paired
+internal/store/settings_test.go	370	TestSettingsAtomicStatementOracleTogglesLatestRow		unmatched						unmatched
+internal/store/settings_test.go	427	TestSettingsAtomicStatementOracleKeepsConcurrentPauseAndScore		unmatched						unmatched
+internal/telegram/accounting_test.go	11	TestPnLCardUsesSOLReturnWhenConversionUnavailable	paired	unmatched						paired
+internal/telegram/accounting_test.go	28	TestPnLCardPreservesKnownZeroNetExitAndSimulatedLabel	paired	unmatched						paired
+internal/telegram/lifecycle_test.go	27	TestRunPollingLifecycleCancellationDuringStartStopsAfterStartReturns	paired	unmatched						paired
+internal/telegram/lifecycle_test.go	75	TestRunPollingLifecycleCanceledBeforeStartDoesNotStartUpdater	paired	unmatched						paired
+internal/telegram/lifecycle_test.go	91	TestRunPollingLifecycleStartFailureDoesNotStopUpdater	paired	unmatched						paired
+internal/telegram/lifecycle_test.go	105	TestRunPollingLifecyclePreservesUpdaterStopFailure	paired	unmatched						paired
+internal/telegram/lifecycle_test.go	134	TestJoiningDispatcherWaitsForLastRegistrationAndHandler	paired	unmatched						paired
+internal/telegram/lifecycle_test.go	193	TestPollingJoinsUpdaterAndHonorsNotificationCancellation	paired	unmatched						paired
+internal/telegram/lifecycle_test.go	220	TestPollingFailureDoesNotPublishClientOrReturnTransportDetails	paired	unmatched						paired
+internal/telegram/operator_settings_test.go	56	TestOperatorDisplaysPreserveHoldAcrossReadFailureAndRecovery		current						paired
+internal/telegram/operator_settings_test.go	116	TestOperatorDisplayGuardsAndCancellation		current						paired
+internal/telegram/operator_settings_test.go	139	TestOperatorDisplaysConfiguredSettings		current						paired
+internal/telegram/render_test.go	15	TestErrorNotificationNeverLooksLikeSuccessfulPnL	paired	current						paired
+internal/telegram/render_test.go	30	TestUnfilledWarningDoesNotClaimAccountingFailure	paired	current						paired
+internal/telegram/render_test.go	37	TestReconciliationCanBeRequiredWithoutAReceipt	paired	current						paired
+internal/telegram/render_test.go	69	TestSimulationCommandsUseOnlyMemoryLedger	paired	current						paired
+internal/telegram/render_test.go	112	TestOperatorUnknownAndHoldRemainVisible	paired	current						paired
+internal/telegram/research_test.go	70	TestValidMint	paired	unmatched						paired
+internal/telegram/research_test.go	81	TestResearchAuthorizationRequiresPrivateAdminUser	paired	unmatched						paired
+internal/telegram/research_test.go	112	TestResearchRunRejectsMissingAdminBeforePolling	paired	unmatched						paired
+internal/telegram/research_test.go	121	TestNewResearchHasNoDatabaseDependencies	paired	unmatched						paired
+internal/telegram/research_test.go	131	TestResearchStatusReportsRuntimeAndCapacityWithoutClaimingSourceHealth	paired	unmatched						paired
+internal/telegram/research_test.go	161	TestTokenRedactingHandlerCleansMessagesAttrsGroupsAndErrors	paired	unmatched						paired
+internal/telegram/research_test.go	181	TestPollingRequestTimeoutExceedsLongPollAndLibraryDefault	paired	unmatched						paired
+internal/telegram/research_test.go	195	TestAnalyzeReadOnlyUsesSolanaAndNoManualKOLs	paired	unmatched						paired
+internal/telegram/research_test.go	213	TestAnalyzeReadOnlyRejectsInconsistentSignals	paired	unmatched						paired
+internal/telegram/research_test.go	235	TestAnalyzeReadOnlyBoundsConcurrencyAndRedactsErrors	paired	unmatched						paired
+internal/telegram/research_test.go	270	TestResearchAnalysisUsesRunContextAndCancelsOnShutdown	paired	unmatched						paired
+internal/telegram/research_test.go	300	TestResearchDeliveryPacesChunksAndRetriesBounded429	paired	unmatched						paired
+internal/telegram/research_test.go	328	TestResearchDeliveryRejectsLong429AndReportsPartialProgressWithoutDetails	paired	unmatched						paired
+internal/telegram/research_test.go	346	TestResearchDeliveryCancellationDuringPacingStopsFurtherChunks	paired	unmatched						paired
+internal/telegram/research_test.go	356	TestResearchDeliveryCanceledQueuedReportDoesNotWaitForCurrentReport	paired	unmatched						paired
+internal/telegram/research_test.go	400	TestResearchDeliveryRedactsSecond429	paired	unmatched						paired
+internal/telegram/research_test.go	411	TestFormatResearchReportEscapesAndDistinguishesMarketCapAndFDV	paired	unmatched						paired
+internal/telegram/research_test.go	462	TestSplitResearchReportBoundsChunksAtClosedLineBoundaries	paired	unmatched						paired
+internal/telegram/settings_safety_test.go	127	TestSettingCallbackPersistenceFailureNeverAcknowledgesSuccessOrEdits	paired	current						paired
+internal/telegram/settings_safety_test.go	168	TestSettingUncertainCommitNeverRetriesOrReportsSuccess	paired	current						paired
+internal/telegram/settings_safety_test.go	200	TestSettingCallbackPersistsOnlySelectedField	paired	current						paired
+internal/telegram/settings_safety_test.go	256	TestSettingCallbackRejectedInputsNeverReachPersistenceOrEdit	paired	current						paired
+internal/telegram/settings_safety_test.go	313	TestSettingCallbackWithoutMessageOrChatIsInert	paired	current						paired
+internal/telegram/settings_safety_test.go	346	TestSettingCallbackUsesConfiguredPostgresOnlyWhenEnabled	paired	current						paired
+internal/telegram/settings_safety_test.go	357	TestSettingCallbackSequentialEditsPreservePauseAndPriorChanges	paired	current						paired
+internal/telegram/settings_safety_test.go	382	TestSettingCallbackEditFailureDoesNotRepeatPersistence	paired	current						paired
+internal/telegram/settings_safety_test.go	414	TestSettingCommandsSetExplicitStateWithoutToggling	paired	current						paired
+internal/telegram/settings_safety_test.go	450	TestSettingCommandsAtomicFailureNeverReportsSuccess	paired	current						paired
+internal/telegram/settings_safety_test.go	482	TestSettingCommandsUnauthorizedOrReadOnlyNeverUpdate	paired	current						paired
+internal/telegram/settings_safety_test.go	539	TestSettingCallbackConcurrentPauseScoreAndBuyPreserveCommittedFields	paired	current						paired
+internal/telegram/settings_safety_test.go	587	TestSettingCallbackConcurrentTogglesUseCurrentRow	paired	current						paired
+internal/walletstudy/study_test.go	89	TestWalletStudyPartialSaleLiteralOracle		unmatched	paired	2613	2616	4202	4205	paired
+internal/walletstudy/study_test.go	109	TestWalletStudyOpenFIFOExactRationalOracle		unmatched	paired	2617	2620	4206	4209	paired
+internal/walletstudy/study_test.go	122	TestWalletStudyFailedAttemptChangesSign		unmatched	paired	2621	2624	4210	4213	paired
+internal/walletstudy/study_test.go	138	TestWalletStudyTransferDoesNotCompleteWin		unmatched	paired	2625	2628	4214	4217	paired
+internal/walletstudy/study_test.go	150	TestWalletStudyRentCapitalNotProfit		unmatched	paired	2629	2632	4218	4221	paired
+internal/walletstudy/study_test.go	184	TestWalletStudyCompleteSyntheticScreen		unmatched	paired	2633	2758	4222	4225	paired
+internal/walletstudy/study_test.go	212	TestWalletStudyRatioLiteralOracles		unmatched	paired	2759	2762	4226	4229	paired
+internal/walletstudy/study_test.go	223	TestWalletStudyUnknownEvidenceCannotQualify		unmatched	paired	2763	4275	4230	4275	paired
+internal/walletstudy/study_test.go	271	TestWalletStudyEmptyIncompleteIsUnknown		unmatched	paired	4276	4279	4276	4279	paired
+internal/walletstudy/study_test.go	286	TestWalletStudyDedupeConflictAndDeterminism		unmatched	paired	4280	4283	4280	4283	paired
+internal/walletstudy/study_test.go	316	TestWalletStudyStrictDecodingAndBounds		unmatched	paired	4284	4323	4284	4323	paired
+internal/walletstudy/study_test.go	390	TestWalletStudyRentAllocationChangesClosedRate		unmatched	paired	4324	4327	4324	4327	paired
+internal/walletstudy/study_test.go	424	TestWalletStudyUnlinkedZeroCostContradictionsSuppressSigns		unmatched	paired	4328	4343	4328	4343	paired
+internal/walletstudy/study_test.go	456	TestWalletStudyConflictsSuppressEpisodeSigns		unmatched	paired	4344	4371	4344	4371	paired
+internal/walletstudy/study_test.go	487	TestWalletStudySampleAndBreakevenBoundaries		unmatched	paired	4372	4387	4372	4387	paired
+internal/walletstudy/study_test.go	519	TestWalletStudyCaptureBindingsAndCutoffEdges		unmatched	paired	4388	4407	4388	4407	paired
+internal/walletstudy/study_test.go	574	TestWalletStudyUint64AggregateRemainsExact		unmatched	paired	4408	4411	4408	4411	paired
+internal/walletstudy/study_test.go	594	TestWalletStudyReportExplainsUnknownCoverage		unmatched	paired	4412	4415	4412	4415	paired
+internal/walletstudy/study_test.go	614	TestWalletStudyParserStructuralBudgets		unmatched	paired	4416	4419	4416	4419	paired

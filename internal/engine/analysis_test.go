@@ -5,6 +5,7 @@ import (
 	"errors"
 	"math"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"nerau/internal/ai"
@@ -40,10 +41,14 @@ func (f viralityFixture) Signal(context.Context, string, model.Chain) (*model.Vi
 type testAdvisor struct {
 	calls int
 	fail  bool
+	delay time.Duration
 }
 
 func (a *testAdvisor) Explain(_ context.Context, c ai.Candidate) (*model.Advice, error) {
 	a.calls++
+	if a.delay > 0 {
+		time.Sleep(a.delay)
+	}
 	c.Metrics["lp_locked_pct"] = 0 // Must not alias the signal's evidence.
 	c.Flags["mint_revoked"] = false
 	if a.fail {
@@ -52,10 +57,32 @@ func (a *testAdvisor) Explain(_ context.Context, c ai.Candidate) (*model.Advice,
 	return &model.Advice{Summary: "Evidence passed deterministic checks.", RiskNotes: []string{}}, nil
 }
 
+const analysisMint = "So11111111111111111111111111111111111111112"
+
+func TestAnalysisCompletionIncludesAdvisoryWaitWithoutRefreshingEvidence(t *testing.T) {
+	for _, fail := range []bool{false, true} {
+		synctest.Test(t, func(t *testing.T) {
+			a := &testAdvisor{fail: fail, delay: config.NativePriceMaxAge + time.Second}
+			e := completeEngine(t, a)
+			start := time.Now().UTC()
+			sig, err := e.Analyze(t.Context(), analysisMint, model.ChainSolana, 3, model.Settings{})
+			if err != nil || !sig.Approved || sig.Score != 100 || a.calls != 1 || (sig.Advice == nil) != fail {
+				t.Fatalf("advisory latency changed the deterministic verdict: %+v err=%v", sig, err)
+			}
+			if !sig.DetectedAt.Equal(start) || !sig.DecidedAt.Equal(start.Add(a.delay)) || !sig.Market.ObservedAt.Equal(start) {
+				t.Fatal("analysis timing lost advisory time or restamped market evidence")
+			}
+			if !errors.Is(RecheckEvidence(sig, e.cfg.Limits, sig.DecidedAt), model.ErrUnavailable) {
+				t.Fatal("expired evidence passed the admission recheck")
+			}
+		})
+	}
+}
+
 func completeEngine(t *testing.T, a *testAdvisor) *Engine {
 	t.Helper()
 	ctx := context.Background()
-	mint := "So11111111111111111111111111111111111111112"
+	mint := analysisMint
 	m, _ := (source.MockMarket{}).Metrics(ctx, mint, model.ChainSolana)
 	m.Volume5mUSD = 300000
 	m.PrevVolumeUSD = model.Ptr(100000.0)
@@ -106,7 +133,7 @@ func TestFailedGatesRetainEvidenceAndNeverCallAI(t *testing.T) {
 			e := completeEngine(t, a)
 			e.cfg.Limits.MinScore = 0
 			tc.mutate(e)
-			sig, err := e.Analyze(context.Background(), "mint", model.ChainSolana, 3, model.Settings{})
+			sig, err := e.Analyze(context.Background(), analysisMint, model.ChainSolana, 3, model.Settings{})
 			if err != nil || sig.Approved || sig.Score != 0 || a.calls != 0 || len(sig.Reasons) == 0 {
 				t.Fatalf("unsafe approval: %+v error=%v calls=%d", sig, err, a.calls)
 			}
@@ -121,7 +148,7 @@ func TestNoKOLConfluenceNeverApprovesEvenWithZeroScoreThreshold(t *testing.T) {
 	a := &testAdvisor{}
 	e := completeEngine(t, a)
 	e.cfg.Limits.MinScore = 0
-	sig, err := e.Analyze(context.Background(), "mint", model.ChainSolana, 0, model.Settings{})
+	sig, err := e.Analyze(context.Background(), analysisMint, model.ChainSolana, 0, model.Settings{})
 	if err != nil || sig.Approved || a.calls != 0 {
 		t.Fatalf("missing KOLs approved: %+v error=%v", sig, err)
 	}
@@ -141,14 +168,50 @@ func TestMissingOptionalEvidenceNeverEarnsPoints(t *testing.T) {
 }
 
 func TestMarketGateRejectsNonfiniteAndFutureValues(t *testing.T) {
-	e := &Engine{cfg: &config.Config{Limits: testLimits()}}
+	limits := testLimits()
 	now := time.Now()
-	good := model.MarketMetrics{CreatedAt: now.Add(-time.Hour), ObservedAt: now, PriceUSD: 1, LiquidityUSD: 1e5, Volume5mUSD: 1e5}
+	good := model.MarketMetrics{Token: analysisMint, Chain: model.ChainSolana, CreatedAt: now.Add(-time.Hour), ObservedAt: now, PriceUSD: 1, LiquidityUSD: 1e5, Volume5mUSD: 1e5}
 	for _, change := range []func(*model.MarketMetrics){func(m *model.MarketMetrics) { m.PriceUSD = math.NaN() }, func(m *model.MarketMetrics) { m.Volume5mUSD = math.Inf(1) }, func(m *model.MarketMetrics) { m.LiquidityUSD = -1 }, func(m *model.MarketMetrics) { m.CreatedAt = now.Add(time.Minute) }, func(m *model.MarketMetrics) { m.CreatedAt = time.Time{} }} {
 		m := good
 		change(&m)
-		if err := e.gateMarket(&m, now, 24*time.Hour); err == nil {
+		if err := gateMarket(&m, analysisMint, model.ChainSolana, now, limits); err == nil {
 			t.Fatal("invalid market passed")
 		}
+	}
+}
+
+func TestPaidBoostNeverQualifiesAsIndependentMentions(t *testing.T) {
+	for _, tc := range []struct {
+		mentions *int
+		want     int
+	}{
+		{nil, 0}, {model.Ptr(-1), 0}, {model.Ptr(0), 0}, {model.Ptr(9), 0}, {model.Ptr(10), 20},
+	} {
+		v := model.ViralityReport{Mentions15m: tc.mentions, DexPaid: model.Ptr(true)}
+		if got := Score(0, model.MarketMetrics{}, model.BubbleReport{}, v, testLimits()); got != tc.want {
+			t.Errorf("paid boost supplied independent attention points: got %d, want %d", got, tc.want)
+		}
+	}
+}
+
+func TestMismatchedMarketNeverReachesScoringOrAdvisor(t *testing.T) {
+	for _, name := range []string{"token", "chain", "missing token"} {
+		t.Run(name, func(t *testing.T) {
+			a := &testAdvisor{}
+			e := completeEngine(t, a)
+			m := e.market.(marketFixture).report
+			switch name {
+			case "token":
+				m.Token = "other"
+			case "missing token":
+				m.Token = ""
+			case "chain":
+				m.Chain = "other"
+			}
+			sig, err := e.Analyze(t.Context(), analysisMint, model.ChainSolana, 3, model.Settings{})
+			if err != nil || sig.Approved || sig.Score != 0 || a.calls != 0 || sig.Checks[1].Status != "unavailable" {
+				t.Fatalf("market identity mismatch reached a decision: signal=%+v error=%v calls=%d", sig, err, a.calls)
+			}
+		})
 	}
 }

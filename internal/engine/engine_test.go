@@ -75,10 +75,10 @@ func TestVolumeSurgeIgnoresMissingBaseline(t *testing.T) {
 }
 
 func TestGateSecurityRejectsUnsafeContracts(t *testing.T) {
-	e := &Engine{cfg: &config.Config{Limits: testLimits()}}
+	limits := testLimits()
 	devHold := 2.0
 	safe := model.SecurityReport{MintRevoked: model.Ptr(true), FreezeRevoked: model.Ptr(true), Honeypot: model.Ptr(false), LPLockedPct: model.Ptr(float64(95)), BuyTaxPct: model.Ptr(float64(1)), SellTaxPct: model.Ptr(float64(1)), DevHoldPct: &devHold}
-	if err := e.gateSecurity(&safe); err != nil {
+	if err := gateSecurity(&safe, limits); err != nil {
 		t.Fatalf("clean contract rejected: %v", err)
 	}
 
@@ -98,7 +98,7 @@ func TestGateSecurityRejectsUnsafeContracts(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			s := safe
 			tc.mod(&s)
-			if err := e.gateSecurity(&s); err == nil {
+			if err := gateSecurity(&s, limits); err == nil {
 				t.Fatal("unsafe contract passed the security gate")
 			}
 		})
@@ -124,9 +124,9 @@ func TestClaimHoldsCooldownAcrossSequentialEvents(t *testing.T) {
 }
 
 func TestGateMarketRejectsStaleToken(t *testing.T) {
-	e := &Engine{cfg: &config.Config{Limits: testLimits()}}
-	old := model.MarketMetrics{CreatedAt: time.Now().Add(-48 * time.Hour), ObservedAt: time.Now(), LiquidityUSD: 1e6, Volume5mUSD: 1e6, PriceUSD: 1}
-	if err := e.gateMarket(&old, time.Now(), 24*time.Hour); err == nil {
+	limits := testLimits()
+	old := model.MarketMetrics{Token: analysisMint, Chain: model.ChainSolana, CreatedAt: time.Now().Add(-48 * time.Hour), ObservedAt: time.Now(), LiquidityUSD: 1e6, Volume5mUSD: 1e6, PriceUSD: 1}
+	if err := gateMarket(&old, analysisMint, model.ChainSolana, time.Now(), limits); err == nil {
 		t.Fatal("48h old token passed the age gate")
 	}
 }

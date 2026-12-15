@@ -173,6 +173,46 @@ func TestSettingsToggleCommittedBeforeScanErrorIsNotRetried(t *testing.T) {
 	}
 }
 
+func TestOperatorLookupOnlySelectsExistingRow(t *testing.T) {
+	const expectedSQL = "SELECT engine_running, auto_buy_amount, slippage_pct, jito_tip_sol, min_score, max_token_age_min, min_kols, updated_at FROM settings WHERE chat_id = $1"
+	for _, tc := range []struct {
+		name string
+		err  error
+	}{
+		{"existing", nil}, {"missing", pgx.ErrNoRows}, {"partial", errors.New("partial scan")},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			row := settingsTestValue()
+			db := &settingsTestDB{queryFn: func(context.Context, string, ...any) pgx.Row {
+				return settingsTestRow{value: row, err: tc.err}
+			}}
+			got, err := lookupSettings(t.Context(), db, 42)
+			want := row
+			if tc.err != nil {
+				want = model.Settings{}
+			}
+			if !errors.Is(err, tc.err) || got != want {
+				t.Fatalf("lookup returned %+v, %v", got, err)
+			}
+			calls := db.snapshot()
+			if len(calls) != 1 || calls[0].method != "query" || strings.Join(strings.Fields(calls[0].query), " ") != expectedSQL || !reflect.DeepEqual(calls[0].args, []any{int64(42)}) {
+				t.Fatalf("expected one operator SELECT, got %+v", calls)
+			}
+		})
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	db := &settingsTestDB{}
+	if got, err := lookupSettings(ctx, db, 42); got != (model.Settings{}) || !errors.Is(err, context.Canceled) || len(db.snapshot()) != 0 {
+		t.Fatalf("canceled lookup returned %+v, %v with %d calls", got, err, len(db.snapshot()))
+	}
+	for _, pg := range []*Postgres{nil, {}} {
+		if got, err := pg.LookupSettings(t.Context(), 42); got != (model.Settings{}) || !errors.Is(err, model.ErrUnavailable) {
+			t.Fatalf("unconfigured lookup returned %+v, %v", got, err)
+		}
+	}
+}
+
 func TestSettingsFreshInitializationReturnsReadback(t *testing.T) {
 	want := model.DefaultSettings(42)
 	want.UpdatedAt = time.Unix(456, 0)

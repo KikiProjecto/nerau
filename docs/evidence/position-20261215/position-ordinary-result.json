@@ -1,0 +1,9 @@
+{
+  "scope": "position-scope.json",
+  "run": "position-ordinary",
+  "start_utc": "2026-12-15T00:07:30.197032+00:00",
+  "end_utc": "2026-12-15T00:07:38.286093+00:00",
+  "exit": 0,
+  "stdout_sha256": "07522a6ef6f0ae3cce3190a4c0146a1563f680c49cf2a015b1e1a6abbfb419ae",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

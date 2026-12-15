@@ -1,0 +1,9 @@
+{
+  "scope": "resolution-scope.json",
+  "run": "resolution-ordinary",
+  "start_utc": "2026-12-15T00:18:12.332970+00:00",
+  "end_utc": "2026-12-15T00:18:13.480999+00:00",
+  "exit": 0,
+  "stdout_sha256": "d04d03770eb7d5a1e273edf93cb7193c439f15b2fbb2ec0925de82227c2d34d4",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

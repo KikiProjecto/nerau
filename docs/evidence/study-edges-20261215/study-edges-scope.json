@@ -1,0 +1,551 @@
+{
+  "head": "be4582d3589692989b5e17496e05db65007d41fb",
+  "manifest": "4d45660174a478f1f121d34aca61ed33cc9c329942993904cfc182974ede5700",
+  "binary_sha256": "f2bc33f08aa446327eebab94712c30445aff19261c2c0a52344ab5060de4ecb4",
+  "delta_sha256": "94a4886b2cc4ff9becddaabfa455afd2fde9482f466642062b44e6562af7e260",
+  "profile_sha256": "8ab5684b97b88ef55e0aa7cb2192479a3f8ba5a925f9d6800f2dfd41c946d551",
+  "row": {
+    "ordinal": 14,
+    "row_key": "stages:L_LEARNING",
+    "status": "PLANNED_NO_DATA_OR_PERFORMANCE",
+    "row_sha256": "a4de1022719ec7db740c122a934fa22cf659e334bd32095c8cc351d31e1baff1",
+    "work_packages": [
+      "WP11"
+    ]
+  },
+  "task": "WP11 task 30, readiness-20261215:C19. Synthetic v1 historical reconstruction and separate cost correction only. No gate advancement.",
+  "owner": "Local Nerau engineering, evidence/study-edges-20261215 only. Buffey domain, Napoleon engineering, TroyHunt provenance, Kenny integration review outstanding.",
+  "authority": "Continued bounded offline local work. Once per new synthetic manifest before end of December 15 UTC. No G01 selector, Go invocation or cache. No network, services, credentials, real data, wallet access, spend, signing, activation, publication or database.",
+  "limits": "One process at a time, 30s timeout, 5s kill grace. Read-only fixtures and executable. Only new receipt files under this packet. Empty initial and application environments. UTC from host clock. Stop at first mismatch. Retain all results.",
+  "expected": "One synthetic sorted report per manifest. Every live_chain_authenticated, activation_eligible and paper_review_eligible flag false. Verify every listed criterion and quantity. No input changes.",
+  "criteria_order": [
+    "admitted_complete_reconstruction",
+    "minimum_resolved",
+    "closed_rate",
+    "positive_period_net",
+    "active_finalized_swap"
+  ],
+  "last_episode_order": [
+    "status",
+    "raw_remaining",
+    "disposed_numerator",
+    "disposed_denominator",
+    "remaining_numerator",
+    "remaining_denominator",
+    "net_lamports"
+  ],
+  "tools": {
+    "/usr/bin/env": "9eb348120d7d8b0483606800bca91fb5bb00321b77ead088cbc93a88163cdcff",
+    "/usr/bin/timeout": "3b5a0cab7f2db7bd4afbbfe94bd40899d29e34cddbf383bd6bfb2e19a368d31d",
+    "/usr/bin/bwrap": "33516b9cd1fa6432307ad71f23765fa30604b0a8d769dac0d2ba054e85aeec83",
+    "/usr/bin/python3": "2f02aa4f93265e0ad19d8ffaaef9703d515921c14474a451b8e2d83c583ca233"
+  },
+  "inputs": {
+    "after-capture.json": "81ebc1c8a507e14b1c92d67d78a69253ae8cfdc9d792512ee4e56e769783c7a9",
+    "after.json": "6e4645b867f754fdc4c7a17c415be261e5098be6f9ae8e226c093cedd70218e9",
+    "at-cutoff.json": "769edf000806662348b1c4c1085e6b2ef9b4787ab64e3b9c475b764c25dc5371",
+    "at.json": "bd8d220ff252f0aebc60129ad8843107b0e1238b4e03b172a651bc98ef2c8b6d",
+    "backfilled.json": "a3591708f4ab52c90d98f0639d8049154a9994208f474985afd1440761782c13",
+    "before.json": "2c5768bf62ade71216d624500a36e045595f376749d070b59f00ea6829369747",
+    "correction-capture.json": "c657e63e023f1589b3d3f223fd65800b4b1386eb6c953d34e97411ee6e3d1a45",
+    "correction-manifest.json": "231ad505d4691e2f156fbcf502fa67010391842256aff5a15cd8377c6feb3570",
+    "correction-policy.json": "6fa28e25002b6a7e8fb29e47cdf7097ad6645d92497b522f9eb3dc57552c149a",
+    "edges-capture.json": "7ea76f9c4417c827f6325450a5bbd6c87c41346f772723a3663906136c581f5f",
+    "edges-manifest.json": "84223ded22e1ad78a018c9e34640df1f382684a842e287162d6adef76a73959d",
+    "edges-policy.json": "cb8cd8c553ded5072dffb95a0171e15f298afb8ea3b54a6e09b7d29690d95cf0",
+    "fee-corrected.json": "53f17281e0c487c1c713af61e6622212f5e29b0d8397563181198f522cad8dab",
+    "fee-unknown.json": "89636404b0fb099949d8f1eb11414288486acbab89faad0007c11a514477721d",
+    "fifo.json": "1856a83908ba82be60874c2e4a8be4b6bdc6a7c46511d3e91406cd4cc0879ca0",
+    "fraction.json": "b0a3faca7217cdcac77d36df4bf5676be50be1fad981f0f8bd06fc415eba2c25",
+    "inside.json": "b2e11e13f9b32987db77caa836ce5283268304016254547fbf45dca69677bb5e"
+  },
+  "runs": {
+    "edges": {
+      "argv": [
+        "/usr/bin/env",
+        "-i",
+        "/usr/bin/timeout",
+        "--kill-after=5s",
+        "30s",
+        "/usr/bin/bwrap",
+        "--unshare-user",
+        "--unshare-ipc",
+        "--unshare-pid",
+        "--unshare-uts",
+        "--unshare-net",
+        "--disable-userns",
+        "--new-session",
+        "--die-with-parent",
+        "--cap-drop",
+        "ALL",
+        "--ro-bind",
+        "/tmp/nerau-operator-20261215.W9egEQlj/sandbox/out/current/nerau",
+        "/nerau",
+        "--ro-bind",
+        "/home/kiki/Developments/nerau/docs/evidence/study-edges-20261215/fixtures",
+        "/study",
+        "--proc",
+        "/proc",
+        "--dev",
+        "/dev",
+        "--clearenv",
+        "--chdir",
+        "/",
+        "/nerau",
+        "wallet-study",
+        "--manifest",
+        "/study/edges-manifest.json"
+      ],
+      "expected_exit": 0,
+      "expected_stderr": "",
+      "expected_counts": [
+        "10",
+        "4",
+        "3",
+        "3"
+      ],
+      "expected_wallets": {
+        "111111111111111111111111111111JG": {
+          "label": "before",
+          "failed_attempts": "0",
+          "failed_costs": "0",
+          "duplicates": "0",
+          "status": "unqualified",
+          "counts_complete": true,
+          "started": "30",
+          "resolved": "30",
+          "wins": "21",
+          "losses": "9",
+          "open": "0",
+          "costs": "0",
+          "period": [
+            "33",
+            "1"
+          ],
+          "criteria": [
+            "pass",
+            "pass",
+            "pass",
+            "pass",
+            "fail"
+          ],
+          "reasons": [],
+          "last_episode": [
+            "closed",
+            "0",
+            "10",
+            "1",
+            "0",
+            "1",
+            "2"
+          ]
+        },
+        "111111111111111111111111111111JH": {
+          "label": "at",
+          "failed_attempts": "0",
+          "failed_costs": "0",
+          "duplicates": "0",
+          "status": "qualified",
+          "counts_complete": true,
+          "started": "30",
+          "resolved": "30",
+          "wins": "21",
+          "losses": "9",
+          "open": "0",
+          "costs": "0",
+          "period": [
+            "33",
+            "1"
+          ],
+          "criteria": [
+            "pass",
+            "pass",
+            "pass",
+            "pass",
+            "pass"
+          ],
+          "reasons": [],
+          "last_episode": [
+            "closed",
+            "0",
+            "10",
+            "1",
+            "0",
+            "1",
+            "2"
+          ]
+        },
+        "111111111111111111111111111111JJ": {
+          "label": "after",
+          "failed_attempts": "0",
+          "failed_costs": "0",
+          "duplicates": "0",
+          "status": "qualified",
+          "counts_complete": true,
+          "started": "30",
+          "resolved": "30",
+          "wins": "21",
+          "losses": "9",
+          "open": "0",
+          "costs": "0",
+          "period": [
+            "33",
+            "1"
+          ],
+          "criteria": [
+            "pass",
+            "pass",
+            "pass",
+            "pass",
+            "pass"
+          ],
+          "reasons": [],
+          "last_episode": [
+            "closed",
+            "0",
+            "10",
+            "1",
+            "0",
+            "1",
+            "2"
+          ]
+        },
+        "111111111111111111111111111111JK": {
+          "label": "backfilled",
+          "failed_attempts": "0",
+          "failed_costs": "0",
+          "duplicates": "0",
+          "status": "qualified",
+          "counts_complete": true,
+          "started": "30",
+          "resolved": "30",
+          "wins": "21",
+          "losses": "9",
+          "open": "0",
+          "costs": "0",
+          "period": [
+            "33",
+            "1"
+          ],
+          "criteria": [
+            "pass",
+            "pass",
+            "pass",
+            "pass",
+            "pass"
+          ],
+          "reasons": [],
+          "last_episode": [
+            "closed",
+            "0",
+            "10",
+            "1",
+            "0",
+            "1",
+            "2"
+          ]
+        },
+        "111111111111111111111111111111JL": {
+          "label": "after-capture",
+          "failed_attempts": "0",
+          "failed_costs": "",
+          "duplicates": "0",
+          "status": "unknown",
+          "counts_complete": false,
+          "started": "30",
+          "resolved": "29",
+          "wins": "20",
+          "losses": "9",
+          "open": "0",
+          "costs": "",
+          "period": [
+            "",
+            ""
+          ],
+          "criteria": [
+            "unknown",
+            "unknown",
+            "unknown",
+            "unknown",
+            "unknown"
+          ],
+          "reasons": [
+            "event_time_or_finality_unknown"
+          ],
+          "last_episode": [
+            "unknown",
+            "0",
+            "10",
+            "1",
+            "0",
+            "1",
+            ""
+          ]
+        },
+        "111111111111111111111111111111JM": {
+          "label": "inside",
+          "failed_attempts": "0",
+          "failed_costs": "0",
+          "duplicates": "0",
+          "status": "qualified",
+          "counts_complete": true,
+          "started": "30",
+          "resolved": "30",
+          "wins": "21",
+          "losses": "9",
+          "open": "0",
+          "costs": "0",
+          "period": [
+            "33",
+            "1"
+          ],
+          "criteria": [
+            "pass",
+            "pass",
+            "pass",
+            "pass",
+            "pass"
+          ],
+          "reasons": [],
+          "last_episode": [
+            "closed",
+            "0",
+            "10",
+            "1",
+            "0",
+            "1",
+            "2"
+          ]
+        },
+        "111111111111111111111111111111JN": {
+          "label": "at-cutoff",
+          "failed_attempts": "0",
+          "failed_costs": "",
+          "duplicates": "0",
+          "status": "unknown",
+          "counts_complete": false,
+          "started": "30",
+          "resolved": "29",
+          "wins": "20",
+          "losses": "9",
+          "open": "0",
+          "costs": "",
+          "period": [
+            "",
+            ""
+          ],
+          "criteria": [
+            "unknown",
+            "unknown",
+            "unknown",
+            "unknown",
+            "unknown"
+          ],
+          "reasons": [
+            "event_time_or_finality_unknown"
+          ],
+          "last_episode": [
+            "unknown",
+            "0",
+            "10",
+            "1",
+            "0",
+            "1",
+            ""
+          ]
+        },
+        "111111111111111111111111111111JP": {
+          "label": "fifo",
+          "failed_attempts": "0",
+          "failed_costs": "0",
+          "duplicates": "0",
+          "status": "unqualified",
+          "counts_complete": true,
+          "started": "1",
+          "resolved": "0",
+          "wins": "0",
+          "losses": "0",
+          "open": "1",
+          "costs": "4",
+          "period": [
+            "10",
+            "1"
+          ],
+          "criteria": [
+            "pass",
+            "fail",
+            "unknown",
+            "pass",
+            "pass"
+          ],
+          "reasons": [],
+          "last_episode": [
+            "open",
+            "1",
+            "40",
+            "1",
+            "20",
+            "1",
+            ""
+          ]
+        },
+        "111111111111111111111111111111JQ": {
+          "label": "fraction",
+          "failed_attempts": "0",
+          "failed_costs": "0",
+          "duplicates": "0",
+          "status": "unqualified",
+          "counts_complete": true,
+          "started": "1",
+          "resolved": "0",
+          "wins": "0",
+          "losses": "0",
+          "open": "1",
+          "costs": "3",
+          "period": [
+            "-2",
+            "3"
+          ],
+          "criteria": [
+            "pass",
+            "fail",
+            "unknown",
+            "fail",
+            "pass"
+          ],
+          "reasons": [],
+          "last_episode": [
+            "open",
+            "2",
+            "20",
+            "3",
+            "31",
+            "3",
+            ""
+          ]
+        },
+        "111111111111111111111111111111JR": {
+          "label": "fee-unknown",
+          "failed_attempts": "1",
+          "failed_costs": "",
+          "duplicates": "1",
+          "status": "unknown",
+          "counts_complete": false,
+          "started": "1",
+          "resolved": "0",
+          "wins": "0",
+          "losses": "0",
+          "open": "0",
+          "costs": "",
+          "period": [
+            "",
+            ""
+          ],
+          "criteria": [
+            "unknown",
+            "unknown",
+            "unknown",
+            "unknown",
+            "unknown"
+          ],
+          "reasons": [
+            "incomplete_reconstruction",
+            "unknown_wallet_cost"
+          ],
+          "last_episode": [
+            "unknown",
+            "0",
+            "10",
+            "1",
+            "0",
+            "1",
+            ""
+          ]
+        }
+      }
+    },
+    "correction": {
+      "argv": [
+        "/usr/bin/env",
+        "-i",
+        "/usr/bin/timeout",
+        "--kill-after=5s",
+        "30s",
+        "/usr/bin/bwrap",
+        "--unshare-user",
+        "--unshare-ipc",
+        "--unshare-pid",
+        "--unshare-uts",
+        "--unshare-net",
+        "--disable-userns",
+        "--new-session",
+        "--die-with-parent",
+        "--cap-drop",
+        "ALL",
+        "--ro-bind",
+        "/tmp/nerau-operator-20261215.W9egEQlj/sandbox/out/current/nerau",
+        "/nerau",
+        "--ro-bind",
+        "/home/kiki/Developments/nerau/docs/evidence/study-edges-20261215/fixtures",
+        "/study",
+        "--proc",
+        "/proc",
+        "--dev",
+        "/dev",
+        "--clearenv",
+        "--chdir",
+        "/",
+        "/nerau",
+        "wallet-study",
+        "--manifest",
+        "/study/correction-manifest.json"
+      ],
+      "expected_exit": 0,
+      "expected_stderr": "",
+      "expected_counts": [
+        "1",
+        "0",
+        "1",
+        "0"
+      ],
+      "expected_wallets": {
+        "111111111111111111111111111111JR": {
+          "label": "fee-corrected",
+          "failed_attempts": "1",
+          "failed_costs": "3",
+          "duplicates": "1",
+          "status": "unqualified",
+          "counts_complete": true,
+          "started": "1",
+          "resolved": "1",
+          "wins": "0",
+          "losses": "1",
+          "open": "0",
+          "costs": "3",
+          "period": [
+            "-1",
+            "1"
+          ],
+          "criteria": [
+            "pass",
+            "fail",
+            "fail",
+            "fail",
+            "pass"
+          ],
+          "reasons": [],
+          "last_episode": [
+            "closed",
+            "0",
+            "10",
+            "1",
+            "0",
+            "1",
+            "-1"
+          ]
+        }
+      }
+    }
+  },
+  "frozen_at_utc": "2026-12-15T01:44:26.746271+00:00"
+}

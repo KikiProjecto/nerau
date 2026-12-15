@@ -1,0 +1,4 @@
+file	line	test	ordinary_run	ordinary_pass	race_run	race_pass
+cmd/nerau-paper/main_linux_test.go	215	TestPaperCLIPartialCaptureErrorWithholdsState	2	5	2	5
+internal/ai/xingchi_test.go	22	TestXingchiRequestIsToollessAndBounded	18	21	18	21
+internal/source/http_test.go	261	TestHTTPDoesNotFollowRedirectOrEchoCredentials	10	13	10	13

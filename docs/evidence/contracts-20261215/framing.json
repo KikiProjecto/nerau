@@ -1,0 +1,12 @@
+{
+  "recorded_at_utc": "2026-12-15T04:49:46.779362+00:00",
+  "scope_sha256": "53936671087bb83779030669e454f3c4d42848f3d22f191cb2de71311f32e57d",
+  "ordinary_result_sha256": "d9cea737617f6ce2990b87509b02f0bbac677b0f82e80893e810bc2eaaa16504",
+  "oversized_name_sha256": "c532ab251fde3de19ac2edccfe2ec0c51931afa68d017781e703667beff8e008",
+  "observed_structured": 1100,
+  "expected_total": 1101,
+  "original_check": "Stopped after ordinary, before race. Exactly one expected child lacks separate JSON actions.",
+  "interpretation": "Require the exact predeclared 4150-byte child name in both framed directives of the active parent. Count this as text only. Preserve the original selector and all expected names for race.",
+  "converter_source_sha256": "81b811cc3af1cc49da5faec1a93aabf12b769a69a5dbc60505c125edb19d288b",
+  "checker_sha256": "6a87c481b279eda1751e4bb192bc3bdf7c8a9a8dc05c978e0d1281c5f83f9698"
+}

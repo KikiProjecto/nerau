@@ -210,14 +210,44 @@ type Position struct {
 	EntrySecurityKnown bool    `json:"entry_security_known"`
 }
 
+// PipelineStats describes this process only. A valid entry receipt can precede
+// a failed write, so Trades and RecordedBuys are separate milestones.
+type PipelineStats struct {
+	Wallets          int           `json:"wallets"`
+	RedisPing        time.Duration `json:"redis_ping"`
+	PostgresPing     time.Duration `json:"postgres_ping"`
+	Events           uint64        `json:"events"`
+	Signals          uint64        `json:"signals"`
+	Approved         uint64        `json:"approved"`
+	Trades           uint64        `json:"trades"`
+	Uptime           time.Duration `json:"uptime"`
+	Simulated        bool          `json:"simulated"`
+	RecordedBuys     uint64        `json:"recorded_buys"`
+	RecordedExits    uint64        `json:"recorded_exits"`
+	PendingExits     int           `json:"pending_exits"`
+	UnresolvedTokens int           `json:"unresolved_tokens"`
+	AccountingHold   bool          `json:"accounting_hold"`
+}
+
+// SimulatedPortfolio is a read-only snapshot of the operator's in-memory
+// ledger. RealizedPnLSOL excludes positions that are still open.
+type SimulatedPortfolio struct {
+	Open                   []Position
+	Closed                 int
+	RealizedPnLSOL         float64
+	ReconciliationRequired bool
+}
+
 // Notification is what Module 5 pushes to Telegram.
 type Notification struct {
-	Kind     string       `json:"kind"`
-	Text     string       `json:"text"`
-	Signal   *Signal      `json:"signal,omitempty"`
-	Trade    *TradeResult `json:"trade,omitempty"`
-	Position *Position    `json:"position,omitempty"`
-	At       time.Time    `json:"at"`
+	Kind string `json:"kind"`
+	Text string `json:"text"`
+	// An uncertain submission can require review even without a receipt.
+	ReconciliationRequired bool         `json:"reconciliation_required,omitempty"`
+	Signal                 *Signal      `json:"signal,omitempty"`
+	Trade                  *TradeResult `json:"trade,omitempty"`
+	Position               *Position    `json:"position,omitempty"`
+	At                     time.Time    `json:"at"`
 }
 
 // Settings are the user-tunable parameters stored in Postgres.
@@ -231,6 +261,13 @@ type Settings struct {
 	MaxTokenAgeMin int       `json:"max_token_age_min"`
 	MinKOLs        int       `json:"min_kols"`
 	UpdatedAt      time.Time `json:"updated_at"`
+}
+
+// OperatorSettings is a display snapshot. Its thresholds include inherited
+// configuration values. It cannot establish admission or a settings revision.
+type OperatorSettings struct {
+	Effective Settings
+	FromStore bool
 }
 
 // DefaultSettings mirrors the thresholds in nerau.md Module 5.

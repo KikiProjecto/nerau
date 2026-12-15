@@ -1,13 +1,150 @@
 # nerau — current progress
 
-Current status date: December 3, 2026. Solana-only autonomous memecoin agent
-in Go 1.27. The implementation inventory below originated in a November 22
-snapshot; it is retained as historical context, not a claim that those
-commands validate the current working tree. The current source/doc delta and
-evidence boundary are indexed in
-[`docs/status-and-changes-20261203.md`](docs/status-and-changes-20261203.md).
+## Current status — December 15, 2026
 
-## Current status — December 3, 2026
+The [test-readiness assessment](docs/test-readiness-20261215/README.md)
+organizes [67 engineering assignments under 40 task IDs](docs/test-readiness-20261215/tasks/plan.md),
+20 [scenarios](docs/test-readiness-20261215/scenarios.md) and 17 proposed
+[recovery schedules](docs/test-readiness-20261215/recovery.md). Use the
+[checklist](docs/test-readiness-20261215/tasks/todo.md) with the existing
+[WP00–WP14 plan](docs/next-phases-20261215/README.md). All 205 original rows
+matched the [acceptance index](docs/next-phases-20261215/acceptance.json)
+by order, key, status and full-row hash. No gate changed.
+
+The [first December 15 packet](docs/evidence/verification-20261215/README.md)
+contains 46 recorded results and a [28-path Go delta](docs/evidence/verification-20261215/source-delta.tsv)
+from the modified intake. Across several source snapshots, 576 distinct
+names passed in both ordinary and race selections. They include 135 of 601
+top-level tests. All 28 new tests match the current test files. Three older
+listener tests used earlier file versions. The original timeout, six failing
+selections and an unrun build entry remain visible in the evidence.
+
+The [three-package supplement](docs/evidence/contracts-20261215/README.md)
+adds 138 previously unmatched declarations. Both runs passed. Each had 1,100
+structured names and one oversized child visible only in the parent's output.
+The [account and preflight supplement](docs/evidence/boundaries-20261215/README.md)
+adds another 18 declarations and 71 structured names per mode with no skips.
+The [three request and capture fixtures](docs/evidence/offline-boundaries-20261215/README.md)
+passed in both modes. A paper capture error withheld state and acknowledgment.
+The redirect target received zero requests. The advisor sent one tool-free
+request and rejected the immediate second call.
+
+The [fourth supplement](docs/evidence/units-20261215/README.md) adds two
+raw-amount tests in both modes and the missing race results for 14 tests.
+Those 14 use ordinary passes from December 14. The [51 event pairs](docs/evidence/units-20261215/added.tsv)
+include the children and retain the ordinary date for each result.
+
+On December 15, 296 declarations passed in both modes across snapshots.
+Of those, 293 match current test-file bytes. The structured events include
+1,766 distinct ordinary names and 1,801 race names. Across both December
+dates the [read-only checker](docs/test-readiness-20261215/report.py)
+finds 411 paired declarations of 601. Full-project validation remains open.
+
+All [11 report tests](docs/test-readiness-20261215/report-checks/results.txt)
+passed. All three [verification modes](docs/test-readiness-20261215/report-checks/receipt.json)
+returned the same [190 gaps](docs/evidence/units-20261215/gaps.tsv).
+The earlier [209-row](docs/test-readiness-20261215/checks/gaps.tsv) and
+[206-row](docs/evidence/offline-boundaries-20261215/gaps.tsv) lists remain intact.
+The [November comparison](docs/test-readiness-20261215/history/README.md)
+accounts for 54 historical pairs among the 190 unmatched tests. Only 18 used
+the same test-file bytes. All 54 still lack a December result.
+
+- The [simulation study](docs/test-readiness-20261215/simulation/README.md)
+  found six examples where the proposed G03 policies disagree. Neither
+  policy has been selected.
+- The [restart examples](docs/test-readiness-20261215/restart/README.md)
+  distinguish zero sender calls from a lost reply. The replacement process
+  must preserve the same hold in both cases. All 17 actual application
+  recovery schedules remain unrun.
+
+- [Settings and startup](docs/evidence/operator-settings-20261215/README.md)
+  now validate configuration before opening Redis and show effective values
+  or unavailable status. Pause history and update acknowledgment remain open.
+- [Subscription identity](docs/evidence/listener-20261215/README.md) and
+  [balance checks](docs/evidence/resolution-20261215/README.md) reject
+  unmatched notifications and incomplete transaction evidence. The listener
+  still lacks durable backfill and independent exchange attribution.
+- The [detection replay](docs/test-readiness-20261215/detection/README.md)
+  passed 20 independent checks and ten cutoff views. With three observations
+  received and the second pending, only the first was resolved in sequence.
+  A later conflicting amount reopened the gap. Actual cursor writes,
+  membership changes and Redis expiry behavior remain unverified.
+- [Market waiters](docs/evidence/market-20261215/README.md) can cancel
+  independently. Shared requests have finite deadlines and mutable cached
+  values are copied for callers.
+- [Peak recovery](docs/evidence/position-20261215/README.md) keeps a failed
+  write from losing a trailing stop in the current watch. New buys stay held.
+  A conflicting row also holds the affected sale. Actual PostgreSQL effects,
+  generation and restart behavior remain unverified.
+- The [portfolio review](docs/test-readiness-20261215/portfolio/README.md)
+  traces eight JSONB writes and 65 selected calls. Ten inventory checks and
+  seven independent accounting examples passed. All 31 related original
+  cases remain open. G06 still needs actual dispatch and principal evidence.
+- The [C16 study](docs/test-readiness-20261215/inventory/README.md) passed
+  nine checks on 39 synthetic sales. Two matched. The other 37 preserved the
+  disputed obligation and withheld credit. A deposit replacing ten sold units
+  restored the balance without establishing ownership of the original lot.
+  Application accounting and recovery still need independent verification.
+- The [application build](docs/evidence/application-20261215/README.md)
+  passed its simulated round trip. The [paper command](docs/evidence/paper-cli-20261215/README.md)
+  matched nine synthetic cases on tmpfs. [Observation recovery](docs/evidence/paper-recovery-20261215/README.md)
+  after lost output required no further collection. The [wallet study](docs/evidence/wallet-study-20261215/README.md)
+  classified seven fixtures and refused a changed digest. A [second study](docs/evidence/study-edges-20261215/README.md)
+  checked ten candidates and one fee correction. The historical screen could
+  see a 30th sale that the cutoff view lacked. No wallet was activated.
+- The [WP11 review](docs/test-readiness-20261215/wp11/README.md) maps 21
+  observation requirements and 54 paper controls. The 13 independent checks
+  passed. All seven timing fixtures had reviews after the decision cutoff.
+  The fee correction lacks a distinct revision time. Actual capture and
+  prospective evaluation remain open.
+
+The next integration milestone is recovery of an open position in a fresh,
+disarmed application process. Current dry runs keep positions in memory.
+Kenny and the contract owner must settle [simulation coverage](docs/g03-simulation-coverage-decisions-20261215.md)
+before implementing the WP04 record. Writer identity, historical data,
+accounting decisions and the isolated G07/G08 target are still outstanding.
+
+## Earlier Linux checks — December 14, 2026
+
+Nerau is ready to exercise the [offline synthetic pipeline](docs/offline-self-test-20261214.md).
+The [December 14 checks and source diff](docs/offline-verification-20261215.md)
+cover a bounded Linux development build. The [saved result](docs/evidence/offline-20261214/self-test.json)
+shows ten events, three signals, one simulated entry, one take-profit exit
+and zero remaining positions. The mock result measures fixture arithmetic.
+It provides no evidence of profitability.
+
+- The ordinary checks passed 540 tests and subtests across nine packages.
+  The race detector passed the same 478 names selected across four of those
+  packages. Scoped vet, both Linux CLI builds and the compiled self-test
+  passed. That packet only compiled the paper CLI. Full-project validation
+  remains outstanding.
+- Startup validates configuration and operator identity before acquiring
+  stores. Tests cover partial initialization, sibling cancellation, Telegram
+  dispatcher shutdown and cleanup after owned work finishes.
+- Analysis completion includes scoring and advice time. Buy admission
+  rechecks the retained evidence, current settings and risk after quoting.
+  It rejects changes detected during the final risk read.
+- The monitor can check another position while one dependency stalls. A
+  simulated exit keeps its reason across a price outage and requires fresh
+  observations before recording a sale. Failed accounting and uncertain
+  outcomes block new buys. Pending exits and duplicate-sell guards are local
+  to the process. Durable recovery remains open.
+- Telegram distinguishes admissions, receipts, recorded entries and exits,
+  pending exits and reconciliation holds. In simulation, `/positions` and
+  `/pnl` read the operator's in-memory ledger. `/resume` cannot clear a hold.
+
+The [roadmap](ROADMAP.md) and all 205 acceptance rows retain their existing
+decisions. G01's nine-command allowance remains exhausted. G02–G06 still need
+owner inputs. The [G03 decision note](docs/g03-simulation-coverage-decisions-20261215.md)
+lists the account coverage rules Kenny needs to settle before implementation.
+G07/G08 require separately approved persistence and restart
+targets. The four-owner review remains outstanding. Jupiter V1 signing is
+refused and live trading remains blocked.
+
+## Historical status — December 3, 2026
+
+The statements below describe the [December 3 checkout](docs/status-and-changes-20261203.md)
+before the Linux checks above.
 
 - Local changes add top-level task cancellation/join behavior, strict AI
   response parsing, duplicate/case-fold-equivalent key rejection in shared
@@ -25,9 +162,6 @@ evidence boundary are indexed in
   nine-command validation allowance is exhausted; the December 3 changes did
   not reuse it or advance a gate.
 - The project is **not verified ready to test and not ready for live trading**.
-
-For current blockers and the ordered next work, read [`ROADMAP.md`](ROADMAP.md)
-and the December 3 [status/change record](docs/status-and-changes-20261203.md).
 
 ## Historical verification snapshot — November 22, 2026 (not current evidence)
 
@@ -103,8 +237,9 @@ linking; no application/network action started from that attempt.
   At $150/SOL, 0.1 SOL at $0.01/token estimates 1,500 tokens. Simulations remain
   labelled and exclude fees, slippage and rent.
 - Verified native cost/proceeds include wallet-net lamport changes. Zero or
-  negative sell proceeds remain signed, preserving fee losses. Missing USD
-  conversion cannot prevent a live risk sell or fabricate a USD valuation.
+  negative sell proceeds remain signed, preserving fee losses. The request
+  model permits an unavailable USD conversion. Live sales remain blocked by
+  the signing refusal.
 - New position rows require a complete accounted buy receipt. No requested
   price or quantity is substituted for a missing fill value. Postgres stores
   native prices, nullable JSONB observations and the receipt completion time.
@@ -131,15 +266,15 @@ fallbacks must not be reintroduced to make this path buy tokens.
 ## Historical implementation inventory — November 22 snapshot
 
 The following inventory describes the earlier snapshot. Where it conflicts
-with the December 3 current status above, the current status and linked roadmap
+with the December 15 status above, the current status and linked roadmap
 take precedence.
 
 ### Runtime and wiring
 - `cmd/nerau/main.go` — config load, Redis connect, optional Postgres, source
   set selection, engine, executor, notifier, pipeline and Telegram. A local
   December 3 change routes the two top-level tasks through a cancellation/join
-  runner; that code and its tests are unformatted/uncompiled/unrun. Startup
-  wiring is not proof of an active live route.
+  runner. The December 14 CLI tests exercise that runner with controlled tasks
+  and fake store constructors.
 - `internal/config` — `godotenv.Load()` (missing `.env` is fine, real env wins),
   hard defaults, `Validate()` with startup refusals. Every bound used by the
   engine, execution, and risk layers lives here.
@@ -205,8 +340,10 @@ take precedence.
   `MaxDailyLossSOL`, one open position per token. The risk check, buy, and
   position write run under one mutex, so concurrent workers cannot both pass
   the caps on the same stale snapshot.
-- A fill whose position row cannot be written is sold back immediately instead
-  of being held with no exit rule watching it.
+- December 14 correction — a failed or conflicting position write requires
+  reconciliation and blocks new buys. An automatic emergency sell is eligible
+  only for a verified non-simulated buy with unusable basis before attempting
+  the position write. Failed or uncertain cleanup preserves the hold.
 - If Postgres rejects a PnL row, the amount is kept in memory and still counts
   against the daily loss cap until it can be persisted.
 - Exit loop, independent of engine pause: stop-loss, take-profit, trailing
@@ -282,7 +419,7 @@ paid-provider fallback. Its account billing/free quota is not assumed.
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `USE_MOCK_SOURCES` | `true` | no vendor calls, no keys needed |
-| `TRADE_ENABLED` | `false` | nothing is executed |
+| `TRADE_ENABLED` | `false` | the mock executor may record simulated trades in memory |
 | `TRADE_DRY_RUN` | `true` | even enabled, no signing or broadcast |
 | `POSTGRES_ENABLED` | `false` | in-memory ledger, read-only settings |
 | Price impact cap | `15%` | quote rejected above `JUPITER_MAX_PRICE_IMPACT_PCT` |

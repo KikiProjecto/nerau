@@ -1,0 +1,25 @@
+test_all_literal_views_and_rebuild (__main__.CutoffExamples.test_all_literal_views_and_rebuild) ... ok
+test_closed_window_in_milliseconds (__main__.CutoffExamples.test_closed_window_in_milliseconds) ... ok
+test_cohort_must_be_known_even_for_an_empty_window (__main__.CutoffExamples.test_cohort_must_be_known_even_for_an_empty_window) ... ok
+test_conflict_cannot_mask_malformed_input (__main__.CutoffExamples.test_conflict_cannot_mask_malformed_input) ... ok
+test_conflicting_identity_or_revision (__main__.CutoffExamples.test_conflicting_identity_or_revision) ... ok
+test_duplicate_does_not_move_event_or_restore_old_state (__main__.CutoffExamples.test_duplicate_does_not_move_event_or_restore_old_state) ... ok
+test_future_corrections_do_not_change_previous_view (__main__.CutoffExamples.test_future_corrections_do_not_change_previous_view) ... ok
+test_gap_repair_cannot_clear_another_gap (__main__.CutoffExamples.test_gap_repair_cannot_clear_another_gap) ... ok
+test_invalidated_occurrence_cannot_be_reopened (__main__.CutoffExamples.test_invalidated_occurrence_cannot_be_reopened) ... ok
+test_late_gap_and_independent_obligations (__main__.CutoffExamples.test_late_gap_and_independent_obligations) ... ok
+test_loss_of_history_stays_unknown (__main__.CutoffExamples.test_loss_of_history_stays_unknown) ... ok
+test_malformed_measurements (__main__.CutoffExamples.test_malformed_measurements) ... ok
+test_overlap_and_repair (__main__.CutoffExamples.test_overlap_and_repair) ... ok
+test_reconstruction_and_delayed_knowledge (__main__.CutoffExamples.test_reconstruction_and_delayed_knowledge) ... ok
+test_unknown_containers_and_malformed_clocks (__main__.CutoffExamples.test_unknown_containers_and_malformed_clocks) ... ok
+test_wallet_attribution (__main__.CutoffExamples.test_wallet_attribution) ... ok
+test_hole_and_known_later_record (__main__.HistoryProgress.test_hole_and_known_later_record) ... ok
+test_late_conflict_reopens_completeness_only (__main__.HistoryProgress.test_late_conflict_reopens_completeness_only) ... ok
+test_overlap_lost_reply_and_pending_resolution (__main__.HistoryProgress.test_overlap_lost_reply_and_pending_resolution) ... ok
+test_unknown_partition (__main__.HistoryProgress.test_unknown_partition) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.014s
+
+OK

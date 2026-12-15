@@ -29,6 +29,12 @@ func main() {
 
 func run() error {
 	if len(os.Args) > 1 {
+		if os.Args[1] == "self-test" {
+			if len(os.Args) != 2 {
+				return fmt.Errorf("usage: nerau self-test")
+			}
+			return selfTest(os.Stdout)
+		}
 		if os.Args[1] == "wallet-study" {
 			return walletStudy(os.Args[2:], os.Stdout)
 		}
@@ -38,7 +44,7 @@ func run() error {
 		if os.Args[1] == "research" {
 			return research(os.Args[2:])
 		}
-		return fmt.Errorf("usage: nerau [inspect [--mock] <mint> | research [--mock] | wallet-study --manifest FILE]")
+		return fmt.Errorf("usage: nerau [self-test | inspect [--mock] <mint> | research [--mock] | wallet-study --manifest FILE]")
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -48,37 +54,109 @@ func run() error {
 		return err
 	}
 	setupLogging(cfg.LogLevel)
-	if err := cfg.Validate(); err != nil {
+	return startApplication(ctx, cfg, config.TelegramConfig(), productionConstructors())
+}
+
+// The application acquires stores only after configuration has passed, and
+// releases them in reverse order after runApplication has joined both tasks.
+type applicationConstructors struct {
+	redis    func(context.Context, config.Redis) (*store.Redis, func(), error)
+	postgres func(context.Context, config.Postgres) (*store.Postgres, func(), error)
+	tasks    func(*config.Config, config.Telegram, *store.Redis, *store.Postgres) ([]applicationTask, error)
+}
+
+func productionConstructors() applicationConstructors {
+	return applicationConstructors{
+		redis: func(ctx context.Context, c config.Redis) (*store.Redis, func(), error) {
+			r, err := store.NewRedis(ctx, c.Addr, c.Password, c.DB)
+			if err != nil {
+				return nil, nil, errors.New("Redis initialization failed")
+			}
+			return r, func() {
+				if err := r.Close(); err != nil {
+					slog.Error("Redis shutdown failed")
+				}
+			}, nil
+		},
+		postgres: func(ctx context.Context, c config.Postgres) (*store.Postgres, func(), error) {
+			pg, err := store.NewPostgres(ctx, c.DSN)
+			if err != nil {
+				return nil, nil, errors.New("Postgres initialization failed")
+			}
+			return pg, pg.Close, nil
+		},
+		tasks: assembleTasks,
+	}
+}
+
+func startApplication(ctx context.Context, cfg *config.Config, tg config.Telegram, makeApp applicationConstructors) error {
+	if ctx == nil || cfg == nil || makeApp.redis == nil || makeApp.tasks == nil || (cfg.Postgres.Enabled && makeApp.postgres == nil) {
+		return errors.New("incomplete application configuration")
+	}
+	if err := ctx.Err(); err != nil {
 		return err
 	}
-	state, err := store.NewRedis(ctx, cfg.Redis.Addr, cfg.Redis.Password, cfg.Redis.DB)
+	if err := cfg.ValidateApplication(); err != nil {
+		return err
+	}
+	if tg.Token != "" && (tg.AdminChatID <= 0 || tg.AdminChatID != cfg.TelegramChatID) {
+		return errors.New("Telegram requires a matching private operator chat")
+	}
+	state, closeRedis, err := makeApp.redis(ctx, cfg.Redis)
+	if closeRedis != nil {
+		defer closeRedis()
+	}
 	if err != nil {
 		return err
 	}
-	defer func() { _ = state.Close() }()
-
+	if state == nil || closeRedis == nil {
+		return errors.New("incomplete Redis resource")
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	var pg *store.Postgres
 	if cfg.Postgres.Enabled {
-		pg, err = store.NewPostgres(ctx, cfg.Postgres.DSN)
+		var closePG func()
+		pg, closePG, err = makeApp.postgres(ctx, cfg.Postgres)
+		if closePG != nil {
+			defer closePG()
+		}
 		if err != nil {
 			return err
 		}
-		defer pg.Close()
+		if pg == nil || closePG == nil {
+			return errors.New("incomplete Postgres resource")
+		}
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 	} else {
 		slog.Warn("POSTGRES_ENABLED=false: trades and settings will not be persisted")
 	}
+	tasks, err := makeApp.tasks(cfg, tg, state, pg)
+	if err != nil {
+		return err
+	}
+	return runApplication(ctx, tasks...)
+}
 
+func assembleTasks(cfg *config.Config, tgCfg config.Telegram, state *store.Redis, pg *store.Postgres) ([]applicationTask, error) {
+	var err error
 	// Only a live run with a persistent ledger has real positions to compare
 	// against the wallet; simulated and in-memory runs skip reconciliation.
 	var balances pipeline.TokenBalanceReader
 	if pg != nil && cfg.Trade.Enabled && !cfg.Trade.DryRun {
 		balances, err = exec.NewBalanceReader(cfg.Solana.RPCURL, cfg.Trade.SubWallet)
 		if err != nil {
-			return err
+			return nil, err
 		}
 	}
 
-	api := source.NewAPIClient(cfg.APIs.Timeout)
+	var api *source.APIClient
+	if !cfg.APIs.UseMocks {
+		api = source.NewAPIClient(cfg.APIs.Timeout)
+	}
 	sources := source.New(cfg, api)
 	if cfg.APIs.UseMocks {
 		slog.Warn("USE_MOCK_SOURCES=true: every pillar returns synthetic data")
@@ -86,7 +164,7 @@ func run() error {
 
 	advisor, err := ai.New(cfg.AI)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	eng := engine.New(cfg, state, sources.Market, sources.Security, sources.Bubble, sources.Virality, advisor)
 
@@ -97,54 +175,36 @@ func run() error {
 		if !cfg.Trade.DryRun {
 			builder, err = exec.NewSolanaBuilder(cfg)
 			if err != nil {
-				return err
+				return nil, err
 			}
 			verifier, err = exec.NewRPCVerifier(cfg.Solana.RPCURL, cfg.Trade.SubWallet)
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		executor = exec.NewJitoExecutor(cfg, builder, verifier)
 	}
 	switch {
 	case !cfg.Trade.Enabled:
-		slog.Warn("TRADE_ENABLED=false: signals are scored but never executed")
+		slog.Warn("TRADE_ENABLED=false: mock execution uses an isolated in-memory ledger")
 	case cfg.Trade.DryRun:
 		slog.Warn("TRADE_DRY_RUN=true: executions are simulated")
 	default:
-		slog.Warn("LIVE TRADING ARMED", "wallet", cfg.Trade.SubWallet, "amount_sol", cfg.Trade.AmountSOL)
+		slog.Warn("live configuration selected, Jupiter V1 signing remains refused")
 	}
 
-	// The bot needs pipeline telemetry and the pipeline needs the bot as its
-	// notifier, so the stats provider resolves the pipeline lazily.
-	var pipe *pipeline.Pipeline
-	stats := statsFunc(func(ctx context.Context) telegram.Stats {
-		if pipe == nil {
-			return telegram.Stats{}
-		}
-		s := pipe.Stats(ctx)
-		return telegram.Stats{
-			Wallets: s.Wallets, RedisPing: s.RedisPing, PostgresPing: s.PostgresPing,
-			Events: s.Events, Signals: s.Signals, Approved: s.Approved, Trades: s.Trades, Uptime: s.Uptime,
-		}
-	})
-
-	tgCfg := config.TelegramConfig()
-	bot := telegram.New(tgCfg.Token, tgCfg.AdminChatID, state, pg, stats)
+	// Complete the mutual reference before either application task can run.
+	var view struct{ telegram.StatsProvider }
+	bot := telegram.New(tgCfg.Token, tgCfg.AdminChatID, state, pg, &view)
 	bot.SetAnalyzer(eng)
-	pipe = pipeline.New(cfg, sources, eng, state, pg, executor, bot, balances)
+	pipe := pipeline.New(cfg, sources, eng, state, pg, executor, bot, balances)
+	view.StatsProvider = pipe
 
-	return runApplication(ctx,
-		applicationTask{name: "telegram", run: bot.Run},
-		applicationTask{name: "pipeline", run: pipe.Run},
-	)
+	return []applicationTask{
+		{name: "telegram", run: bot.Run},
+		{name: "pipeline", run: pipe.Run},
+	}, nil
 }
-
-// statsFunc adapts a function to the bot's StatsProvider interface.
-type statsFunc func(context.Context) telegram.Stats
-
-// Stats implements telegram.StatsProvider.
-func (f statsFunc) Stats(ctx context.Context) telegram.Stats { return f(ctx) }
 
 func setupLogging(level string) {
 	var l slog.Level

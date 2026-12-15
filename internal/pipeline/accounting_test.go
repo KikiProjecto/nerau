@@ -84,6 +84,38 @@ func TestBuyReceiptBecomesPositionWithExplicitUnits(t *testing.T) {
 	}
 }
 
+func TestSellReceiptMustMatchExactExecutionModeAndQuantity(t *testing.T) {
+	now := time.Now().UTC()
+	req := model.TradeRequest{Chain: model.ChainSolana, Token: "mint-sell", Side: model.SideSell,
+		AmountToken: 100, PriceUSD: 1, USDQuote: &model.NativePrice{USDPerSOL: 150, ObservedAt: now}}
+	receipt, err := (exec.MockExecutor{}).Sell(context.Background(), req)
+	if err != nil || receiptMatches(req, receipt) != nil {
+		t.Fatalf("valid simulated sell receipt rejected: receipt=%+v err=%v", receipt, err)
+	}
+	for _, tc := range []struct {
+		name   string
+		change func(*model.TradeResult)
+	}{
+		{"verified and simulated", func(r *model.TradeResult) { r.Verified = true }},
+		{"partial quantity", func(r *model.TradeResult) {
+			r.AmountToken = 99.999
+			r.AmountSOL = r.AmountToken * r.PriceSOL
+			r.AmountUSD = r.AmountToken * r.PriceUSD
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			bad := *receipt
+			tc.change(&bad)
+			if err := bad.ValidateNative(); err != nil || !bad.USDValuationKnown() {
+				t.Fatalf("fixture must have internally consistent amounts and prices: %v", err)
+			}
+			if err := receiptMatches(req, &bad); err == nil {
+				t.Fatal("contradictory or mismatched sell receipt accepted")
+			}
+		})
+	}
+}
+
 func TestExitValuesSOLUsingCurrentConversion(t *testing.T) {
 	ctx := context.Background()
 	now := time.Now().UTC()
@@ -119,8 +151,8 @@ func TestPausedMaxHoldExitWorksWithoutPricesOrKnownLegacyUnits(t *testing.T) {
 	positions, _ := store.Positions(ctx, 7)
 	notes, ex := &recordingNotifier{}, &recordingExecutor{}
 	p := &Pipeline{cfg: &config.Config{Risk: testRisk()}, positions: store, executor: ex, notifier: notes,
-		sources: source.Set{Market: failingMarket{err: errors.New("price down")}, NativePrice: staticNativePrice{err: errors.New("conversion down")}}}
-	p.managePosition(ctx, model.Settings{ChatID: 7, EngineRunning: false}, positions[0], now, map[int64]*stalePosition{}, map[int64]bool{})
+		sources: source.Set{Market: failingMarket{err: errors.New("price down")}, NativePrice: staticNativePrice{err: errors.New("conversion down")}}, liveExecution: true}
+	p.managePosition(ctx, model.Settings{ChatID: 7, EngineRunning: false}, positions[0], now, &positionWatch{})
 	if len(ex.sells) != 1 || ex.sells[0].Reason != "max hold time" {
 		t.Fatalf("time exit stopped with buying paused or prices down: %+v", ex.sells)
 	}
@@ -142,10 +174,10 @@ func TestUnknownLegacyBasisAlertsOnceAndKeepsSecurityMonitor(t *testing.T) {
 	positions, _ := store.Positions(ctx, 7)
 	notes := &recordingNotifier{}
 	p := &Pipeline{cfg: &config.Config{Risk: testRisk()}, positions: store, executor: &recordingExecutor{}, notifier: notes,
-		sources: source.Set{Market: failingMarket{err: errors.New("down")}}}
-	stale := map[int64]*stalePosition{}
+		sources: source.Set{Market: failingMarket{err: errors.New("down")}}, liveExecution: true}
+	watch := &positionWatch{}
 	for range 2 {
-		p.managePosition(ctx, model.Settings{ChatID: 7}, positions[0], now, stale, map[int64]bool{})
+		p.managePosition(ctx, model.Settings{ChatID: 7}, positions[0], now, watch)
 	}
 	if len(notes.notes) != 1 {
 		t.Fatalf("legacy basis alert count=%d, want one", len(notes.notes))
@@ -154,7 +186,7 @@ func TestUnknownLegacyBasisAlertsOnceAndKeepsSecurityMonitor(t *testing.T) {
 	pos.EntrySecurityKnown, pos.EntryMintRevoked = true, true
 	p.sources.Security = staticSecurity{report: &model.SecurityReport{Honeypot: model.Ptr(true)}}
 	p.sources.Bubble = staticBubble{report: &model.BubbleReport{}}
-	p.managePosition(ctx, model.Settings{ChatID: 7}, pos, now, stale, map[int64]bool{})
+	p.managePosition(ctx, model.Settings{ChatID: 7}, pos, now, watch)
 	remaining, _ := store.Positions(ctx, 7)
 	if len(remaining) != 0 {
 		t.Fatal("legacy basis prevented a security escape")
@@ -180,7 +212,7 @@ func TestUnknownSellOutcomeStopsRetriesAndNewBuysButKeepsOtherExits(t *testing.T
 	}
 	positions, _ := store.Positions(ctx, 7)
 	unknown := &uncertainSellExecutor{}
-	p := &Pipeline{positions: store, executor: unknown, notifier: &recordingNotifier{}}
+	p := &Pipeline{positions: store, executor: unknown, notifier: &recordingNotifier{}, liveExecution: true}
 	for range 2 {
 		p.exitPosition(ctx, model.Settings{ChatID: 7}, positions[0], time.Now(), 0, "security escape")
 	}
@@ -207,7 +239,7 @@ func TestInvalidSellReceiptCannotBeRepeatedOrCloseLedger(t *testing.T) {
 	store.OpenPosition(ctx, model.Position{ChatID: 7, Chain: model.ChainSolana, Token: "mint-a", Quantity: 100, CostSOL: 0.1})
 	positions, _ := store.Positions(ctx, 7)
 	ex := &recordingExecutor{fill: &model.TradeResult{Token: "mint-a"}}
-	p := &Pipeline{positions: store, executor: ex, notifier: &recordingNotifier{}}
+	p := &Pipeline{positions: store, executor: ex, notifier: &recordingNotifier{}, liveExecution: true}
 	for range 2 {
 		p.exitPosition(ctx, model.Settings{ChatID: 7}, positions[0], time.Now(), 0, "security escape")
 	}

@@ -1,0 +1,83 @@
+{
+  "ordinary": {
+    "nerau/internal/exec": [
+      "TestToRaw",
+      "TestToRawRejectsUnrepresentableAmounts",
+      "TestToRawRejectsUnrepresentableAmounts/NaN",
+      "TestToRawRejectsUnrepresentableAmounts/decimals_beyond_token_representation",
+      "TestToRawRejectsUnrepresentableAmounts/exclusive_upper_bound",
+      "TestToRawRejectsUnrepresentableAmounts/largest_token_decimal_representation",
+      "TestToRawRejectsUnrepresentableAmounts/nearest_float_below_bound",
+      "TestToRawRejectsUnrepresentableAmounts/negative_decimals",
+      "TestToRawRejectsUnrepresentableAmounts/negative_infinity",
+      "TestToRawRejectsUnrepresentableAmounts/overflowing_decimal_scale",
+      "TestToRawRejectsUnrepresentableAmounts/positive_infinity",
+      "TestToRawRejectsUnrepresentableAmounts/rounds_to_one",
+      "TestToRawRejectsUnrepresentableAmounts/rounds_to_zero",
+      "TestToRawRejectsUnrepresentableAmounts/scaled_overflow",
+      "TestToRawRejectsUnrepresentableAmounts/smallest_positive",
+      "TestToRawRejectsUnrepresentableAmounts/upper_bound_after_scaling"
+    ]
+  },
+  "race": {
+    "nerau/internal/exec": [
+      "TestSimulatedRoundTripUsesEachSOLUSDObservation",
+      "TestSimulatedRoundTripUsesEachSOLUSDObservation/dry-run=false",
+      "TestSimulatedRoundTripUsesEachSOLUSDObservation/dry-run=true",
+      "TestToRaw",
+      "TestToRawRejectsUnrepresentableAmounts",
+      "TestToRawRejectsUnrepresentableAmounts/NaN",
+      "TestToRawRejectsUnrepresentableAmounts/decimals_beyond_token_representation",
+      "TestToRawRejectsUnrepresentableAmounts/exclusive_upper_bound",
+      "TestToRawRejectsUnrepresentableAmounts/largest_token_decimal_representation",
+      "TestToRawRejectsUnrepresentableAmounts/nearest_float_below_bound",
+      "TestToRawRejectsUnrepresentableAmounts/negative_decimals",
+      "TestToRawRejectsUnrepresentableAmounts/negative_infinity",
+      "TestToRawRejectsUnrepresentableAmounts/overflowing_decimal_scale",
+      "TestToRawRejectsUnrepresentableAmounts/positive_infinity",
+      "TestToRawRejectsUnrepresentableAmounts/rounds_to_one",
+      "TestToRawRejectsUnrepresentableAmounts/rounds_to_zero",
+      "TestToRawRejectsUnrepresentableAmounts/scaled_overflow",
+      "TestToRawRejectsUnrepresentableAmounts/smallest_positive",
+      "TestToRawRejectsUnrepresentableAmounts/upper_bound_after_scaling"
+    ],
+    "nerau/internal/ai": [
+      "TestAdvisorDisabledAndNoPaidFallbackHost",
+      "TestAdvisorRejectsAmbiguousResponseEnvelopeKeys",
+      "TestAdvisorRejectsAmbiguousResponseEnvelopeKeys/aliased_content",
+      "TestAdvisorRejectsAmbiguousResponseEnvelopeKeys/aliased_item_type",
+      "TestAdvisorRejectsAmbiguousResponseEnvelopeKeys/case_alias_status",
+      "TestAdvisorRejectsAmbiguousResponseEnvelopeKeys/duplicate_output",
+      "TestAdvisorRejectsAmbiguousResponseEnvelopeKeys/duplicate_status",
+      "TestAdvisorRejectsAmbiguousResponseEnvelopeKeys/duplicate_text",
+      "TestAdvisorRejectsMalformedIncompleteAndActionOutputs"
+    ],
+    "nerau/internal/source": [
+      "TestJSONBodyAllowsSameObjectKeyInSeparateObjects",
+      "TestJSONBodyRejectsDuplicateObjectKeysAtEveryDepth",
+      "TestJSONBodyRejectsDuplicateObjectKeysAtEveryDepth/array_object",
+      "TestJSONBodyRejectsDuplicateObjectKeysAtEveryDepth/case-aliased_safety_key",
+      "TestJSONBodyRejectsDuplicateObjectKeysAtEveryDepth/escaped-equivalent",
+      "TestJSONBodyRejectsDuplicateObjectKeysAtEveryDepth/nested_safety_field",
+      "TestJSONBodyRejectsDuplicateObjectKeysAtEveryDepth/top-level_duplicate",
+      "TestJSONBodyRejectsIncompleteTrailingAndOversizedResponses"
+    ],
+    "nerau/internal/model": [
+      "TestAccountingRejectsInconsistentOrUnrepresentableValues",
+      "TestFalseAndZeroStayDistinctFromUnknown",
+      "TestFillUSDConversionPreservesUnitsAndObservation",
+      "TestLegacyPriceBasisIsNotReinterpreted",
+      "TestNativePriceRejectsMissingMalformedAndStale",
+      "TestNativePriceRejectsMissingMalformedAndStale/NaN_rate",
+      "TestNativePriceRejectsMissingMalformedAndStale/absent",
+      "TestNativePriceRejectsMissingMalformedAndStale/future",
+      "TestNativePriceRejectsMissingMalformedAndStale/infinite_rate",
+      "TestNativePriceRejectsMissingMalformedAndStale/missing_timestamp",
+      "TestNativePriceRejectsMissingMalformedAndStale/negative_rate",
+      "TestNativePriceRejectsMissingMalformedAndStale/stale",
+      "TestNativePriceRejectsMissingMalformedAndStale/zero_rate",
+      "TestNegativeAndZeroSellProceedsAreKnownLosses",
+      "TestPercentRejectsUnknownOutOfRangeAndNonfinite"
+    ]
+  }
+}

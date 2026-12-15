@@ -1,0 +1,36 @@
+{
+  "units": "lamports and raw token units",
+  "lot": "lot-7",
+  "orders": {"entry": "buy-1", "exit": "sell-1"},
+  "opening_cash": 1000,
+  "quantity": 250,
+  "entry": {"principal": 100, "fee": 5, "tip": 2, "rent": 11},
+  "exit": {"proceeds": 140, "fee": 5, "tip": 2},
+  "images": {
+    "open": {"cash": 882, "basis": 107, "reserve": 11, "realized": 0, "quantity": 250, "lot": "lot-7", "pending": null},
+    "held": {"cash": 882, "basis": 107, "reserve": 11, "realized": 0, "quantity": 250, "lot": "lot-7", "pending": "sell-1"},
+    "closed": {"cash": 1015, "basis": 0, "reserve": 11, "realized": 26, "quantity": 0, "lot": null, "pending": null}
+  },
+  "schedules": {
+    "R00": {
+      "A": ["buy-1:fence", "buy-1:call", "buy-1:verified", "buy-1:apply"],
+      "B": ["duplicate-held", "monitor", "trigger", "sell-1:fence", "sell-1:call", "sell-1:verified", "sell-1:apply"],
+      "before": "open", "recovered": "open", "after": "closed"
+    },
+    "R05": {
+      "A": ["buy-1:fence", "buy-1:call", "buy-1:verified", "buy-1:apply", "monitor", "trigger", "sell-1:fence"],
+      "B": ["duplicate-held", "keep-hold"],
+      "before": "held", "recovered": "held", "after": "held"
+    },
+    "R06": {
+      "A": ["buy-1:fence", "buy-1:call", "buy-1:verified", "buy-1:apply", "monitor", "trigger", "sell-1:fence", "sell-1:call"],
+      "B": ["duplicate-held", "keep-hold"],
+      "before": "held", "recovered": "held", "after": "held"
+    },
+    "R09": {
+      "A": ["buy-1:fence", "buy-1:call", "buy-1:verified", "buy-1:apply", "monitor", "trigger", "sell-1:fence", "sell-1:call", "sell-1:verified", "sell-1:apply", "reply-lost"],
+      "B": ["read-committed"],
+      "before": "closed", "recovered": "closed", "after": "closed"
+    }
+  }
+}

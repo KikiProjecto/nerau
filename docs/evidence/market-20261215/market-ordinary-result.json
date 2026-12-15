@@ -1,0 +1,9 @@
+{
+  "scope": "market-scope.json",
+  "run": "market-ordinary",
+  "start_utc": "2026-12-14T23:49:08.223523+00:00",
+  "end_utc": "2026-12-14T23:49:18.927383+00:00",
+  "exit": 0,
+  "stdout_sha256": "64e93e3709de97d373e6ca7e1e3b6b2587f4b619a3eced440fba391604d50343",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

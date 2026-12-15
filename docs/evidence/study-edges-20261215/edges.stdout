@@ -1,0 +1,4770 @@
+{
+  "schema": "nerau-wallet-study-report-v1",
+  "study_id": "synthetic-c19-edges",
+  "manifest_sha256": "84223ded22e1ad78a018c9e34640df1f382684a842e287162d6adef76a73959d",
+  "policy_sha256": "cb8cd8c553ded5072dffb95a0171e15f298afb8ea3b54a6e09b7d29690d95cf0",
+  "synthetic": true,
+  "wallet_count": "10",
+  "qualified": "4",
+  "unqualified": "3",
+  "unknown": "3",
+  "live_chain_authenticated": false,
+  "activation_eligible": false,
+  "paper_review_eligible": false,
+  "reports": [
+    {
+      "wallet": "111111111111111111111111111111JG",
+      "study_id": "synthetic-c19-edges",
+      "policy_id": "synthetic-edges-v1",
+      "evidence_sha256": "2c5768bf62ade71216d624500a36e045595f376749d070b59f00ea6829369747",
+      "capture_sha256": "7ea76f9c4417c827f6325450a5bbd6c87c41346f772723a3663906136c581f5f",
+      "status": "unqualified",
+      "level": "offline_dataset_reconstruction",
+      "synthetic": true,
+      "live_chain_authenticated": false,
+      "activation_eligible": false,
+      "paper_review_eligible": false,
+      "counts_complete": true,
+      "counts_scope": "complete_admitted_window",
+      "window_start": "2026-10-28T00:33:55.773903Z",
+      "cutoff": "2026-11-27T00:33:55.773903Z",
+      "active_start": "2026-11-20T00:33:55.773903Z",
+      "frozen_at": "2026-11-27T01:10:21.115288Z",
+      "captured_at": "2026-11-27T01:00:00Z",
+      "declared_coverage": {
+        "from": "2026-10-28T00:33:55.773903Z",
+        "to": "2026-11-27T00:33:55.773903Z",
+        "history": "complete",
+        "opening": "complete",
+        "closing": "complete",
+        "costs": "complete",
+        "semantics": "complete",
+        "universe": "memecoin",
+        "gaps": []
+      },
+      "review_reference": "synthetic-before",
+      "started": "30",
+      "resolved": "30",
+      "open": "0",
+      "external_dispositions": "0",
+      "wins": "21",
+      "losses": "9",
+      "breakevens": "0",
+      "closed_rate": {
+        "numerator": "21",
+        "denominator": "30"
+      },
+      "wins_to_date": {
+        "numerator": "21",
+        "denominator": "30"
+      },
+      "period_net_realized_gross_basis_minus_current_expenses": {
+        "numerator": "33",
+        "denominator": "1"
+      },
+      "wallet_costs_lamports": "0",
+      "failed_attempts": "0",
+      "failed_costs_lamports": "0",
+      "locked_rent_lamports": "0",
+      "liquidation_value_lamports": "",
+      "duplicate_events": "0",
+      "criteria": [
+        {
+          "name": "admitted_complete_reconstruction",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "minimum_resolved",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "closed_rate",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "positive_period_net",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "active_finalized_swap",
+          "state": "fail",
+          "reasons": [
+            "no_active_finalized_swap"
+          ]
+        }
+      ],
+      "reasons": [],
+      "episodes": [
+        {
+          "id": "lot0",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot1",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot2",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot3",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot4",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot5",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot6",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot7",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot8",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot9",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot10",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot11",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot12",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot13",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot14",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot15",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot16",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot17",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot18",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot19",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot20",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot21",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot22",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot23",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot24",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot25",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot26",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot27",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot28",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot29",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-20T00:33:55.773902Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        }
+      ]
+    },
+    {
+      "wallet": "111111111111111111111111111111JH",
+      "study_id": "synthetic-c19-edges",
+      "policy_id": "synthetic-edges-v1",
+      "evidence_sha256": "bd8d220ff252f0aebc60129ad8843107b0e1238b4e03b172a651bc98ef2c8b6d",
+      "capture_sha256": "7ea76f9c4417c827f6325450a5bbd6c87c41346f772723a3663906136c581f5f",
+      "status": "qualified",
+      "level": "meets_reconstructed_screen",
+      "synthetic": true,
+      "live_chain_authenticated": false,
+      "activation_eligible": false,
+      "paper_review_eligible": false,
+      "counts_complete": true,
+      "counts_scope": "complete_admitted_window",
+      "window_start": "2026-10-28T00:33:55.773903Z",
+      "cutoff": "2026-11-27T00:33:55.773903Z",
+      "active_start": "2026-11-20T00:33:55.773903Z",
+      "frozen_at": "2026-11-27T01:10:21.115288Z",
+      "captured_at": "2026-11-27T01:00:00Z",
+      "declared_coverage": {
+        "from": "2026-10-28T00:33:55.773903Z",
+        "to": "2026-11-27T00:33:55.773903Z",
+        "history": "complete",
+        "opening": "complete",
+        "closing": "complete",
+        "costs": "complete",
+        "semantics": "complete",
+        "universe": "memecoin",
+        "gaps": []
+      },
+      "review_reference": "synthetic-at",
+      "started": "30",
+      "resolved": "30",
+      "open": "0",
+      "external_dispositions": "0",
+      "wins": "21",
+      "losses": "9",
+      "breakevens": "0",
+      "closed_rate": {
+        "numerator": "21",
+        "denominator": "30"
+      },
+      "wins_to_date": {
+        "numerator": "21",
+        "denominator": "30"
+      },
+      "period_net_realized_gross_basis_minus_current_expenses": {
+        "numerator": "33",
+        "denominator": "1"
+      },
+      "wallet_costs_lamports": "0",
+      "failed_attempts": "0",
+      "failed_costs_lamports": "0",
+      "locked_rent_lamports": "0",
+      "liquidation_value_lamports": "",
+      "duplicate_events": "0",
+      "criteria": [
+        {
+          "name": "admitted_complete_reconstruction",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "minimum_resolved",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "closed_rate",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "positive_period_net",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "active_finalized_swap",
+          "state": "pass",
+          "reasons": []
+        }
+      ],
+      "reasons": [],
+      "episodes": [
+        {
+          "id": "lot0",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot1",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot2",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot3",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot4",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot5",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot6",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot7",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot8",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot9",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot10",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot11",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot12",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot13",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot14",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot15",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot16",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot17",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot18",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot19",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot20",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot21",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot22",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot23",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot24",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot25",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot26",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot27",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot28",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot29",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-20T00:33:55.773903Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        }
+      ]
+    },
+    {
+      "wallet": "111111111111111111111111111111JJ",
+      "study_id": "synthetic-c19-edges",
+      "policy_id": "synthetic-edges-v1",
+      "evidence_sha256": "6e4645b867f754fdc4c7a17c415be261e5098be6f9ae8e226c093cedd70218e9",
+      "capture_sha256": "7ea76f9c4417c827f6325450a5bbd6c87c41346f772723a3663906136c581f5f",
+      "status": "qualified",
+      "level": "meets_reconstructed_screen",
+      "synthetic": true,
+      "live_chain_authenticated": false,
+      "activation_eligible": false,
+      "paper_review_eligible": false,
+      "counts_complete": true,
+      "counts_scope": "complete_admitted_window",
+      "window_start": "2026-10-28T00:33:55.773903Z",
+      "cutoff": "2026-11-27T00:33:55.773903Z",
+      "active_start": "2026-11-20T00:33:55.773903Z",
+      "frozen_at": "2026-11-27T01:10:21.115288Z",
+      "captured_at": "2026-11-27T01:00:00Z",
+      "declared_coverage": {
+        "from": "2026-10-28T00:33:55.773903Z",
+        "to": "2026-11-27T00:33:55.773903Z",
+        "history": "complete",
+        "opening": "complete",
+        "closing": "complete",
+        "costs": "complete",
+        "semantics": "complete",
+        "universe": "memecoin",
+        "gaps": []
+      },
+      "review_reference": "synthetic-after",
+      "started": "30",
+      "resolved": "30",
+      "open": "0",
+      "external_dispositions": "0",
+      "wins": "21",
+      "losses": "9",
+      "breakevens": "0",
+      "closed_rate": {
+        "numerator": "21",
+        "denominator": "30"
+      },
+      "wins_to_date": {
+        "numerator": "21",
+        "denominator": "30"
+      },
+      "period_net_realized_gross_basis_minus_current_expenses": {
+        "numerator": "33",
+        "denominator": "1"
+      },
+      "wallet_costs_lamports": "0",
+      "failed_attempts": "0",
+      "failed_costs_lamports": "0",
+      "locked_rent_lamports": "0",
+      "liquidation_value_lamports": "",
+      "duplicate_events": "0",
+      "criteria": [
+        {
+          "name": "admitted_complete_reconstruction",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "minimum_resolved",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "closed_rate",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "positive_period_net",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "active_finalized_swap",
+          "state": "pass",
+          "reasons": []
+        }
+      ],
+      "reasons": [],
+      "episodes": [
+        {
+          "id": "lot0",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot1",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot2",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot3",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot4",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot5",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot6",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot7",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot8",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot9",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot10",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot11",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot12",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot13",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot14",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot15",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot16",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot17",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot18",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot19",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot20",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot21",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot22",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot23",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot24",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot25",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot26",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot27",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot28",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot29",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-20T00:33:55.773904Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        }
+      ]
+    },
+    {
+      "wallet": "111111111111111111111111111111JK",
+      "study_id": "synthetic-c19-edges",
+      "policy_id": "synthetic-edges-v1",
+      "evidence_sha256": "a3591708f4ab52c90d98f0639d8049154a9994208f474985afd1440761782c13",
+      "capture_sha256": "7ea76f9c4417c827f6325450a5bbd6c87c41346f772723a3663906136c581f5f",
+      "status": "qualified",
+      "level": "meets_reconstructed_screen",
+      "synthetic": true,
+      "live_chain_authenticated": false,
+      "activation_eligible": false,
+      "paper_review_eligible": false,
+      "counts_complete": true,
+      "counts_scope": "complete_admitted_window",
+      "window_start": "2026-10-28T00:33:55.773903Z",
+      "cutoff": "2026-11-27T00:33:55.773903Z",
+      "active_start": "2026-11-20T00:33:55.773903Z",
+      "frozen_at": "2026-11-27T01:10:21.115288Z",
+      "captured_at": "2026-11-27T01:00:00Z",
+      "declared_coverage": {
+        "from": "2026-10-28T00:33:55.773903Z",
+        "to": "2026-11-27T00:33:55.773903Z",
+        "history": "complete",
+        "opening": "complete",
+        "closing": "complete",
+        "costs": "complete",
+        "semantics": "complete",
+        "universe": "memecoin",
+        "gaps": []
+      },
+      "review_reference": "synthetic-backfilled",
+      "started": "30",
+      "resolved": "30",
+      "open": "0",
+      "external_dispositions": "0",
+      "wins": "21",
+      "losses": "9",
+      "breakevens": "0",
+      "closed_rate": {
+        "numerator": "21",
+        "denominator": "30"
+      },
+      "wins_to_date": {
+        "numerator": "21",
+        "denominator": "30"
+      },
+      "period_net_realized_gross_basis_minus_current_expenses": {
+        "numerator": "33",
+        "denominator": "1"
+      },
+      "wallet_costs_lamports": "0",
+      "failed_attempts": "0",
+      "failed_costs_lamports": "0",
+      "locked_rent_lamports": "0",
+      "liquidation_value_lamports": "",
+      "duplicate_events": "0",
+      "criteria": [
+        {
+          "name": "admitted_complete_reconstruction",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "minimum_resolved",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "closed_rate",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "positive_period_net",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "active_finalized_swap",
+          "state": "pass",
+          "reasons": []
+        }
+      ],
+      "reasons": [],
+      "episodes": [
+        {
+          "id": "lot0",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot1",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot2",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot3",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot4",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot5",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot6",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot7",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot8",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot9",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot10",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot11",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot12",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot13",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot14",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot15",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot16",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot17",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot18",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot19",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot20",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot21",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot22",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot23",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot24",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot25",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot26",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot27",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot28",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot29",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-20T00:33:55.773903Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        }
+      ]
+    },
+    {
+      "wallet": "111111111111111111111111111111JL",
+      "study_id": "synthetic-c19-edges",
+      "policy_id": "synthetic-edges-v1",
+      "evidence_sha256": "81ebc1c8a507e14b1c92d67d78a69253ae8cfdc9d792512ee4e56e769783c7a9",
+      "capture_sha256": "7ea76f9c4417c827f6325450a5bbd6c87c41346f772723a3663906136c581f5f",
+      "status": "unknown",
+      "level": "offline_dataset_reconstruction",
+      "synthetic": true,
+      "live_chain_authenticated": false,
+      "activation_eligible": false,
+      "paper_review_eligible": false,
+      "counts_complete": false,
+      "counts_scope": "observed_records_only",
+      "window_start": "2026-10-28T00:33:55.773903Z",
+      "cutoff": "2026-11-27T00:33:55.773903Z",
+      "active_start": "2026-11-20T00:33:55.773903Z",
+      "frozen_at": "2026-11-27T01:10:21.115288Z",
+      "captured_at": "2026-11-27T01:00:00Z",
+      "declared_coverage": {
+        "from": "2026-10-28T00:33:55.773903Z",
+        "to": "2026-11-27T00:33:55.773903Z",
+        "history": "complete",
+        "opening": "complete",
+        "closing": "complete",
+        "costs": "complete",
+        "semantics": "complete",
+        "universe": "memecoin",
+        "gaps": []
+      },
+      "review_reference": "synthetic-after-capture",
+      "started": "30",
+      "resolved": "29",
+      "open": "0",
+      "external_dispositions": "0",
+      "wins": "20",
+      "losses": "9",
+      "breakevens": "0",
+      "closed_rate": {
+        "numerator": "",
+        "denominator": ""
+      },
+      "wins_to_date": {
+        "numerator": "",
+        "denominator": ""
+      },
+      "period_net_realized_gross_basis_minus_current_expenses": {
+        "numerator": "",
+        "denominator": ""
+      },
+      "wallet_costs_lamports": "",
+      "failed_attempts": "0",
+      "failed_costs_lamports": "",
+      "locked_rent_lamports": "0",
+      "liquidation_value_lamports": "",
+      "duplicate_events": "0",
+      "criteria": [
+        {
+          "name": "admitted_complete_reconstruction",
+          "state": "unknown",
+          "reasons": [
+            "event_time_or_finality_unknown"
+          ]
+        },
+        {
+          "name": "minimum_resolved",
+          "state": "unknown",
+          "reasons": [
+            "reconstruction_or_count_unknown"
+          ]
+        },
+        {
+          "name": "closed_rate",
+          "state": "unknown",
+          "reasons": [
+            "closed_outcome_signs_or_coverage_unknown"
+          ]
+        },
+        {
+          "name": "positive_period_net",
+          "state": "unknown",
+          "reasons": [
+            "period_economics_unknown"
+          ]
+        },
+        {
+          "name": "active_finalized_swap",
+          "state": "unknown",
+          "reasons": [
+            "activity_coverage_unknown"
+          ]
+        }
+      ],
+      "reasons": [
+        "event_time_or_finality_unknown"
+      ],
+      "episodes": [
+        {
+          "id": "lot0",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot1",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot2",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot3",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot4",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot5",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot6",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot7",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot8",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot9",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot10",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot11",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot12",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot13",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot14",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot15",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot16",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot17",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot18",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot19",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot20",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot21",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot22",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot23",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot24",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot25",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot26",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot27",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot28",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot29",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-20T00:33:55.773903Z",
+          "primary": true,
+          "status": "unknown",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": ""
+        }
+      ]
+    },
+    {
+      "wallet": "111111111111111111111111111111JM",
+      "study_id": "synthetic-c19-edges",
+      "policy_id": "synthetic-edges-v1",
+      "evidence_sha256": "b2e11e13f9b32987db77caa836ce5283268304016254547fbf45dca69677bb5e",
+      "capture_sha256": "7ea76f9c4417c827f6325450a5bbd6c87c41346f772723a3663906136c581f5f",
+      "status": "qualified",
+      "level": "meets_reconstructed_screen",
+      "synthetic": true,
+      "live_chain_authenticated": false,
+      "activation_eligible": false,
+      "paper_review_eligible": false,
+      "counts_complete": true,
+      "counts_scope": "complete_admitted_window",
+      "window_start": "2026-10-28T00:33:55.773903Z",
+      "cutoff": "2026-11-27T00:33:55.773903Z",
+      "active_start": "2026-11-20T00:33:55.773903Z",
+      "frozen_at": "2026-11-27T01:10:21.115288Z",
+      "captured_at": "2026-11-27T01:00:00Z",
+      "declared_coverage": {
+        "from": "2026-10-28T00:33:55.773903Z",
+        "to": "2026-11-27T00:33:55.773903Z",
+        "history": "complete",
+        "opening": "complete",
+        "closing": "complete",
+        "costs": "complete",
+        "semantics": "complete",
+        "universe": "memecoin",
+        "gaps": []
+      },
+      "review_reference": "synthetic-inside",
+      "started": "30",
+      "resolved": "30",
+      "open": "0",
+      "external_dispositions": "0",
+      "wins": "21",
+      "losses": "9",
+      "breakevens": "0",
+      "closed_rate": {
+        "numerator": "21",
+        "denominator": "30"
+      },
+      "wins_to_date": {
+        "numerator": "21",
+        "denominator": "30"
+      },
+      "period_net_realized_gross_basis_minus_current_expenses": {
+        "numerator": "33",
+        "denominator": "1"
+      },
+      "wallet_costs_lamports": "0",
+      "failed_attempts": "0",
+      "failed_costs_lamports": "0",
+      "locked_rent_lamports": "0",
+      "liquidation_value_lamports": "",
+      "duplicate_events": "0",
+      "criteria": [
+        {
+          "name": "admitted_complete_reconstruction",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "minimum_resolved",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "closed_rate",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "positive_period_net",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "active_finalized_swap",
+          "state": "pass",
+          "reasons": []
+        }
+      ],
+      "reasons": [],
+      "episodes": [
+        {
+          "id": "lot0",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot1",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot2",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot3",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot4",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot5",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot6",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot7",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot8",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot9",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot10",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot11",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot12",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot13",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot14",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot15",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot16",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot17",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot18",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot19",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot20",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot21",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot22",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot23",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot24",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot25",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot26",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot27",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot28",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot29",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-27T00:33:55.773902Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        }
+      ]
+    },
+    {
+      "wallet": "111111111111111111111111111111JN",
+      "study_id": "synthetic-c19-edges",
+      "policy_id": "synthetic-edges-v1",
+      "evidence_sha256": "769edf000806662348b1c4c1085e6b2ef9b4787ab64e3b9c475b764c25dc5371",
+      "capture_sha256": "7ea76f9c4417c827f6325450a5bbd6c87c41346f772723a3663906136c581f5f",
+      "status": "unknown",
+      "level": "offline_dataset_reconstruction",
+      "synthetic": true,
+      "live_chain_authenticated": false,
+      "activation_eligible": false,
+      "paper_review_eligible": false,
+      "counts_complete": false,
+      "counts_scope": "observed_records_only",
+      "window_start": "2026-10-28T00:33:55.773903Z",
+      "cutoff": "2026-11-27T00:33:55.773903Z",
+      "active_start": "2026-11-20T00:33:55.773903Z",
+      "frozen_at": "2026-11-27T01:10:21.115288Z",
+      "captured_at": "2026-11-27T01:00:00Z",
+      "declared_coverage": {
+        "from": "2026-10-28T00:33:55.773903Z",
+        "to": "2026-11-27T00:33:55.773903Z",
+        "history": "complete",
+        "opening": "complete",
+        "closing": "complete",
+        "costs": "complete",
+        "semantics": "complete",
+        "universe": "memecoin",
+        "gaps": []
+      },
+      "review_reference": "synthetic-at-cutoff",
+      "started": "30",
+      "resolved": "29",
+      "open": "0",
+      "external_dispositions": "0",
+      "wins": "20",
+      "losses": "9",
+      "breakevens": "0",
+      "closed_rate": {
+        "numerator": "",
+        "denominator": ""
+      },
+      "wins_to_date": {
+        "numerator": "",
+        "denominator": ""
+      },
+      "period_net_realized_gross_basis_minus_current_expenses": {
+        "numerator": "",
+        "denominator": ""
+      },
+      "wallet_costs_lamports": "",
+      "failed_attempts": "0",
+      "failed_costs_lamports": "",
+      "locked_rent_lamports": "0",
+      "liquidation_value_lamports": "",
+      "duplicate_events": "0",
+      "criteria": [
+        {
+          "name": "admitted_complete_reconstruction",
+          "state": "unknown",
+          "reasons": [
+            "event_time_or_finality_unknown"
+          ]
+        },
+        {
+          "name": "minimum_resolved",
+          "state": "unknown",
+          "reasons": [
+            "reconstruction_or_count_unknown"
+          ]
+        },
+        {
+          "name": "closed_rate",
+          "state": "unknown",
+          "reasons": [
+            "closed_outcome_signs_or_coverage_unknown"
+          ]
+        },
+        {
+          "name": "positive_period_net",
+          "state": "unknown",
+          "reasons": [
+            "period_economics_unknown"
+          ]
+        },
+        {
+          "name": "active_finalized_swap",
+          "state": "unknown",
+          "reasons": [
+            "activity_coverage_unknown"
+          ]
+        }
+      ],
+      "reasons": [
+        "event_time_or_finality_unknown"
+      ],
+      "episodes": [
+        {
+          "id": "lot0",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot1",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot2",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot3",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot4",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot5",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot6",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot7",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot8",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot9",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot10",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot11",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot12",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot13",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot14",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot15",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot16",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot17",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot18",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot19",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "2"
+        },
+        {
+          "id": "lot20",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot21",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot22",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot23",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot24",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot25",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot26",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot27",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot28",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-19T00:00:00Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        },
+        {
+          "id": "lot29",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-19T00:00:00Z",
+          "closed_at": "2026-11-27T00:33:55.773903Z",
+          "primary": true,
+          "status": "unknown",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": ""
+        }
+      ]
+    },
+    {
+      "wallet": "111111111111111111111111111111JP",
+      "study_id": "synthetic-c19-edges",
+      "policy_id": "synthetic-edges-v1",
+      "evidence_sha256": "1856a83908ba82be60874c2e4a8be4b6bdc6a7c46511d3e91406cd4cc0879ca0",
+      "capture_sha256": "7ea76f9c4417c827f6325450a5bbd6c87c41346f772723a3663906136c581f5f",
+      "status": "unqualified",
+      "level": "offline_dataset_reconstruction",
+      "synthetic": true,
+      "live_chain_authenticated": false,
+      "activation_eligible": false,
+      "paper_review_eligible": false,
+      "counts_complete": true,
+      "counts_scope": "complete_admitted_window",
+      "window_start": "2026-10-28T00:33:55.773903Z",
+      "cutoff": "2026-11-27T00:33:55.773903Z",
+      "active_start": "2026-11-20T00:33:55.773903Z",
+      "frozen_at": "2026-11-27T01:10:21.115288Z",
+      "captured_at": "2026-11-27T01:00:00Z",
+      "declared_coverage": {
+        "from": "2026-10-28T00:33:55.773903Z",
+        "to": "2026-11-27T00:33:55.773903Z",
+        "history": "complete",
+        "opening": "complete",
+        "closing": "complete",
+        "costs": "complete",
+        "semantics": "complete",
+        "universe": "memecoin",
+        "gaps": []
+      },
+      "review_reference": "synthetic-fifo",
+      "started": "1",
+      "resolved": "0",
+      "open": "1",
+      "external_dispositions": "0",
+      "wins": "0",
+      "losses": "0",
+      "breakevens": "0",
+      "closed_rate": {
+        "numerator": "",
+        "denominator": ""
+      },
+      "wins_to_date": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "period_net_realized_gross_basis_minus_current_expenses": {
+        "numerator": "10",
+        "denominator": "1"
+      },
+      "wallet_costs_lamports": "4",
+      "failed_attempts": "0",
+      "failed_costs_lamports": "0",
+      "locked_rent_lamports": "0",
+      "liquidation_value_lamports": "",
+      "duplicate_events": "0",
+      "criteria": [
+        {
+          "name": "admitted_complete_reconstruction",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "minimum_resolved",
+          "state": "fail",
+          "reasons": [
+            "below_minimum_resolved"
+          ]
+        },
+        {
+          "name": "closed_rate",
+          "state": "unknown",
+          "reasons": [
+            "zero_resolved_denominator"
+          ]
+        },
+        {
+          "name": "positive_period_net",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "active_finalized_swap",
+          "state": "pass",
+          "reasons": []
+        }
+      ],
+      "reasons": [],
+      "episodes": [
+        {
+          "id": "lot",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-20T00:33:55.773904Z",
+          "closed_at": "",
+          "primary": true,
+          "status": "open",
+          "raw_remaining": "1",
+          "gross_basis_remaining": {
+            "numerator": "20",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "40",
+            "denominator": "1"
+          },
+          "net_lamports": ""
+        }
+      ]
+    },
+    {
+      "wallet": "111111111111111111111111111111JQ",
+      "study_id": "synthetic-c19-edges",
+      "policy_id": "synthetic-edges-v1",
+      "evidence_sha256": "b0a3faca7217cdcac77d36df4bf5676be50be1fad981f0f8bd06fc415eba2c25",
+      "capture_sha256": "7ea76f9c4417c827f6325450a5bbd6c87c41346f772723a3663906136c581f5f",
+      "status": "unqualified",
+      "level": "offline_dataset_reconstruction",
+      "synthetic": true,
+      "live_chain_authenticated": false,
+      "activation_eligible": false,
+      "paper_review_eligible": false,
+      "counts_complete": true,
+      "counts_scope": "complete_admitted_window",
+      "window_start": "2026-10-28T00:33:55.773903Z",
+      "cutoff": "2026-11-27T00:33:55.773903Z",
+      "active_start": "2026-11-20T00:33:55.773903Z",
+      "frozen_at": "2026-11-27T01:10:21.115288Z",
+      "captured_at": "2026-11-27T01:00:00Z",
+      "declared_coverage": {
+        "from": "2026-10-28T00:33:55.773903Z",
+        "to": "2026-11-27T00:33:55.773903Z",
+        "history": "complete",
+        "opening": "complete",
+        "closing": "complete",
+        "costs": "complete",
+        "semantics": "complete",
+        "universe": "memecoin",
+        "gaps": []
+      },
+      "review_reference": "synthetic-fraction",
+      "started": "1",
+      "resolved": "0",
+      "open": "1",
+      "external_dispositions": "0",
+      "wins": "0",
+      "losses": "0",
+      "breakevens": "0",
+      "closed_rate": {
+        "numerator": "",
+        "denominator": ""
+      },
+      "wins_to_date": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "period_net_realized_gross_basis_minus_current_expenses": {
+        "numerator": "-2",
+        "denominator": "3"
+      },
+      "wallet_costs_lamports": "3",
+      "failed_attempts": "0",
+      "failed_costs_lamports": "0",
+      "locked_rent_lamports": "0",
+      "liquidation_value_lamports": "",
+      "duplicate_events": "0",
+      "criteria": [
+        {
+          "name": "admitted_complete_reconstruction",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "minimum_resolved",
+          "state": "fail",
+          "reasons": [
+            "below_minimum_resolved"
+          ]
+        },
+        {
+          "name": "closed_rate",
+          "state": "unknown",
+          "reasons": [
+            "zero_resolved_denominator"
+          ]
+        },
+        {
+          "name": "positive_period_net",
+          "state": "fail",
+          "reasons": [
+            "nonpositive_period_net"
+          ]
+        },
+        {
+          "name": "active_finalized_swap",
+          "state": "pass",
+          "reasons": []
+        }
+      ],
+      "reasons": [],
+      "episodes": [
+        {
+          "id": "lot",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-20T00:33:55.773904Z",
+          "closed_at": "",
+          "primary": true,
+          "status": "open",
+          "raw_remaining": "2",
+          "gross_basis_remaining": {
+            "numerator": "31",
+            "denominator": "3"
+          },
+          "disposed_gross_basis": {
+            "numerator": "20",
+            "denominator": "3"
+          },
+          "net_lamports": ""
+        }
+      ]
+    },
+    {
+      "wallet": "111111111111111111111111111111JR",
+      "study_id": "synthetic-c19-edges",
+      "policy_id": "synthetic-edges-v1",
+      "evidence_sha256": "89636404b0fb099949d8f1eb11414288486acbab89faad0007c11a514477721d",
+      "capture_sha256": "7ea76f9c4417c827f6325450a5bbd6c87c41346f772723a3663906136c581f5f",
+      "status": "unknown",
+      "level": "offline_dataset_reconstruction",
+      "synthetic": true,
+      "live_chain_authenticated": false,
+      "activation_eligible": false,
+      "paper_review_eligible": false,
+      "counts_complete": false,
+      "counts_scope": "observed_records_only",
+      "window_start": "2026-10-28T00:33:55.773903Z",
+      "cutoff": "2026-11-27T00:33:55.773903Z",
+      "active_start": "2026-11-20T00:33:55.773903Z",
+      "frozen_at": "2026-11-27T01:10:21.115288Z",
+      "captured_at": "2026-11-27T01:00:00Z",
+      "declared_coverage": {
+        "from": "2026-10-28T00:33:55.773903Z",
+        "to": "2026-11-27T00:33:55.773903Z",
+        "history": "complete",
+        "opening": "complete",
+        "closing": "complete",
+        "costs": "unknown",
+        "semantics": "complete",
+        "universe": "memecoin",
+        "gaps": []
+      },
+      "review_reference": "synthetic-fee-unknown",
+      "started": "1",
+      "resolved": "0",
+      "open": "0",
+      "external_dispositions": "0",
+      "wins": "0",
+      "losses": "0",
+      "breakevens": "0",
+      "closed_rate": {
+        "numerator": "",
+        "denominator": ""
+      },
+      "wins_to_date": {
+        "numerator": "",
+        "denominator": ""
+      },
+      "period_net_realized_gross_basis_minus_current_expenses": {
+        "numerator": "",
+        "denominator": ""
+      },
+      "wallet_costs_lamports": "",
+      "failed_attempts": "1",
+      "failed_costs_lamports": "",
+      "locked_rent_lamports": "0",
+      "liquidation_value_lamports": "",
+      "duplicate_events": "1",
+      "criteria": [
+        {
+          "name": "admitted_complete_reconstruction",
+          "state": "unknown",
+          "reasons": [
+            "incomplete_reconstruction",
+            "unknown_wallet_cost"
+          ]
+        },
+        {
+          "name": "minimum_resolved",
+          "state": "unknown",
+          "reasons": [
+            "reconstruction_or_count_unknown"
+          ]
+        },
+        {
+          "name": "closed_rate",
+          "state": "unknown",
+          "reasons": [
+            "closed_outcome_signs_or_coverage_unknown"
+          ]
+        },
+        {
+          "name": "positive_period_net",
+          "state": "unknown",
+          "reasons": [
+            "period_economics_unknown"
+          ]
+        },
+        {
+          "name": "active_finalized_swap",
+          "state": "unknown",
+          "reasons": [
+            "activity_coverage_unknown"
+          ]
+        }
+      ],
+      "reasons": [
+        "incomplete_reconstruction",
+        "unknown_wallet_cost"
+      ],
+      "episodes": [
+        {
+          "id": "lot",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-20T00:33:55.773903Z",
+          "closed_at": "2026-11-20T00:33:55.773903Z",
+          "primary": true,
+          "status": "unknown",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": ""
+        }
+      ]
+    }
+  ]
+}

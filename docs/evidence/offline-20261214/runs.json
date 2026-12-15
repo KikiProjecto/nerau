@@ -1,0 +1,727 @@
+{
+  "base_commit": "be4582d3589692989b5e17496e05db65007d41fb",
+  "host_checkout": "/home/kiki/Developments/nerau",
+  "isolated_cwd": "/src",
+  "toolchain": "go version go1.27.5-X:nodwarf5 linux/amd64",
+  "binary_sha256": {
+    "nerau": "4f3762cb25f9911ffb240eb718713ab18cb1170eb6f53ef074efa3bb84c3b994",
+    "nerau-paper": "802f6b2e3ceffbbdffd3759e0fe8915c869667838294a489ded4ab00680e94b7"
+  },
+  "final_source_manifest_sha256": "68844d43c9e8466cb812358ffdacbceb1eabc705ab7eb1e97dee5fac9e7af5cb",
+  "runs": [
+    {
+      "id": "toolchain",
+      "start_utc": "2026-12-14T10:40:05.130936934Z",
+      "end_utc": "2026-12-14T10:40:05.285818649Z",
+      "exit": 0,
+      "source_manifest_sha256": "fdeaca58e1de0255ae6daaa11a2de5a8179ea5cada8af5622f86b82e8f7047e5",
+      "command": [
+        "/usr/bin/go",
+        "version"
+      ],
+      "stdout_sha256": "7c87529db9e4157eb70c22ca75231ad12ebb2f87484be9b249a3289e65311265",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "admission-first",
+      "start_utc": "2026-12-14T10:40:05.481483380Z",
+      "end_utc": "2026-12-14T10:43:24.595898643Z",
+      "exit": 0,
+      "source_manifest_sha256": "fdeaca58e1de0255ae6daaa11a2de5a8179ea5cada8af5622f86b82e8f7047e5",
+      "command": [
+        "/usr/bin/go",
+        "test",
+        "-mod=readonly",
+        "-buildvcs=false",
+        "-vet=off",
+        "-json",
+        "-count=1",
+        "-timeout=60s",
+        "./internal/pipeline",
+        "-run",
+        "^(TestBuyRechecksRiskAfterQuote|TestExitCanFinishDuringBuyQuoteAndInvalidatesAdmission|TestSellReceiptMustMatchExactExecutionModeAndQuantity)$"
+      ],
+      "stdout_sha256": "3f488a837d554da0ddeb2c224ed1fa95ab05c7a86d6cdc45d05768ee6459ce9e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "packages": {
+        "nerau/internal/pipeline": {
+          "run": 12,
+          "pass": 12,
+          "fail": 0,
+          "skip": 0,
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "id": "interleavings-red",
+      "start_utc": "2026-12-14T11:10:26.583112588Z",
+      "end_utc": "2026-12-14T11:10:34.067645330Z",
+      "exit": 1,
+      "source_manifest_sha256": "8f753d73ae32c54e91e1ef9c7ed474a02e5853d76764bc053f2584342d9c93a5",
+      "command": [
+        "/usr/bin/go",
+        "test",
+        "-mod=readonly",
+        "-buildvcs=false",
+        "-vet=off",
+        "-json",
+        "-count=1",
+        "-timeout=60s",
+        "./internal/pipeline",
+        "-run",
+        "^(TestBuyRejectsChangesDuringFinalRiskRead|TestExpiredExitMarkWaitsForFreshEvidence|TestPendingExitEscalatesReconciliationOnce|TestPriceOutageKeepsSecurityExitPendingUntilMeasuredRecovery)$"
+      ],
+      "stdout_sha256": "92b03d91e2ed899fe2b0cb30edfbffe9172a4e29580e5ff9afa1b50cf584e117",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "packages": {
+        "nerau/internal/pipeline": {
+          "run": 13,
+          "pass": 1,
+          "fail": 12,
+          "skip": 0,
+          "result": "fail"
+        }
+      }
+    },
+    {
+      "id": "interleavings-fixed",
+      "start_utc": "2026-12-14T12:12:50.172871265Z",
+      "end_utc": "2026-12-14T12:13:03.604945734Z",
+      "exit": 0,
+      "source_manifest_sha256": "876837007946b8dcadba013caf6619ea4f52f49033a4554a47493eb84ab8a1f2",
+      "command": [
+        "/usr/bin/go",
+        "test",
+        "-mod=readonly",
+        "-buildvcs=false",
+        "-vet=off",
+        "-json",
+        "-count=1",
+        "-timeout=60s",
+        "./internal/pipeline",
+        "-run",
+        "^(TestBuyRejectsChangesDuringFinalRiskRead|TestExpiredExitMarkWaitsForFreshEvidence|TestPendingExitEscalatesReconciliationOnce|TestPriceOutageKeepsSecurityExitPendingUntilMeasuredRecovery|TestBuyRechecksRiskAfterQuote|TestExitCanFinishDuringBuyQuoteAndInvalidatesAdmission|TestBuyEvidenceRecheckedBeforeAndAfterQuote|TestSellReceiptMustMatchExactExecutionModeAndQuantity|TestExitWarningDoesNotInheritAnotherTokensHold)$"
+      ],
+      "stdout_sha256": "7ade91a0565ce5667e0b6b5a6e061658840f0fdadb908af57e235967cf7fc52a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "packages": {
+        "nerau/internal/pipeline": {
+          "run": 49,
+          "pass": 49,
+          "fail": 0,
+          "skip": 0,
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "id": "notification-red",
+      "start_utc": "2026-12-14T12:51:44.933477214Z",
+      "end_utc": "2026-12-14T12:51:55.850634313Z",
+      "exit": 1,
+      "source_manifest_sha256": "0c021752b41c98781125de7563ab937a464041273d0272035ec8600451928763",
+      "command": [
+        "/usr/bin/go",
+        "test",
+        "-mod=readonly",
+        "-buildvcs=false",
+        "-vet=off",
+        "-json",
+        "-count=1",
+        "-timeout=60s",
+        "./internal/telegram",
+        "-run",
+        "^(TestUnfilledWarningDoesNotClaimAccountingFailure|TestErrorNotificationNeverLooksLikeSuccessfulPnL)$"
+      ],
+      "stdout_sha256": "b5b16e53f9220ad94fc7b5c70a7115b3d6b99ec1ebb3b1da3ae9f767b8299570",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "packages": {
+        "nerau/internal/telegram": {
+          "run": 2,
+          "pass": 1,
+          "fail": 1,
+          "skip": 0,
+          "result": "fail"
+        }
+      }
+    },
+    {
+      "id": "notification-fixed",
+      "start_utc": "2026-12-14T13:07:02.606647002Z",
+      "end_utc": "2026-12-14T13:07:28.173463195Z",
+      "exit": 0,
+      "source_manifest_sha256": "0b6356e000e06e1da4437583094e7cc18bab7c90515bd7f43d4a88a50f9bd201",
+      "command": [
+        "/usr/bin/go",
+        "test",
+        "-mod=readonly",
+        "-buildvcs=false",
+        "-vet=off",
+        "-json",
+        "-count=1",
+        "-timeout=60s",
+        "./internal/telegram",
+        "./internal/pipeline",
+        "-run",
+        "^(TestUnfilledWarningDoesNotClaimAccountingFailure|TestErrorNotificationNeverLooksLikeSuccessfulPnL|TestReconciliationCanBeRequiredWithoutAReceipt|TestPendingExitEscalatesReconciliationOnce|TestOrdinaryEmergencySellFailureKeepsHoldingBlocked|TestUncertainFlattenRequiresReviewBeforeAnyRetry|TestBuyAlertFollowsOutcomeWithoutProviderText|TestBuyLedgerFailureBlocksEveryNewBuyAndKeepsMonitoredExit|TestSellAccountingFailureClosesOnceAlertsAndBlocksNewBuys)$"
+      ],
+      "stdout_sha256": "ab2dd04ef45df8d207302ed511b5e4bb4c35222382c25047cb3d577d63b89256",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "packages": {
+        "nerau/internal/pipeline": {
+          "run": 12,
+          "pass": 12,
+          "fail": 0,
+          "skip": 0,
+          "result": "pass"
+        },
+        "nerau/internal/telegram": {
+          "run": 3,
+          "pass": 3,
+          "fail": 0,
+          "skip": 0,
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "id": "monitor-red",
+      "start_utc": "2026-12-14T13:23:22.285918055Z",
+      "end_utc": "2026-12-14T13:23:31.358260240Z",
+      "exit": 1,
+      "source_manifest_sha256": "7f26c03ff2467dccade2e54e833b30226af6289ecde0bc39d338124af4bb142c",
+      "command": [
+        "/usr/bin/go",
+        "test",
+        "-mod=readonly",
+        "-buildvcs=false",
+        "-vet=off",
+        "-json",
+        "-count=1",
+        "-timeout=60s",
+        "./internal/pipeline",
+        "-run",
+        "^(TestExitSlowDependencyDoesNotStarveOtherPosition|TestPausedBuysKeepOtherExitsProgressing)$"
+      ],
+      "stdout_sha256": "1bd34489110c3b7d9e237e35b18ffed746cabecfe96824db39b749f2d91d121f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "packages": {
+        "nerau/internal/pipeline": {
+          "run": 6,
+          "pass": 0,
+          "fail": 6,
+          "skip": 0,
+          "result": "fail"
+        }
+      }
+    },
+    {
+      "id": "monitor-fixed",
+      "start_utc": "2026-12-14T13:29:44.644002899Z",
+      "end_utc": "2026-12-14T13:29:47.192712255Z",
+      "exit": 0,
+      "source_manifest_sha256": "f6ef959dbd2b1d4409476bf5f7bb6ecc91071028bade728a0f7f59a7d25cfc9e",
+      "command": [
+        "/usr/bin/go",
+        "test",
+        "-mod=readonly",
+        "-buildvcs=false",
+        "-vet=off",
+        "-json",
+        "-count=1",
+        "-timeout=60s",
+        "./internal/pipeline",
+        "-run",
+        "^(TestExitSlowDependencyDoesNotStarveOtherPosition|TestPausedBuysKeepOtherExitsProgressing|TestPendingExitEscalatesReconciliationOnce|TestExpiredExitMarkWaitsForFreshEvidence|TestPriceOutageKeepsSecurityExitPendingUntilMeasuredRecovery|TestUnknownLegacyBasisAlertsOnceAndKeepsSecurityMonitor|TestExitCanFinishDuringBuyQuoteAndInvalidatesAdmission|TestBuyRejectsChangesDuringFinalRiskRead|TestUnknownSellOutcomeStopsRetriesAndNewBuysButKeepsOtherExits|TestFilledSellIsNotRepeatedAfterLedgerFailure)$"
+      ],
+      "stdout_sha256": "ee099557e82ac6938648412cd6be990125b6d14dea8c61614a81e814c3daff5c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "packages": {
+        "nerau/internal/pipeline": {
+          "run": 23,
+          "pass": 23,
+          "fail": 0,
+          "skip": 0,
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "id": "exit-ownership",
+      "start_utc": "2026-12-14T13:33:33.112830927Z",
+      "end_utc": "2026-12-14T13:33:35.522160246Z",
+      "exit": 0,
+      "source_manifest_sha256": "10b693aef20314fdb0b47ddb5626797a9ec710ba60a796facaecb330f4f9c3e9",
+      "command": [
+        "/usr/bin/go",
+        "test",
+        "-mod=readonly",
+        "-buildvcs=false",
+        "-vet=off",
+        "-json",
+        "-count=1",
+        "-timeout=60s",
+        "./internal/pipeline",
+        "-run",
+        "^TestExitQuoteGuardsAdmissionAndSamePosition$"
+      ],
+      "stdout_sha256": "28d3e62d55d2d0d4d1c388e845bc4c7ad9af695990acc8255372b00ac9422190",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "packages": {
+        "nerau/internal/pipeline": {
+          "run": 1,
+          "pass": 1,
+          "fail": 0,
+          "skip": 0,
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "id": "lifecycle-trace",
+      "start_utc": "2026-12-14T13:44:15.539996770Z",
+      "end_utc": "2026-12-14T13:44:32.538687513Z",
+      "exit": 0,
+      "source_manifest_sha256": "9225812fe11f0c01906c2030ea373faa62c7dd03fb9da81e2f4f8edddab2f610",
+      "command": [
+        "/usr/bin/go",
+        "test",
+        "-mod=readonly",
+        "-buildvcs=false",
+        "-vet=off",
+        "-json",
+        "-count=1",
+        "-timeout=60s",
+        "./internal/pipeline",
+        "./internal/telegram",
+        "./cmd/nerau",
+        "-run",
+        "^(TestSocketlessHarnessApprovedSyntheticLifecycle|TestSocketlessHarnessRefusalHasZeroSideEffects|TestMetricsNeverReportUnaccountedAsFinalized|TestOperatorUnknownAndHoldRemainVisible|TestPauseResumeDoesNotClearRecoveryHolds|TestSelfTestIsSocketlessAndExercisesBuyAndExit)$"
+      ],
+      "stdout_sha256": "92fdef95048d21cd3de8cd4460104fd388b78e9549db4723002dea4a46e86ee7",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "packages": {
+        "nerau/cmd/nerau": {
+          "run": 1,
+          "pass": 1,
+          "fail": 0,
+          "skip": 0,
+          "result": "pass"
+        },
+        "nerau/internal/pipeline": {
+          "run": 6,
+          "pass": 6,
+          "fail": 0,
+          "skip": 0,
+          "result": "pass"
+        },
+        "nerau/internal/telegram": {
+          "run": 3,
+          "pass": 3,
+          "fail": 0,
+          "skip": 0,
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "id": "flatten-red",
+      "start_utc": "2026-12-14T14:12:45.636863844Z",
+      "end_utc": "2026-12-14T14:12:51.719917733Z",
+      "exit": 1,
+      "source_manifest_sha256": "26936406ef22cb0223fc5cb345fc17901c3ba5e9666d7a9312feeb0cafeb0628",
+      "command": [
+        "/usr/bin/go",
+        "test",
+        "-mod=readonly",
+        "-buildvcs=false",
+        "-vet=off",
+        "-json",
+        "-count=1",
+        "-timeout=60s",
+        "./internal/pipeline",
+        "-run",
+        "^(TestFlatten.*|TestOrdinaryEmergencySellFailureKeepsHoldingBlocked|TestUncertainFlattenRequiresReviewBeforeAnyRetry)$"
+      ],
+      "stdout_sha256": "665976c121e2ca17c8d7b7bb9655ee54ec124783926bdbca38689c5c01bb8de0",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "packages": {
+        "nerau/internal/pipeline": {
+          "run": 9,
+          "pass": 3,
+          "fail": 6,
+          "skip": 0,
+          "result": "fail"
+        }
+      }
+    },
+    {
+      "id": "flatten-fixed",
+      "start_utc": "2026-12-14T14:15:36.535420314Z",
+      "end_utc": "2026-12-14T14:15:41.208663463Z",
+      "exit": 0,
+      "source_manifest_sha256": "ea5c1eaa3739d4cd0edacd333bcc61b95d89583a5093c5bcb2c13eef1e9306b7",
+      "command": [
+        "/usr/bin/go",
+        "test",
+        "-mod=readonly",
+        "-buildvcs=false",
+        "-vet=off",
+        "-json",
+        "-count=1",
+        "-timeout=60s",
+        "./internal/pipeline",
+        "-run",
+        "^(TestFlatten.*|TestOrdinaryEmergencySellFailureKeepsHoldingBlocked|TestUncertainFlattenRequiresReviewBeforeAnyRetry)$"
+      ],
+      "stdout_sha256": "8c8144563781a932cfe0b5db3c3ac6db2c67a33cc4f11ed881d3bd4f8993c2ea",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "packages": {
+        "nerau/internal/pipeline": {
+          "run": 9,
+          "pass": 9,
+          "fail": 0,
+          "skip": 0,
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "id": "operator-ledger",
+      "start_utc": "2026-12-14T14:29:56.680497160Z",
+      "end_utc": "2026-12-14T14:30:14.293344400Z",
+      "exit": 0,
+      "source_manifest_sha256": "58ef6cd30136978373ec0801c38c83d417b83d0a8de0a37ccb5844d0da07e5d4",
+      "command": [
+        "/usr/bin/go",
+        "test",
+        "-mod=readonly",
+        "-buildvcs=false",
+        "-vet=off",
+        "-json",
+        "-count=1",
+        "-timeout=60s",
+        "./internal/pipeline",
+        "./internal/telegram",
+        "./cmd/nerau",
+        "-run",
+        "^(TestSimulationCommandsUseOnlyMemoryLedger|TestSimulatedPortfolio.*|TestOperatorUnknownAndHoldRemainVisible|TestNotificationDeadlineLeavesRiskContextActive|TestBuyRechecksRiskAfterQuote|TestUnrepresentableSellLossCannotBeRecordedOrRetried|TestFlatten.*|TestExitSlowDependencyDoesNotStarveOtherPosition|TestSelfTestIsSocketlessAndExercisesBuyAndExit)$"
+      ],
+      "stdout_sha256": "19f4b5849b03a9ffc8e648eb8c324c8715f84ad9951ca273497e31b3e93ca059",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "packages": {
+        "nerau/cmd/nerau": {
+          "run": 1,
+          "pass": 1,
+          "fail": 0,
+          "skip": 0,
+          "result": "pass"
+        },
+        "nerau/internal/pipeline": {
+          "run": 36,
+          "pass": 36,
+          "fail": 0,
+          "skip": 0,
+          "result": "pass"
+        },
+        "nerau/internal/telegram": {
+          "run": 7,
+          "pass": 7,
+          "fail": 0,
+          "skip": 0,
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "id": "final-simulation",
+      "start_utc": "2026-12-14T14:36:13.578996720Z",
+      "end_utc": "2026-12-14T14:36:20.989779040Z",
+      "exit": 0,
+      "source_manifest_sha256": "68844d43c9e8466cb812358ffdacbceb1eabc705ab7eb1e97dee5fac9e7af5cb",
+      "command": [
+        "/usr/bin/go",
+        "test",
+        "-mod=readonly",
+        "-buildvcs=false",
+        "-vet=off",
+        "-json",
+        "-count=1",
+        "-timeout=60s",
+        "./internal/exec",
+        "-run",
+        "^TestSimulatedRoundTripUsesEachSOLUSDObservation$"
+      ],
+      "stdout_sha256": "4536f8972dd38407093a6378c40a02c713808b817a8a8f6dd52ea523f33b76ae",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "packages": {
+        "nerau/internal/exec": {
+          "run": 3,
+          "pass": 3,
+          "fail": 0,
+          "skip": 0,
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "id": "final-packages",
+      "start_utc": "2026-12-14T14:36:13.619993453Z",
+      "end_utc": "2026-12-14T14:36:25.939105061Z",
+      "exit": 0,
+      "source_manifest_sha256": "68844d43c9e8466cb812358ffdacbceb1eabc705ab7eb1e97dee5fac9e7af5cb",
+      "command": [
+        "/usr/bin/go",
+        "test",
+        "-mod=readonly",
+        "-buildvcs=false",
+        "-vet=off",
+        "-json",
+        "-count=1",
+        "-timeout=60s",
+        "./internal/pipeline",
+        "./internal/engine",
+        "./internal/config",
+        "./internal/telegram",
+        "./cmd/nerau"
+      ],
+      "stdout_sha256": "bb4317e9e7e4d6c424301b46b1feb8fdfb759c3ce72f3464ba3cb557be3410e8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "packages": {
+        "nerau/cmd/nerau": {
+          "run": 48,
+          "pass": 48,
+          "fail": 0,
+          "skip": 0,
+          "result": "pass"
+        },
+        "nerau/internal/config": {
+          "run": 27,
+          "pass": 27,
+          "fail": 0,
+          "skip": 0,
+          "result": "pass"
+        },
+        "nerau/internal/engine": {
+          "run": 41,
+          "pass": 41,
+          "fail": 0,
+          "skip": 0,
+          "result": "pass"
+        },
+        "nerau/internal/pipeline": {
+          "run": 233,
+          "pass": 233,
+          "fail": 0,
+          "skip": 0,
+          "result": "pass"
+        },
+        "nerau/internal/telegram": {
+          "run": 156,
+          "pass": 156,
+          "fail": 0,
+          "skip": 0,
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "id": "final-race",
+      "start_utc": "2026-12-14T14:36:13.652205259Z",
+      "end_utc": "2026-12-14T14:39:36.494632073Z",
+      "exit": 0,
+      "source_manifest_sha256": "68844d43c9e8466cb812358ffdacbceb1eabc705ab7eb1e97dee5fac9e7af5cb",
+      "command": [
+        "/usr/bin/go",
+        "test",
+        "-race",
+        "-mod=readonly",
+        "-buildvcs=false",
+        "-vet=off",
+        "-json",
+        "-count=1",
+        "-timeout=90s",
+        "./internal/pipeline",
+        "./internal/telegram",
+        "./cmd/nerau",
+        "./internal/engine"
+      ],
+      "stdout_sha256": "1633167673bfd45d00719979a9656125341ccc1d1bbca14876daf556b500b929",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "packages": {
+        "nerau/cmd/nerau": {
+          "run": 48,
+          "pass": 48,
+          "fail": 0,
+          "skip": 0,
+          "result": "pass"
+        },
+        "nerau/internal/engine": {
+          "run": 41,
+          "pass": 41,
+          "fail": 0,
+          "skip": 0,
+          "result": "pass"
+        },
+        "nerau/internal/pipeline": {
+          "run": 233,
+          "pass": 233,
+          "fail": 0,
+          "skip": 0,
+          "result": "pass"
+        },
+        "nerau/internal/telegram": {
+          "run": 156,
+          "pass": 156,
+          "fail": 0,
+          "skip": 0,
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "id": "final-parsers",
+      "start_utc": "2026-12-14T14:36:13.915709903Z",
+      "end_utc": "2026-12-14T14:36:20.545341283Z",
+      "exit": 0,
+      "source_manifest_sha256": "68844d43c9e8466cb812358ffdacbceb1eabc705ab7eb1e97dee5fac9e7af5cb",
+      "command": [
+        "/usr/bin/go",
+        "test",
+        "-mod=readonly",
+        "-buildvcs=false",
+        "-vet=off",
+        "-json",
+        "-count=1",
+        "-timeout=60s",
+        "./internal/ai",
+        "./internal/source",
+        "-run",
+        "^(TestAdvisorRejects.*|TestAdvisorDisabledAndNoPaidFallbackHost|TestJSONBody.*)$"
+      ],
+      "stdout_sha256": "3e60f27bfb125fd300d7c33170620b79a8558f7b58845107f6bb976574f92f0a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "packages": {
+        "nerau/internal/ai": {
+          "run": 9,
+          "pass": 9,
+          "fail": 0,
+          "skip": 0,
+          "result": "pass"
+        },
+        "nerau/internal/source": {
+          "run": 8,
+          "pass": 8,
+          "fail": 0,
+          "skip": 0,
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "id": "final-pricing",
+      "start_utc": "2026-12-14T14:36:21.040222105Z",
+      "end_utc": "2026-12-14T14:36:24.017695684Z",
+      "exit": 0,
+      "source_manifest_sha256": "68844d43c9e8466cb812358ffdacbceb1eabc705ab7eb1e97dee5fac9e7af5cb",
+      "command": [
+        "/usr/bin/go",
+        "test",
+        "-mod=readonly",
+        "-buildvcs=false",
+        "-vet=off",
+        "-json",
+        "-count=1",
+        "-timeout=60s",
+        "./internal/model",
+        "-run",
+        "^(TestNativePriceRejectsMissingMalformedAndStale|TestFillUSDConversionPreservesUnitsAndObservation|TestNegativeAndZeroSellProceedsAreKnownLosses|TestAccountingRejectsInconsistentOrUnrepresentableValues|TestLegacyPriceBasisIsNotReinterpreted|TestFalseAndZeroStayDistinctFromUnknown|TestPercentRejectsUnknownOutOfRangeAndNonfinite)$"
+      ],
+      "stdout_sha256": "68ab46e7cf9417f747d0eb997bbe6295a25cb44a9f347373a632eead71f55dc2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "packages": {
+        "nerau/internal/model": {
+          "run": 15,
+          "pass": 15,
+          "fail": 0,
+          "skip": 0,
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "id": "final-vet",
+      "start_utc": "2026-12-14T14:38:26.920392291Z",
+      "end_utc": "2026-12-14T14:38:54.897519484Z",
+      "exit": 0,
+      "source_manifest_sha256": "68844d43c9e8466cb812358ffdacbceb1eabc705ab7eb1e97dee5fac9e7af5cb",
+      "command": [
+        "/usr/bin/go",
+        "vet",
+        "-mod=readonly",
+        "-buildvcs=false",
+        "./internal/model",
+        "./internal/config",
+        "./internal/engine",
+        "./internal/pipeline",
+        "./internal/telegram",
+        "./cmd/nerau",
+        "./internal/exec",
+        "./internal/ai",
+        "./internal/source"
+      ],
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "final-build",
+      "start_utc": "2026-12-14T14:38:27.069459999Z",
+      "end_utc": "2026-12-14T14:38:39.410138825Z",
+      "exit": 0,
+      "source_manifest_sha256": "68844d43c9e8466cb812358ffdacbceb1eabc705ab7eb1e97dee5fac9e7af5cb",
+      "command": [
+        "/usr/bin/go",
+        "build",
+        "-mod=readonly",
+        "-buildvcs=false",
+        "-o",
+        "/scratch/output/nerau",
+        "./cmd/nerau"
+      ],
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "final-paper-build",
+      "start_utc": "2026-12-14T14:38:27.122872564Z",
+      "end_utc": "2026-12-14T14:38:31.829228508Z",
+      "exit": 0,
+      "source_manifest_sha256": "68844d43c9e8466cb812358ffdacbceb1eabc705ab7eb1e97dee5fac9e7af5cb",
+      "command": [
+        "/usr/bin/go",
+        "build",
+        "-mod=readonly",
+        "-buildvcs=false",
+        "-o",
+        "/scratch/output/nerau-paper",
+        "./cmd/nerau-paper"
+      ],
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "final-self-test",
+      "start_utc": "2026-12-14T14:38:40.463145155Z",
+      "end_utc": "2026-12-14T14:38:41.865240880Z",
+      "exit": 0,
+      "source_manifest_sha256": "68844d43c9e8466cb812358ffdacbceb1eabc705ab7eb1e97dee5fac9e7af5cb",
+      "command": [
+        "/scratch/output/nerau",
+        "self-test"
+      ],
+      "stdout_sha256": "ab5943d44c57f2f7cc3958b0adbbc44fa3950a73c6d2751442705231afb262d1",
+      "stderr_sha256": "bb10eca546878e9278eee0517d91cb096f7cfa7f3dee29760b9cc78f115924ab"
+    }
+  ]
+}

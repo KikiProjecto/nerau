@@ -1,0 +1,9 @@
+{
+  "scope": "integrated-scope.json",
+  "run": "integrated-race",
+  "start_utc": "2026-12-14T23:26:05.994511+00:00",
+  "end_utc": "2026-12-14T23:27:35.168964+00:00",
+  "exit": 0,
+  "stdout_sha256": "210b40562fc561ba29187e19cd90df182ccfe82f8e3ee0aac0968df6634acf12",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

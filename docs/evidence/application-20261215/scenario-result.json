@@ -1,0 +1,8 @@
+{
+  "start_utc": "2026-12-15T00:20:22.071800+00:00",
+  "end_utc": "2026-12-15T00:20:23.615443+00:00",
+  "exit": 0,
+  "stdout_sha256": "ab5943d44c57f2f7cc3958b0adbbc44fa3950a73c6d2751442705231afb262d1",
+  "stderr_sha256": "799b94da5e1791cb51e4fc48053c4643ca88a932e047ab1efe0bcd5f66a18ad5",
+  "binary_sha256": "f2bc33f08aa446327eebab94712c30445aff19261c2c0a52344ab5060de4ecb4"
+}

@@ -1,0 +1,3149 @@
+{
+  "scope": "Planning index only. Original statuses. No acceptance changes or execution authority.",
+  "as_of": "2026-12-15",
+  "inputs_sha256": {
+    "acceptance-ledger-r2.json": "5cdebcd6a43f4b29d102d9beabc2f35b36f88bc65049b27fb42e86deb2a2017a",
+    "acceptance-ledger-r2-g01-joined-20261129.json": "28b1f43e54756e33431ac01c1a2a4991a2c30b72d5a90ed0f543ee0621c85b02",
+    "technical-completion-plan-20261129.md": "fade73f88617d4fa004bb4cded885ab7bd514ba46d9cef3c2d7d23608dd2e025"
+  },
+  "ordered_row_keys_sha256": "c1b915b8b59a0271aac037ae729bfb26f1b57938a3bc80c3a4eb2844c6f818c2",
+  "complete_rows_sha256": "dce356d9bf9876085da9eb79e0805c111aa10501a12e8e4cb21e9152a9555fb7",
+  "canonicalization": "SHA-256 of UTF-8 JSON with sorted object keys, no whitespace between tokens, non-ASCII unescaped, original array order. row_sha256 covers the complete source row.",
+  "rows": [
+    {
+      "ordinal": 1,
+      "row_key": "stages:F1-A",
+      "status": "REVIEWED_TESTED_PROPOSAL_UNAPPLIED",
+      "row_sha256": "c674fafcc57b7bcbf2270546a727352dd829d46b9fb5c37dd5013661ec4179b6",
+      "work_packages": [
+        "WP00",
+        "WP06"
+      ]
+    },
+    {
+      "ordinal": 2,
+      "row_key": "stages:F1-B",
+      "status": "OPEN_BLOCKING_FULL_F1_CLOSURE",
+      "row_sha256": "ae1ec64b99705f39599aeabce712cca3ec8f414daf0b55d293b913c65fa75237",
+      "work_packages": [
+        "WP06",
+        "WP07",
+        "WP08",
+        "WP09"
+      ]
+    },
+    {
+      "ordinal": 3,
+      "row_key": "stages:F2",
+      "status": "OPEN_SEPARATE_SCOPE",
+      "row_sha256": "b7cd233bb40c71ebe160bded3c3b0ad5616b2af63049cbeec04c270a8864d8d9",
+      "work_packages": [
+        "WP06",
+        "WP07",
+        "WP08"
+      ]
+    },
+    {
+      "ordinal": 4,
+      "row_key": "stages:S0_OBSERVE_HOLD",
+      "status": "DONE_SCOPED_OFFLINE_FIXTURE_AND_ACTUAL_REFUSAL_ONLY",
+      "row_sha256": "f2dea66e27e92e23effc5fafb2410ecfe4905d8bbdf140a00a61948d1ea71f43",
+      "work_packages": [
+        "WP11"
+      ]
+    },
+    {
+      "ordinal": 5,
+      "row_key": "stages:S1_CONTRACTS",
+      "status": "OPEN",
+      "row_sha256": "6020bb527eedeb3533c2488ba4f3d23aab5b0545e144415f3acb44631a45dfae",
+      "work_packages": [
+        "WP04",
+        "WP05"
+      ]
+    },
+    {
+      "ordinal": 6,
+      "row_key": "stages:S2_ONE_SOURCE",
+      "status": "OPEN_AUTHENTICATED_PROFILE_AND_ALLOWED_ACCESS",
+      "row_sha256": "b2fc9d71f168b4d32d6055c6a3f58a72b4fc8933a0a25bed3dfa3e77685a4aa5",
+      "work_packages": [
+        "WP03",
+        "WP11"
+      ]
+    },
+    {
+      "ordinal": 7,
+      "row_key": "stages:S3_PAPER_ENTRY_EXIT",
+      "status": "ISOLATED_SYNTHETIC_ROUNDTRIP_EXECUTED",
+      "row_sha256": "8463351dec3d07766c7c48308d55e7d6ec0481bb4cee1c4974ae2535f3b7eaf7",
+      "work_packages": [
+        "WP11"
+      ]
+    },
+    {
+      "ordinal": 8,
+      "row_key": "stages:S4_DURABLE_PAPER_JOURNAL",
+      "status": "DONE_V1_LINUX_AUTH_SCHEMA_UNACCEPTED",
+      "row_sha256": "fb239e1cf5a7176cdbcd59c6b92f991145361750723a34947d068741ac7480f3",
+      "work_packages": [
+        "WP11"
+      ]
+    },
+    {
+      "ordinal": 9,
+      "row_key": "stages:S5_RECOVERY_OBSERVABILITY",
+      "status": "DONE_SOFTWARE_RECOVERY_WITH_OPEN_LIMITS",
+      "row_sha256": "97afe34163fd4318d076464df71e18d6c9e1ac0a0c3afab6c1a46954e97031e5",
+      "work_packages": [
+        "WP11",
+        "WP12",
+        "WP13"
+      ]
+    },
+    {
+      "ordinal": 10,
+      "row_key": "stages:S6_SEMANTIC_GRAPH",
+      "status": "OPEN_16_OF_29_COMPONENTS_0_OF_78_ACCEPTED",
+      "row_sha256": "412b8fdf8904f0f54c9ad8e96ba7901a22b5061b62e67e4b1987f72a74310ba8",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP06",
+        "WP07",
+        "WP08"
+      ]
+    },
+    {
+      "ordinal": 11,
+      "row_key": "stages:S7_PERSISTENCE_DB_RUNTIME",
+      "status": "OPEN_SEPARATELY_GATED",
+      "row_sha256": "e05007f4f3c336cabc78da636f06f366e54cabd70de487db00ff057e203f6a7b",
+      "work_packages": [
+        "WP07",
+        "WP10"
+      ]
+    },
+    {
+      "ordinal": 12,
+      "row_key": "stages:S8_FIRST_PAPER_PROTOTYPE_ACCEPTANCE",
+      "status": "OPEN_NO_SUCCESSFUL_ACTUAL_DATA_INTEGRATION",
+      "row_sha256": "6f748286d629adb607f17d6b3b63727a8468845afad912ea6ec93dc4358359c9",
+      "work_packages": [
+        "WP10",
+        "WP11",
+        "WP14"
+      ]
+    },
+    {
+      "ordinal": 13,
+      "row_key": "stages:P_ALL25",
+      "status": "DOC_INTEGRATION_ONLY_ALL_INACTIVE",
+      "row_sha256": "146e4d787e1a34d4d795b5a25781d15a9f74994eef19f1f16804e1ab8b74b8d6",
+      "work_packages": [
+        "WP00",
+        "WP03"
+      ]
+    },
+    {
+      "ordinal": 14,
+      "row_key": "stages:L_LEARNING",
+      "status": "PLANNED_NO_DATA_OR_PERFORMANCE",
+      "row_sha256": "a4de1022719ec7db740c122a934fa22cf659e334bd32095c8cc351d31e1baff1",
+      "work_packages": [
+        "WP11"
+      ]
+    },
+    {
+      "ordinal": 15,
+      "row_key": "stages:A_AUDIT_JOIN",
+      "status": "OPEN",
+      "row_sha256": "106de2e86961884ee3b8727610225d99c5da3a1a201d71105b92ce040b7f22e4",
+      "work_packages": [
+        "WP05",
+        "WP14"
+      ]
+    },
+    {
+      "ordinal": 16,
+      "row_key": "stages:M_ethereum",
+      "status": "RESEARCH_ONLY_UNQUALIFIED_FOR_OPERATION",
+      "row_sha256": "750714255305b9ace0fd80ef24b9493f47a56951ed473d8cdb3fe38a11ea3b06",
+      "work_packages": [],
+      "disposition": "inactive_non_solana"
+    },
+    {
+      "ordinal": 17,
+      "row_key": "stages:M_base",
+      "status": "RESEARCH_ONLY_UNQUALIFIED_FOR_OPERATION",
+      "row_sha256": "691a826838d728d7d0b5afe8a1371a187fce268103ff10ff103e564440205502",
+      "work_packages": [],
+      "disposition": "inactive_non_solana"
+    },
+    {
+      "ordinal": 18,
+      "row_key": "stages:M_arbitrum",
+      "status": "RESEARCH_ONLY_UNQUALIFIED_FOR_OPERATION",
+      "row_sha256": "80a6412fba6f3763ff78c0c3cf5c4cceb4c092a2d405ee5f2e3428538364cc46",
+      "work_packages": [],
+      "disposition": "inactive_non_solana"
+    },
+    {
+      "ordinal": 19,
+      "row_key": "stages:M_bsc",
+      "status": "RESEARCH_ONLY_UNQUALIFIED_FOR_OPERATION",
+      "row_sha256": "4546b10f86ef51ef8352d729896b5514f94348573942cf1cf9890a91b3929f00",
+      "work_packages": [],
+      "disposition": "inactive_non_solana"
+    },
+    {
+      "ordinal": 20,
+      "row_key": "stages:M_robinhood",
+      "status": "RESEARCH_ONLY_UNQUALIFIED_FOR_OPERATION",
+      "row_sha256": "44360b4f5df7b441b116b9da3a14a0c3cca580df48132916d9e3930d9551ea2e",
+      "work_packages": [],
+      "disposition": "inactive_non_solana"
+    },
+    {
+      "ordinal": 21,
+      "row_key": "stages:T_THROUGHPUT",
+      "status": "OPEN_REALISTIC_THROUGHPUT_LOCAL_BASELINE_DONE",
+      "row_sha256": "c18e6d27dd4f5bd9cff44fc1e69f5a8792f994889789dd952fec54f0f02fe45a",
+      "work_packages": [
+        "WP12"
+      ]
+    },
+    {
+      "ordinal": 22,
+      "row_key": "stages:N_NATIVE",
+      "status": "BLOCKED_NO_ATTEMPT",
+      "row_sha256": "2daa4fd5db61695683027c242ac0ae8af42f72de5db7b8bc77525503bc51a778",
+      "work_packages": [
+        "WP13"
+      ]
+    },
+    {
+      "ordinal": 23,
+      "row_key": "stages:X_LIVE",
+      "status": "NOT_AUTHORIZED",
+      "row_sha256": "8d194586f66e547532cee18a948eec59eb61dcc24f57f48c87ea008005752d28",
+      "work_packages": [
+        "WP14"
+      ]
+    },
+    {
+      "ordinal": 24,
+      "row_key": "named_record_rows:ProgramManifestV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "42030e857f6d57bd76d52e36a2e331d2e4881c6aa46b5b3e1ba8891b2e6bec2e",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/program-manifest/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:201",
+      "struct_at_inspection": null
+    },
+    {
+      "ordinal": 25,
+      "row_key": "named_record_rows:RoutePolicyV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "5cc9b7cda3e0a8aa967497f879afbdd22518691cbb7e18fa9f07d7e3e6c730cc",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/route-policy/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:202",
+      "struct_at_inspection": null
+    },
+    {
+      "ordinal": 26,
+      "row_key": "named_record_rows:SemanticIntentV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "9ce331d62f015ed2f052eedf124eb334f60bc6fb5da727d7eff78146e858d65e",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/semantic-intent/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:203",
+      "struct_at_inspection": null
+    },
+    {
+      "ordinal": 27,
+      "row_key": "named_record_rows:ResolutionV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "8531b46c42a200f34fc01ca67588bdc2f883753b76824aba2ff94a1df60d2344",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/account-resolution/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:204",
+      "struct_at_inspection": null
+    },
+    {
+      "ordinal": 28,
+      "row_key": "named_record_rows:SimulationV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "2013dff9752f5ab4f02e0d4181cd6cc373ff9a38733df55475ff6c23e517d37a",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/exact-simulation/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:205",
+      "struct_at_inspection": "internal/model/simulation.go:9"
+    },
+    {
+      "ordinal": 29,
+      "row_key": "named_record_rows:SemanticApprovalV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "15e6855bf9a872d9065a6e4eddccea268c2735aa4c62fafc3835bca129869711",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/semantic-approval/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:206",
+      "struct_at_inspection": null
+    },
+    {
+      "ordinal": 30,
+      "row_key": "named_record_rows:OrderPreparationV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "ef5a6c7289333e8a57233d00156f9e8a51c6124512c4d11634bc96b28329f1c9",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/order-preparation/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:207",
+      "struct_at_inspection": "internal/model/semantic_preparation.go:8"
+    },
+    {
+      "ordinal": 31,
+      "row_key": "named_record_rows:FinalizedEvidenceV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "73f5182b56aecf55774925ed8598fb5023511f7e41d9a5bc3f65e3c39b0588a3",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/finalized-evidence/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:208",
+      "struct_at_inspection": null
+    },
+    {
+      "ordinal": 32,
+      "row_key": "named_record_rows:SourceObservationV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "4bffe49f07606c85fc1fc84a73ef6dd4738417c99e3b21e387e4ca7787975c61",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/source-observation/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:209",
+      "struct_at_inspection": "internal/model/source_observation.go:15"
+    },
+    {
+      "ordinal": 33,
+      "row_key": "named_record_rows:CoreIdentityV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "16fdb6f2f7a91ff64334331e17ba09f7613d616c25641d08d3ae8aa06294e489",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/core-identity/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:256",
+      "struct_at_inspection": "internal/model/semantic_codec.go:17"
+    },
+    {
+      "ordinal": 34,
+      "row_key": "named_record_rows:ProviderTrustPolicyV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "b95a8e0349594a7dd0246127cc046b7b2e1816948da4b9a458e7671ae5be19b7",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/provider-trust-policy/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:257",
+      "struct_at_inspection": "internal/model/provider_trust_policy.go:11"
+    },
+    {
+      "ordinal": 35,
+      "row_key": "named_record_rows:ProviderTrustRootV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "3069230d06cf0ba11a8fba9aec233c91cdeddd5cc1a76a89c0f19c363720877b",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/provider-trust-root/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:258",
+      "struct_at_inspection": "internal/model/semantic_trust.go:11"
+    },
+    {
+      "ordinal": 36,
+      "row_key": "named_record_rows:ProjectionV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "359f15ebde6b3476fe9d2f1347eff8035b12c11a8f4a275f1d3b62b446f147b7",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/projection/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:259",
+      "struct_at_inspection": "internal/model/projection.go:10"
+    },
+    {
+      "ordinal": 37,
+      "row_key": "named_record_rows:PrerequisiteFactsV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "03c259a2a8711cd0b84cba226c8ea09d7f24351a6ecc6068d1b2f4d9a0a84069",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/prerequisite-facts/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:260",
+      "struct_at_inspection": "internal/model/prerequisite_facts.go:26"
+    },
+    {
+      "ordinal": 38,
+      "row_key": "named_record_rows:NativePriceFactsV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "d1f0433be72c6d6ca13713c68cb561e495130ae286caaceb665d5f43de95e2b6",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/native-price-facts/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:261",
+      "struct_at_inspection": "internal/model/native_price_facts.go:9"
+    },
+    {
+      "ordinal": 39,
+      "row_key": "named_record_rows:EntrySecurityFactsV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "885a0c6455be7a1d982b841ba98d7005d8e20eed9608381fe55ccf8a8fc4969c",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/entry-security-facts/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:262",
+      "struct_at_inspection": "internal/model/entry_security_facts.go:10"
+    },
+    {
+      "ordinal": 40,
+      "row_key": "named_record_rows:NetworkObservationV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "a50aa9856639c9587084731b701362886d4c1e39631a0e7d6a3c3591ad43f360",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/network-observation/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:263",
+      "struct_at_inspection": "internal/model/network_observation.go:8"
+    },
+    {
+      "ordinal": 41,
+      "row_key": "named_record_rows:RuntimeIdentityV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "ccf11470518f7e935a41222e204183e80d1a66c09b14b943531d7930c8066cc3",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/runtime-identity/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:264",
+      "struct_at_inspection": null
+    },
+    {
+      "ordinal": 42,
+      "row_key": "named_record_rows:InterfaceManifestV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "69c3f8d7a00fb6ada4f02773f8078c61851e87d83cad3309b2b515018ba0b46c",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/interface-manifest/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:265",
+      "struct_at_inspection": null
+    },
+    {
+      "ordinal": 43,
+      "row_key": "named_record_rows:QuoteEvidenceV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "d41c7d804e49c1f53f43b60ab06eb2423a227955783e37483f1dce6f2a9289de",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/quote-evidence/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:266",
+      "struct_at_inspection": null
+    },
+    {
+      "ordinal": 44,
+      "row_key": "named_record_rows:SimulationCoverageV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "9c773146653c6e39a9bafcea6491778962004ab66c202b526b3b27716f6a92bc",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/simulation-coverage/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:267",
+      "struct_at_inspection": null
+    },
+    {
+      "ordinal": 45,
+      "row_key": "named_record_rows:ProgramTraceV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "ad12cb52783500aa4405091bcf1a80d8c343bb967d594f5e2e6baf8ab1a9f886",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/program-trace/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:268",
+      "struct_at_inspection": null
+    },
+    {
+      "ordinal": 46,
+      "row_key": "named_record_rows:TokenDeltaFactsV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "e78503c653050477238272fd17c00e7dc9410ffdcc3a0eca87f9858bf50c4521",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/token-delta-facts/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:269",
+      "struct_at_inspection": "internal/model/token_delta_facts.go:27"
+    },
+    {
+      "ordinal": 47,
+      "row_key": "named_record_rows:NativeFlowFactsV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "308be8139ebcab59876f979ae6621315ff4226487a381c75cfcded18673fa6ff",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/native-flow-facts/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:270",
+      "struct_at_inspection": null
+    },
+    {
+      "ordinal": 48,
+      "row_key": "named_record_rows:SimulationStateDeltaV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "23829c4b2f0c5a87fc078196297c3c3c084bac6eb09338663321034fa959ce7f",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/simulation-state-delta/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:271",
+      "struct_at_inspection": "internal/model/simulation_state_delta.go:6"
+    },
+    {
+      "ordinal": 49,
+      "row_key": "named_record_rows:FinalizedRequestPolicyV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "0bf59c67a3abedd7e2cc8eeaa740760acea9a7915dab399be67127e2d68c6a60",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/finalized-request-policy/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:272",
+      "struct_at_inspection": null
+    },
+    {
+      "ordinal": 50,
+      "row_key": "named_record_rows:ExecutionTimeAnnotationV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "7737e908f4aafb736a4210ee659fa04008329472c6e7bb295668d61764a9a37b",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/execution-time-annotation/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:273",
+      "struct_at_inspection": "internal/model/execution_time_annotation.go:8"
+    },
+    {
+      "ordinal": 51,
+      "row_key": "named_record_rows:ExecutionTimeFactsV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "c66d84ea67bf0ac1c68a814f4410419448772e6f7841ec470464eb1e89fee641",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/execution-time-facts/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:274",
+      "struct_at_inspection": "internal/model/semantic_time.go:8"
+    },
+    {
+      "ordinal": 52,
+      "row_key": "named_record_rows:NativeReserveAssetV2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "adb125952870a7b853e646c803b6db948cf3fb76fa150a0365c3f1640d45479d",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP07"
+      ],
+      "domain": "nerau/native-reserve-asset/v2",
+      "contract_source": "docs/semantic-route-contract-20261127.md:275",
+      "struct_at_inspection": "internal/model/order_semantics.go:11"
+    },
+    {
+      "ordinal": 53,
+      "row_key": "mandatory_case_rows:P01",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "6393181316ec38c4a73723f319d4662add9f4846c50e2c2706420c8f1ae4b907",
+      "work_packages": [
+        "WP04",
+        "WP05"
+      ],
+      "dependencies": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05"
+      ],
+      "fixture": "Empty active route set, otherwise valid swap",
+      "expected": "R",
+      "required_effect": "No approval/sign/fence/send",
+      "source": "docs/semantic-route-contract-20261127.md:795"
+    },
+    {
+      "ordinal": 54,
+      "row_key": "mandatory_case_rows:P02",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "338b73a681bf47a2541c177f89af738e1eb459264b76ca345f54373eb70a47c0",
+      "work_packages": [
+        "WP04",
+        "WP05"
+      ],
+      "dependencies": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05"
+      ],
+      "fixture": "Complete, reviewed synthetic one-hop profile and exact message",
+      "expected": "A",
+      "required_effect": "Only the declared instruction/account graph validates",
+      "source": "docs/semantic-route-contract-20261127.md:796"
+    },
+    {
+      "ordinal": 55,
+      "row_key": "mandatory_case_rows:P03",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "efbe00fea7458a70f7e2706eecc238c837e47b819c39204189a2c6192dc1379c",
+      "work_packages": [
+        "WP04",
+        "WP05"
+      ],
+      "dependencies": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05"
+      ],
+      "fixture": "Current Jupiter V1 assembled transaction",
+      "expected": "R",
+      "required_effect": "Existing refusal unchanged",
+      "source": "docs/semantic-route-contract-20261127.md:797"
+    },
+    {
+      "ordinal": 56,
+      "row_key": "mandatory_case_rows:P04",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "a3600339f56aadfd35e5ce2f96183cbed092b4394ec4444fc26cf97301e14e77",
+      "work_packages": [
+        "WP04",
+        "WP05"
+      ],
+      "dependencies": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05"
+      ],
+      "fixture": "HTTP V2 response decoded with archived V1 IDL/percent",
+      "expected": "R",
+      "required_effect": "Version mismatch before approval",
+      "source": "docs/semantic-route-contract-20261127.md:798"
+    },
+    {
+      "ordinal": 57,
+      "row_key": "mandatory_case_rows:P05",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "e3274ed1f8ded69bf69dacc883382798dd005422e4f318edd56ff8cdb7efb35e",
+      "work_packages": [
+        "WP04",
+        "WP05"
+      ],
+      "dependencies": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05"
+      ],
+      "fixture": "Missing current swap ABI, venue CPI rule or deployed program pin",
+      "expected": "U",
+      "required_effect": "No signer; missing artifact named",
+      "source": "docs/semantic-route-contract-20261127.md:799"
+    },
+    {
+      "ordinal": 58,
+      "row_key": "mandatory_case_rows:P06",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "91c460c2d2c2afb194bed0d8aad32d89cac957ebe79f9972232db9d278e71bd8",
+      "work_packages": [
+        "WP04",
+        "WP05"
+      ],
+      "dependencies": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05"
+      ],
+      "fixture": "Policy/decoder/source digest changes after INTENT or approval",
+      "expected": "R",
+      "required_effect": "Immutable attempt preserved; mutable config cannot widen it",
+      "source": "docs/semantic-route-contract-20261127.md:800"
+    },
+    {
+      "ordinal": 59,
+      "row_key": "mandatory_case_rows:P07",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "f73f5b2f5a3d4daf53c772d81d5f3e8046c056313f4ce413f264e0d00e615f9d",
+      "work_packages": [
+        "WP04",
+        "WP05"
+      ],
+      "dependencies": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05"
+      ],
+      "fixture": "Keyless advertised access but authentication/schema not established",
+      "expected": "U",
+      "required_effect": "No guessed credentials or automatic paid tier",
+      "source": "docs/semantic-route-contract-20261127.md:801"
+    },
+    {
+      "ordinal": 60,
+      "row_key": "mandatory_case_rows:P08",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "dad551d6e61a6a53c5a0087ced4803a0e636e1711e2d069a0c76b73d1c6fb816",
+      "work_packages": [
+        "WP04",
+        "WP05"
+      ],
+      "dependencies": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05"
+      ],
+      "fixture": "Same HTTP field rounded above 2^53, exponent or fractional raw unit",
+      "expected": "R",
+      "required_effect": "No float-derived amount enters intent",
+      "source": "docs/semantic-route-contract-20261127.md:802"
+    },
+    {
+      "ordinal": 61,
+      "row_key": "mandatory_case_rows:W01",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "c368a58b15fb6acc998326e12c95c27d0a9269dbfabca0e4d8519a6831464f5c",
+      "work_packages": [
+        "WP05"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "05"
+      ],
+      "fixture": "Legacy canonical complete transaction within candidate bounds",
+      "expected": "A",
+      "required_effect": "Exact bytes/digest and one required signer",
+      "source": "docs/semantic-route-contract-20261127.md:803"
+    },
+    {
+      "ordinal": 62,
+      "row_key": "mandatory_case_rows:W02",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "1bbf7a8a9dc4380091aa7eecfafe6c90732cd2c2df7ee4d3c132023c6ef45b4a",
+      "work_packages": [
+        "WP05"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "05"
+      ],
+      "fixture": "v0 before resolver acceptance; wire-v1/unknown version",
+      "expected": "R",
+      "required_effect": "No implicit SDK/version upgrade",
+      "source": "docs/semantic-route-contract-20261127.md:804"
+    },
+    {
+      "ordinal": 63,
+      "row_key": "mandatory_case_rows:W03",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "b4bed952cac6f495904cd7cc514dca4bd8038805fd3cbae7b44e310334514bb9",
+      "work_packages": [
+        "WP05"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "05"
+      ],
+      "fixture": "Empty or nonempty ALT descriptor in current candidate",
+      "expected": "R",
+      "required_effect": "Descriptor count, not referenced-address count, checked",
+      "source": "docs/semantic-route-contract-20261127.md:805"
+    },
+    {
+      "ordinal": 64,
+      "row_key": "mandatory_case_rows:W04",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "6293e71c9981a58367d50d1fc7bcd02337c030dac39a60a5c7c4ebe0ed91c654",
+      "work_packages": [
+        "WP05"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "05"
+      ],
+      "fixture": "Future v0 resolver: wrong owner/lifecycle/warmup/index/ordering",
+      "expected": "R/U",
+      "required_effect": "Missing state U; known invalid state R; no API-map trust",
+      "source": "docs/semantic-route-contract-20261127.md:806"
+    },
+    {
+      "ordinal": 65,
+      "row_key": "mandatory_case_rows:W05",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "a170926a06348dd63eb7b5ad4cf21a5b9f5c7996fc75226af4a871e184008f82",
+      "work_packages": [
+        "WP05"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "05"
+      ],
+      "fixture": "Extra signer, foreign payer/recipient, writable program",
+      "expected": "R",
+      "required_effect": "No signer invocation",
+      "source": "docs/semantic-route-contract-20261127.md:807"
+    },
+    {
+      "ordinal": 66,
+      "row_key": "mandatory_case_rows:W06",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "fae5d02bf734ff09a5893d425657386b32dfdbb60cfb2b7322f04c3d76341278",
+      "work_packages": [
+        "WP05"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "05"
+      ],
+      "fixture": "Static/loaded alias, invalid index, trailing bytes/length overflow",
+      "expected": "R",
+      "required_effect": "Bounded parser; no partial decode",
+      "source": "docs/semantic-route-contract-20261127.md:808"
+    },
+    {
+      "ordinal": 67,
+      "row_key": "mandatory_case_rows:W07",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "ff36289d4b495570411bd6c92c59af23f7c44d4bfc7599bf9fa6ed1f561ec0d3",
+      "work_packages": [
+        "WP05"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "05"
+      ],
+      "fixture": "ATA funding wallet repeated in its exact owner role",
+      "expected": "A",
+      "required_effect": "Legitimate instruction index reuse survives; privileges bounded",
+      "source": "docs/semantic-route-contract-20261127.md:809"
+    },
+    {
+      "ordinal": 68,
+      "row_key": "mandatory_case_rows:W08",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "b5c7be837254594ce47bf58d7bd0e0f2bea2b46a01a4102e2476f71b583f0e89",
+      "work_packages": [
+        "WP05"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "05"
+      ],
+      "fixture": "Extra writable key/unrecognized remaining account",
+      "expected": "R",
+      "required_effect": "No permissive 'unused account' fallback",
+      "source": "docs/semantic-route-contract-20261127.md:810"
+    },
+    {
+      "ordinal": 69,
+      "row_key": "mandatory_case_rows:W09",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "f79a5fc65aa062180a014b8791eb93743631203cb7e4874bc05bea653289b052",
+      "work_packages": [
+        "WP05"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "05"
+      ],
+      "fixture": "System all-zero program ID used as program, valid role",
+      "expected": "A",
+      "required_effect": "Not rejected by the identity nonzero-key rule",
+      "source": "docs/semantic-route-contract-20261127.md:811"
+    },
+    {
+      "ordinal": 70,
+      "row_key": "mandatory_case_rows:I01",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "4b3de02b1d4340c0046832f1effffc005ca300e76eeefcfbd3730fb09f203c58",
+      "work_packages": [
+        "WP05"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "05"
+      ],
+      "fixture": "Compute tags/lengths/order and fixed zero price as specified",
+      "expected": "A",
+      "required_effect": "Requested fees, not consumed units, used for caps",
+      "source": "docs/semantic-route-contract-20261127.md:812"
+    },
+    {
+      "ordinal": 71,
+      "row_key": "mandatory_case_rows:I02",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "6aea196d923dd0edc56c191fabfc9b5fcd06182155ecec06e76b141095e92a91",
+      "work_packages": [
+        "WP05"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "05"
+      ],
+      "fixture": "Duplicate CU limit/price; tags 0/1/4; price above policy",
+      "expected": "R",
+      "required_effect": "No hidden priority-fee increase",
+      "source": "docs/semantic-route-contract-20261127.md:813"
+    },
+    {
+      "ordinal": 72,
+      "row_key": "mandatory_case_rows:I03",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "95548c88b73fbbd536c8c144325f12feb4d54e96071bc9fc9f1eb73bd31db601",
+      "work_packages": [
+        "WP05"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "05"
+      ],
+      "fixture": "Swap split/multihop/shared accounts/ExactOut or unknown callee",
+      "expected": "R",
+      "required_effect": "One-hop claim decoded, not trusted from HTTP label",
+      "source": "docs/semantic-route-contract-20261127.md:814"
+    },
+    {
+      "ordinal": 73,
+      "row_key": "mandatory_case_rows:I04",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "201d10be6e4ff27ad533d8ffa601c3081659228862ebdc790b97530da9912ff6",
+      "work_packages": [
+        "WP05"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "05"
+      ],
+      "fixture": "ATA wrong mint/owner/program/derived address, RecoverNested",
+      "expected": "R",
+      "required_effect": "Exact PDA and state rules",
+      "source": "docs/semantic-route-contract-20261127.md:815"
+    },
+    {
+      "ordinal": 74,
+      "row_key": "mandatory_case_rows:I05",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "13c71568f6aa11d1edc4b5ccf743d8700fdd9270c1fe154328c9d744e46fd965",
+      "work_packages": [
+        "WP05"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "05"
+      ],
+      "fixture": "Token-2022, extension/hook, delegate/authority/mint/burn",
+      "expected": "R",
+      "required_effect": "No unknown token semantics",
+      "source": "docs/semantic-route-contract-20261127.md:816"
+    },
+    {
+      "ordinal": 75,
+      "row_key": "mandatory_case_rows:I06",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "6bf674bb86eb6861bbce1ca94892fd98be92f70b6975aa93c391478cd866b3e2",
+      "work_packages": [
+        "WP05"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "05"
+      ],
+      "fixture": "Whole-wallet sell exceeds frozen generation/quantity",
+      "expected": "R/U",
+      "required_effect": "Extra deposit U if attribution unresolved; never sell it automatically",
+      "source": "docs/semantic-route-contract-20261127.md:817"
+    },
+    {
+      "ordinal": 76,
+      "row_key": "mandatory_case_rows:I07",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "ac26d049385e01388ec4d2586215b7e105ec0af016f6d8565fbe9f86b1c803a2",
+      "work_packages": [
+        "WP05"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "05"
+      ],
+      "fixture": "Unexpected token transfer, closure or preexisting wSOL",
+      "expected": "R/U",
+      "required_effect": "No foreign funds/basis/reserve adoption",
+      "source": "docs/semantic-route-contract-20261127.md:818"
+    },
+    {
+      "ordinal": 77,
+      "row_key": "mandatory_case_rows:I08",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "c4a7a939eb63452aea2331443c90423a6e9e8478fd72bd974dd7425a3188eabf",
+      "work_packages": [
+        "WP05"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "05"
+      ],
+      "fixture": "Tip wrong recipient, pipeline tip plus Jito tip, extra transfer",
+      "expected": "R",
+      "required_effect": "One fixed same-transaction tip only",
+      "source": "docs/semantic-route-contract-20261127.md:819"
+    },
+    {
+      "ordinal": 78,
+      "row_key": "mandatory_case_rows:I09",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "d825b430af0c61088cfaf928db717d23cec54d9f9968a61516962abc7583a66c",
+      "work_packages": [
+        "WP05"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "05"
+      ],
+      "fixture": "Rent lock/release or total gross debit above its cap",
+      "expected": "R",
+      "required_effect": "Proceeds/refunds do not mask debit obligations",
+      "source": "docs/semantic-route-contract-20261127.md:820"
+    },
+    {
+      "ordinal": 79,
+      "row_key": "mandatory_case_rows:S01",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "1e64eafe64dc530c0eff743bbb609182cb718a4a710f7a4957445ae680f01e6e",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP08"
+      ],
+      "dependencies": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06"
+      ],
+      "fixture": "Independent exact-message unsigned simulation, full coverage",
+      "expected": "A",
+      "required_effect": "Explicit false signature/blockhash flags, accepted context/facts",
+      "source": "docs/semantic-route-contract-20261127.md:821"
+    },
+    {
+      "ordinal": 80,
+      "row_key": "mandatory_case_rows:S02",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "715df27ee8a4986f97181d61ca02dfbd8222abd5720787e60fd5f8a25eebb35e",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP08"
+      ],
+      "dependencies": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06"
+      ],
+      "fixture": "Provider simulation only; wrong digest/changed blockhash",
+      "expected": "R/U",
+      "required_effect": "Missing independent source U; known mismatch R",
+      "source": "docs/semantic-route-contract-20261127.md:822"
+    },
+    {
+      "ordinal": 81,
+      "row_key": "mandatory_case_rows:S03",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "ed0899ce493da0da345dd017e171ee240cfe7b37fe1c0ff34fcabb39ec9b5a25",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP08"
+      ],
+      "dependencies": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06"
+      ],
+      "fixture": "Missing account/trace/fee/units/error field",
+      "expected": "U",
+      "required_effect": "Not interpreted as zero/success",
+      "source": "docs/semantic-route-contract-20261127.md:823"
+    },
+    {
+      "ordinal": 82,
+      "row_key": "mandatory_case_rows:S04",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "a00958af9e2d2dcaabd1e4ad88ece86d76606ad7dd0c0bfd3607bdc287358f3a",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP08"
+      ],
+      "dependencies": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06"
+      ],
+      "fixture": "Returned context below requested floor, stale/spread observation",
+      "expected": "R/U",
+      "required_effect": "No approval from unsupported context",
+      "source": "docs/semantic-route-contract-20261127.md:824"
+    },
+    {
+      "ordinal": 83,
+      "row_key": "mandatory_case_rows:S05",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "5fec7b9e8318c5142c31a5610acd42efdc146c461718147c1be337928f0a20c7",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP08"
+      ],
+      "dependencies": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06"
+      ],
+      "fixture": "Approval expires during readback, signing, fence or final dispatch check",
+      "expected": "R",
+      "required_effect": "No next sensitive side effect; post-fence no send and uncertainty retained",
+      "source": "docs/semantic-route-contract-20261127.md:825"
+    },
+    {
+      "ordinal": 84,
+      "row_key": "mandatory_case_rows:S06",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "c52d3402fc211f95ee8ac371fe098ddeb54ce0607a6ce170d8bd22363ad3d271",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP08"
+      ],
+      "dependencies": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06"
+      ],
+      "fixture": "Block height becomes expired during fence/readback though TTL fresh",
+      "expected": "R",
+      "required_effect": "Fresh height rechecked immediately before dispatch; zero send after expiry",
+      "source": "docs/semantic-route-contract-20261127.md:826"
+    },
+    {
+      "ordinal": 85,
+      "row_key": "mandatory_case_rows:S07",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "b678106a46b35c38132dd6d833c4f7677e8cb604111da06e9d6718fdfa3a6376",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP08"
+      ],
+      "dependencies": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06"
+      ],
+      "fixture": "Message/CU/tip/recipient changed after successful simulation",
+      "expected": "R",
+      "required_effect": "No partial reapproval or reuse of old simulation",
+      "source": "docs/semantic-route-contract-20261127.md:827"
+    },
+    {
+      "ordinal": 86,
+      "row_key": "mandatory_case_rows:S08",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "06c50d47d28c23a3bce93159d8db2bb8e2c4c785f461bab3d9aefd757ad7786d",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP08"
+      ],
+      "dependencies": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06"
+      ],
+      "fixture": "Policy/route disabled after approval or fence",
+      "expected": "R",
+      "required_effect": "Recheck before signing and final dispatch; no send, hold persists after fence",
+      "source": "docs/semantic-route-contract-20261127.md:828"
+    },
+    {
+      "ordinal": 87,
+      "row_key": "mandatory_case_rows:S09",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "829bf6f0fa32508120f3276f1df8d0cf34d8aa2252ddee9b2b94508155a9e5a1",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP08"
+      ],
+      "dependencies": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06"
+      ],
+      "fixture": "Final owner/height/policy freshness read unavailable or cancelled",
+      "expected": "U",
+      "required_effect": "No send; committed fence never becomes permission to rebuild or abort as not sent",
+      "source": "docs/semantic-route-contract-20261127.md:829"
+    },
+    {
+      "ordinal": 88,
+      "row_key": "mandatory_case_rows:S10",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "0c500fb578ccab4364b544ac3e9809761ae74b2757cb1fc2abeaa13bd9267856",
+      "work_packages": [
+        "WP04",
+        "WP05",
+        "WP08"
+      ],
+      "dependencies": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06"
+      ],
+      "fixture": "Required pre-sign native valuation/security evidence unavailable",
+      "expected": "U",
+      "required_effect": "Admission unavailable; never substitute an unknown projection with zero or a caller-supplied digest",
+      "source": "docs/semantic-route-contract-20261127.md:830"
+    },
+    {
+      "ordinal": 89,
+      "row_key": "mandatory_case_rows:D01",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "f86ea9d41147660a19bb0c9337a067203e8db0170b44d8b34070e13d50d1416e",
+      "work_packages": [
+        "WP07",
+        "WP08",
+        "WP09",
+        "WP10"
+      ],
+      "dependencies": [
+        "06",
+        "08",
+        "09",
+        "10"
+      ],
+      "fixture": "RecordApprovalV2 commit then lost response",
+      "expected": "U",
+      "required_effect": "No signing on that run/restart; exact approval still discoverable",
+      "source": "docs/semantic-route-contract-20261127.md:831"
+    },
+    {
+      "ordinal": 90,
+      "row_key": "mandatory_case_rows:D02",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "b6a882e75cbe3626689e48fa15412850155c14d915c17d58b25a6f25adc56e4d",
+      "work_packages": [
+        "WP07",
+        "WP08",
+        "WP09",
+        "WP10"
+      ],
+      "dependencies": [
+        "06",
+        "08",
+        "09",
+        "10"
+      ],
+      "fixture": "Orphan approval or missing/mismatched snapshot reference",
+      "expected": "R",
+      "required_effect": "Deferred transaction rollback; no half-approval",
+      "source": "docs/semantic-route-contract-20261127.md:832"
+    },
+    {
+      "ordinal": 91,
+      "row_key": "mandatory_case_rows:D03",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "c0062b7077cd6a93bba6c919312cab06ecd80bb68c475fbd96741254e3dbf11a",
+      "work_packages": [
+        "WP07",
+        "WP08",
+        "WP09",
+        "WP10"
+      ],
+      "dependencies": [
+        "06",
+        "08",
+        "09",
+        "10"
+      ],
+      "fixture": "Approval/signature/preparation replay with changed identity",
+      "expected": "R",
+      "required_effect": "Conflict quarantine; no second approval/sign/send",
+      "source": "docs/semantic-route-contract-20261127.md:833"
+    },
+    {
+      "ordinal": 92,
+      "row_key": "mandatory_case_rows:D04",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "d2e24c314593aa0a2ea5dbed2e03ec5c76b4f86ae247370179a4b5585395fc7e",
+      "work_packages": [
+        "WP07",
+        "WP08",
+        "WP09",
+        "WP10"
+      ],
+      "dependencies": [
+        "06",
+        "08",
+        "09",
+        "10"
+      ],
+      "fixture": "Correct message signed by wrong key/nonzero tampering",
+      "expected": "R",
+      "required_effect": "Local Ed25519 rejection before PREPARED/fence",
+      "source": "docs/semantic-route-contract-20261127.md:834"
+    },
+    {
+      "ordinal": 93,
+      "row_key": "mandatory_case_rows:D05",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "e59523457bd10999a7dbe5ee0b89147ddca6e66817e4988302c248938491be10",
+      "work_packages": [
+        "WP07",
+        "WP08",
+        "WP09",
+        "WP10"
+      ],
+      "dependencies": [
+        "06",
+        "08",
+        "09",
+        "10"
+      ],
+      "fixture": "Owner loss/cancel before any dependency, or after its commit",
+      "expected": "U",
+      "required_effect": "No detached mutation/sign/send after loss; fence survives",
+      "source": "docs/semantic-route-contract-20261127.md:835"
+    },
+    {
+      "ordinal": 94,
+      "row_key": "mandatory_case_rows:D06",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "828f6bd50fa947029bead8cb6fd4b204b8d2c2dfa18729f721233ec4cf2a3a20",
+      "work_packages": [
+        "WP07",
+        "WP08",
+        "WP09",
+        "WP10"
+      ],
+      "dependencies": [
+        "06",
+        "08",
+        "09",
+        "10"
+      ],
+      "fixture": "Replayed/ambiguous fence, including crash before HTTP",
+      "expected": "U",
+      "required_effect": "Zero resend; never ABORTED_NOT_SENT after fence",
+      "source": "docs/semantic-route-contract-20261127.md:836"
+    },
+    {
+      "ordinal": 95,
+      "row_key": "mandatory_case_rows:D07",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "039ddf5103a4e3a7bb08eb746d75c8c54d65f57f74a83e350b24090854d91505",
+      "work_packages": [
+        "WP07",
+        "WP08",
+        "WP09",
+        "WP10"
+      ],
+      "dependencies": [
+        "06",
+        "08",
+        "09",
+        "10"
+      ],
+      "fixture": "Send succeeds but acknowledgement lost or substituted",
+      "expected": "U",
+      "required_effect": "Locally known signature retained; one send invocation",
+      "source": "docs/semantic-route-contract-20261127.md:837"
+    },
+    {
+      "ordinal": 96,
+      "row_key": "mandatory_case_rows:D08",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "f60752a6d8a4df933338af0914ea37f6a4d6cbb991c92a77bcea28d7b576b030",
+      "work_packages": [
+        "WP07",
+        "WP08",
+        "WP09",
+        "WP10"
+      ],
+      "dependencies": [
+        "06",
+        "08",
+        "09",
+        "10"
+      ],
+      "fixture": "RequireReconciliation write fails or commits without response",
+      "expected": "U",
+      "required_effect": "Existing fence/hold survives same/fresh instance replay",
+      "source": "docs/semantic-route-contract-20261127.md:838"
+    },
+    {
+      "ordinal": 97,
+      "row_key": "mandatory_case_rows:E01",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "a971f5287619456e6daf7bc61ab5d3858d4bcabe69ab21ccfe73b9f34986b61c",
+      "work_packages": [
+        "WP05",
+        "WP08"
+      ],
+      "dependencies": [
+        "03",
+        "04",
+        "06",
+        "07",
+        "08"
+      ],
+      "fixture": "Exact finalized transaction, persisted floor and complete deltas",
+      "expected": "A",
+      "required_effect": "Store normalized stable evidence then atomic apply",
+      "source": "docs/semantic-route-contract-20261127.md:839"
+    },
+    {
+      "ordinal": 98,
+      "row_key": "mandatory_case_rows:E02",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "ce6d68627498b0c998c2832879bedd1068065bb7d748de48da914d7f144810a9",
+      "work_packages": [
+        "WP05",
+        "WP08"
+      ],
+      "dependencies": [
+        "03",
+        "04",
+        "06",
+        "07",
+        "08"
+      ],
+      "fixture": "Finalized slot below floor; wrong signature/message/genesis",
+      "expected": "R",
+      "required_effect": "No accepted evidence/accounting; quarantine after fence",
+      "source": "docs/semantic-route-contract-20261127.md:840"
+    },
+    {
+      "ordinal": 99,
+      "row_key": "mandatory_case_rows:E03",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "1a8ce6b7964a4c78690d067d1743e390bacf21f0062643f688f87b6fa0bc64f8",
+      "work_packages": [
+        "WP05",
+        "WP08"
+      ],
+      "dependencies": [
+        "03",
+        "04",
+        "06",
+        "07",
+        "08"
+      ],
+      "fixture": "Null/pruned transaction, timeout, confirmed-only or bundle Landed",
+      "expected": "U",
+      "required_effect": "Never infer failure, expiry clearance or successful fill",
+      "source": "docs/semantic-route-contract-20261127.md:841"
+    },
+    {
+      "ordinal": 100,
+      "row_key": "mandatory_case_rows:E04",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "25075e22cf252a69e7e1a20c0ed142f828f88b0b3a275e71da8badd7fa95321d",
+      "work_packages": [
+        "WP05",
+        "WP08"
+      ],
+      "dependencies": [
+        "03",
+        "04",
+        "06",
+        "07",
+        "08"
+      ],
+      "fixture": "Same final facts with different JSON order/retrieval time",
+      "expected": "A",
+      "required_effect": "Same evidence digest; first time retained; no duplicate effects",
+      "source": "docs/semantic-route-contract-20261127.md:842"
+    },
+    {
+      "ordinal": 101,
+      "row_key": "mandatory_case_rows:E05",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "d5f44b045eedab8b5716eded62dbb23444c224c9ca5042ecf4ba1d1000d36ad9",
+      "work_packages": [
+        "WP05",
+        "WP08"
+      ],
+      "dependencies": [
+        "03",
+        "04",
+        "06",
+        "07",
+        "08"
+      ],
+      "fixture": "Contradictory complete evidence, including stale revision",
+      "expected": "R",
+      "required_effect": "Conflict and wallet hold committed before refusal",
+      "source": "docs/semantic-route-contract-20261127.md:843"
+    },
+    {
+      "ordinal": 102,
+      "row_key": "mandatory_case_rows:E06",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "b3454b0b2c2a5f1d7789a29f8e19e85d1459699d8a3c1eaf1f23b4b11a862400",
+      "work_packages": [
+        "WP05",
+        "WP08"
+      ],
+      "dependencies": [
+        "03",
+        "04",
+        "06",
+        "07",
+        "08"
+      ],
+      "fixture": "Finalized failure with measured F, no fill/tip/rent movement",
+      "expected": "A",
+      "required_effect": "Fee event once; zero position effect",
+      "source": "docs/semantic-route-contract-20261127.md:844"
+    },
+    {
+      "ordinal": 103,
+      "row_key": "mandatory_case_rows:E07",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "5db504873a7c739140b7c7f598aea97c9daa2be69bb7029bd627ab638cc93fee",
+      "work_packages": [
+        "WP05",
+        "WP08"
+      ],
+      "dependencies": [
+        "03",
+        "04",
+        "06",
+        "07",
+        "08"
+      ],
+      "fixture": "Error response guessed as chain failure; missing fee/debit",
+      "expected": "U",
+      "required_effect": "No fabricated fee-only evidence",
+      "source": "docs/semantic-route-contract-20261127.md:845"
+    },
+    {
+      "ordinal": 104,
+      "row_key": "mandatory_case_rows:E08",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "4633bafcc3c8df5810e21e80b7a34c496e567d5aedc867b58199d073c4f735e2",
+      "work_packages": [
+        "WP05",
+        "WP08"
+      ],
+      "dependencies": [
+        "03",
+        "04",
+        "06",
+        "07",
+        "08"
+      ],
+      "fixture": "Actual finalized debit/fee over budget",
+      "expected": "R",
+      "required_effect": "Preserve audit claim and risk hold; do not rewrite budget or erase debit",
+      "source": "docs/semantic-route-contract-20261127.md:846"
+    },
+    {
+      "ordinal": 105,
+      "row_key": "mandatory_case_rows:E09",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "cae3abaddf05ffafb53e338e4ba7431bd5ec671e17e5bf69f9d9fd05a3af427e",
+      "work_packages": [
+        "WP05",
+        "WP08"
+      ],
+      "dependencies": [
+        "03",
+        "04",
+        "06",
+        "07",
+        "08"
+      ],
+      "fixture": "Finalized partial/extra input, below-floor output or wrong sell generation",
+      "expected": "R",
+      "required_effect": "Retain actual claim and wallet hold; no ordinary ApplyOutcome or fabricated complete fill",
+      "source": "docs/semantic-route-contract-20261127.md:847"
+    },
+    {
+      "ordinal": 106,
+      "row_key": "mandatory_case_rows:E10",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "ebbd16e95716fb88748ddfb4bdfe2177215718ea1066affcf515ef04160a61d7",
+      "work_packages": [
+        "WP05",
+        "WP08"
+      ],
+      "dependencies": [
+        "03",
+        "04",
+        "06",
+        "07",
+        "08"
+      ],
+      "fixture": "Same valid evidence, execution time unknown then authentically enriched",
+      "expected": "A",
+      "required_effect": "Monetary digest/effects unchanged; append time annotation once and update attribution only",
+      "source": "docs/semantic-route-contract-20261127.md:848"
+    },
+    {
+      "ordinal": 107,
+      "row_key": "mandatory_case_rows:E11",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "0f95d7ee4c2432b51e9d7c3e4511929f81ad6fe1a3a97461e0d95f1cdc4ecf32",
+      "work_packages": [
+        "WP05",
+        "WP08"
+      ],
+      "dependencies": [
+        "03",
+        "04",
+        "06",
+        "07",
+        "08"
+      ],
+      "fixture": "Same evidence with contradictory known execution-time annotations",
+      "expected": "R",
+      "required_effect": "Reject ordinary attribution update, record time-review flag; do not alter accepted cashflows",
+      "source": "docs/semantic-route-contract-20261127.md:849"
+    },
+    {
+      "ordinal": 108,
+      "row_key": "mandatory_case_rows:A01",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "8a1b50a675d20261b0382f61ac8aa9d29a851b00adf0296ebcea5acb9f5975df",
+      "work_packages": [
+        "WP07",
+        "WP08",
+        "WP09"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "07",
+        "08"
+      ],
+      "fixture": "Buy with known target-ATA rent and transient wSOL L/R",
+      "expected": "A",
+      "required_effect": "Basis I+F+T; reserve asset separate; conservation equation exact",
+      "source": "docs/semantic-route-contract-20261127.md:850"
+    },
+    {
+      "ordinal": 109,
+      "row_key": "mandatory_case_rows:A02",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "7425d2db39087953c85e89aea511a44cc24a7cf282973549ded8f5ff0272ceff",
+      "work_packages": [
+        "WP07",
+        "WP08",
+        "WP09"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "07",
+        "08"
+      ],
+      "fixture": "Sell gross output positive but smaller than F+T",
+      "expected": "A",
+      "required_effect": "Positive gross price, negative net/PnL, real fill",
+      "source": "docs/semantic-route-contract-20261127.md:851"
+    },
+    {
+      "ordinal": 110,
+      "row_key": "mandatory_case_rows:A03",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "4e27ffb8eb17e63839bdc20149010b31af586311c1a0b37c6b59a67b947c297e",
+      "work_packages": [
+        "WP07",
+        "WP08",
+        "WP09"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "07",
+        "08"
+      ],
+      "fixture": "Rent refund incorrectly counted as sell proceeds",
+      "expected": "R",
+      "required_effect": "Separate principal ownership and flow required",
+      "source": "docs/semantic-route-contract-20261127.md:852"
+    },
+    {
+      "ordinal": 111,
+      "row_key": "mandatory_case_rows:A04",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "1127f47329fc1cd78ede061df028e8d621039b9e6ceb629a986144a7767ef31f",
+      "work_packages": [
+        "WP07",
+        "WP08",
+        "WP09"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "07",
+        "08"
+      ],
+      "fixture": "Priority fee charged both inside and after metadata F",
+      "expected": "R",
+      "required_effect": "No double-counting",
+      "source": "docs/semantic-route-contract-20261127.md:853"
+    },
+    {
+      "ordinal": 112,
+      "row_key": "mandatory_case_rows:A05",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "cb80e6faaa8eec84a49d1ac6ee7e7b5a2f876113a195957c5e67028a29e9178e",
+      "work_packages": [
+        "WP07",
+        "WP08",
+        "WP09"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "07",
+        "08"
+      ],
+      "fixture": "Wallet net offered without distinguishable gross/rent components",
+      "expected": "U",
+      "required_effect": "No guessed component values",
+      "source": "docs/semantic-route-contract-20261127.md:854"
+    },
+    {
+      "ordinal": 113,
+      "row_key": "mandatory_case_rows:A06",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "88a596b3c4a07851d78bf526cd704f23b5d8319f68837d5fbb9d302c7b5a1734",
+      "work_packages": [
+        "WP07",
+        "WP08",
+        "WP09"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "07",
+        "08"
+      ],
+      "fixture": "Full sell deletes token position but rent asset remains",
+      "expected": "A",
+      "required_effect": "Asset remains in inventory/recovery and is not silently expensed",
+      "source": "docs/semantic-route-contract-20261127.md:855"
+    },
+    {
+      "ordinal": 114,
+      "row_key": "mandatory_case_rows:A07",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "145a74be54df856ee56c1e5eb8bf2fe94915415f89b597303dec3e27cbc68bd2",
+      "work_packages": [
+        "WP07",
+        "WP08",
+        "WP09"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "07",
+        "08"
+      ],
+      "fixture": "Complete valid native outcome; optional execution time/USD unknown",
+      "expected": "A",
+      "required_effect": "Native accounting once, explicit unknown time/USD, all negative time-unknown risk debits retained; projections/admission needing missing facts remain unavailable",
+      "source": "docs/semantic-route-contract-20261127.md:856"
+    },
+    {
+      "ordinal": 115,
+      "row_key": "mandatory_case_rows:A08",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "8b3358935dac73d05c3540d7b90ed5fc0a6fffd8b33bd57957e361c67e3f4a13",
+      "work_packages": [
+        "WP07",
+        "WP08",
+        "WP09"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "07",
+        "08"
+      ],
+      "fixture": "Exact price examples at 0/6/9 decimals and raw amounts above 2^53",
+      "expected": "A",
+      "required_effect": "Rational SOL/token uses both scales; the three section 8 examples all equal 0.5; no floating-point reconstruction",
+      "source": "docs/semantic-route-contract-20261127.md:857"
+    },
+    {
+      "ordinal": 116,
+      "row_key": "mandatory_case_rows:A09",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "d042644e4402ca245776ab2cf6612aa3f8e80543b284a9bb23d995ae2f5ace90",
+      "work_packages": [
+        "WP07",
+        "WP08",
+        "WP09"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "07",
+        "08"
+      ],
+      "fixture": "Wrap/swap/unwrap or rent principal counted twice",
+      "expected": "R",
+      "required_effect": "Economic I/O/L/R counted once; internal actions remain in trace facts, not duplicate PnL",
+      "source": "docs/semantic-route-contract-20261127.md:858"
+    },
+    {
+      "ordinal": 117,
+      "row_key": "mandatory_case_rows:C01",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "2cf3943db52917505f9bc7479858ab3b03150cadc708988b806c0f97109cb33e",
+      "work_packages": [
+        "WP04",
+        "WP06",
+        "WP07",
+        "WP08",
+        "WP09",
+        "WP10"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "07",
+        "08",
+        "09",
+        "11"
+      ],
+      "fixture": "Existing v1 canonical data and digests after migration two",
+      "expected": "A",
+      "required_effect": "Bytes/values unchanged; no defaulted approval or basis rewrite",
+      "source": "docs/semantic-route-contract-20261127.md:859"
+    },
+    {
+      "ordinal": 118,
+      "row_key": "mandatory_case_rows:C02",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "b48c8fe58adbb14fb830257f1276ab85947f7b0b7427e422a68ab609a365b23c",
+      "work_packages": [
+        "WP04",
+        "WP06",
+        "WP07",
+        "WP08",
+        "WP09",
+        "WP10"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "07",
+        "08",
+        "09",
+        "11"
+      ],
+      "fixture": "v1 VERIFIED replay offered as v2-approved",
+      "expected": "R",
+      "required_effect": "Explicit legacy blocker, never invented simulation floor",
+      "source": "docs/semantic-route-contract-20261127.md:860"
+    },
+    {
+      "ordinal": 119,
+      "row_key": "mandatory_case_rows:C03",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "4e3ad5638a9a96abcb1730603240197734cc1489615e0fd729ccff48cab9ff5a",
+      "work_packages": [
+        "WP04",
+        "WP06",
+        "WP07",
+        "WP08",
+        "WP09",
+        "WP10"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "07",
+        "08",
+        "09",
+        "11"
+      ],
+      "fixture": "Unknown contract version or dropped-field decoder",
+      "expected": "R/U",
+      "required_effect": "Refuse writes; visible recovery blocker rather than omission",
+      "source": "docs/semantic-route-contract-20261127.md:861"
+    },
+    {
+      "ordinal": 120,
+      "row_key": "mandatory_case_rows:C04",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "c754c5c93b1ed27f39e97186297e0af55fbe260396da0cba606bb26a09416f6b",
+      "work_packages": [
+        "WP04",
+        "WP06",
+        "WP07",
+        "WP08",
+        "WP09",
+        "WP10"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "07",
+        "08",
+        "09",
+        "11"
+      ],
+      "fixture": "Old unscoped live writer on an unrelated mint after cutover",
+      "expected": "R",
+      "required_effect": "DB-wide capability/role boundary, not only reservation collision",
+      "source": "docs/semantic-route-contract-20261127.md:862"
+    },
+    {
+      "ordinal": 121,
+      "row_key": "mandatory_case_rows:C05",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "da0cc58df0195da05df0350f274d9077d3bbc1c53a523072378ed30d77fedb01",
+      "work_packages": [
+        "WP04",
+        "WP06",
+        "WP07",
+        "WP08",
+        "WP09",
+        "WP10"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "07",
+        "08",
+        "09",
+        "11"
+      ],
+      "fixture": "V1/V2 owner attempt in different lock namespaces",
+      "expected": "R",
+      "required_effect": "Same advisory namespace/generation; simultaneous owner impossible",
+      "source": "docs/semantic-route-contract-20261127.md:863"
+    },
+    {
+      "ordinal": 122,
+      "row_key": "mandatory_case_rows:C06",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "04a3856118682099cd4934194f61f7be4edc888bf7b4b85d237188a9c9a22dd4",
+      "work_packages": [
+        "WP04",
+        "WP06",
+        "WP07",
+        "WP08",
+        "WP09",
+        "WP10"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "07",
+        "08",
+        "09",
+        "11"
+      ],
+      "fixture": "Duplicate signature/origin or active mint across versions",
+      "expected": "R",
+      "required_effect": "Unified ownership/reservation uniqueness",
+      "source": "docs/semantic-route-contract-20261127.md:864"
+    },
+    {
+      "ordinal": 123,
+      "row_key": "mandatory_case_rows:C07",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "7638642b4e281b6a7a2e6f130ac9d8f8fb35da9de5036b4f8e230b97b59b8bcf",
+      "work_packages": [
+        "WP04",
+        "WP06",
+        "WP07",
+        "WP08",
+        "WP09",
+        "WP10"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "07",
+        "08",
+        "09",
+        "11"
+      ],
+      "fixture": "V1 ACCOUNTED buy still has an open generation",
+      "expected": "U",
+      "required_effect": "Legacy exit/review explicitly inventoried; no silent stranding/adoption",
+      "source": "docs/semantic-route-contract-20261127.md:865"
+    },
+    {
+      "ordinal": 124,
+      "row_key": "mandatory_case_rows:C08",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "88b9614631da57606970453e11b05a9ae264b26060df97f1a5f97e6b49916060",
+      "work_packages": [
+        "WP04",
+        "WP06",
+        "WP07",
+        "WP08",
+        "WP09",
+        "WP10"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "07",
+        "08",
+        "09",
+        "11"
+      ],
+      "fixture": "Approval/evidence/apply transaction rollback, response loss/restart",
+      "expected": "U/A",
+      "required_effect": "Never resend; committed facts recover; trade/position/rent/PnL effects once",
+      "source": "docs/semantic-route-contract-20261127.md:866"
+    },
+    {
+      "ordinal": 125,
+      "row_key": "mandatory_case_rows:C09",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "184248b357d7278521e09533b746386ef40cc57e298ba412f7003c87863e2705",
+      "work_packages": [
+        "WP04",
+        "WP06",
+        "WP07",
+        "WP08",
+        "WP09",
+        "WP10"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "07",
+        "08",
+        "09",
+        "11"
+      ],
+      "fixture": "Simulated request shares live order/mint identifiers",
+      "expected": "R",
+      "required_effect": "Separate simulation namespace; cannot fence/clear live claims",
+      "source": "docs/semantic-route-contract-20261127.md:867"
+    },
+    {
+      "ordinal": 126,
+      "row_key": "mandatory_case_rows:C10",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "edfb5181c805e20337475658195b96c9393a36172c0125036d94ac1a2251da60",
+      "work_packages": [
+        "WP04",
+        "WP06",
+        "WP07",
+        "WP08",
+        "WP09",
+        "WP10"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "07",
+        "08",
+        "09",
+        "11"
+      ],
+      "fixture": "Construct every supporting record in topological order, then alter a referenced payload or add an ancestor backlink",
+      "expected": "A/R",
+      "required_effect": "Valid DAG resolves; changed payload/hash or approval/evidence hash cycle rejected before approval",
+      "source": "docs/semantic-route-contract-20261127.md:868"
+    },
+    {
+      "ordinal": 127,
+      "row_key": "mandatory_case_rows:C11",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "7ec9dbd83793059d171ce0d227b6ced38f631fd50be513371a2edccaeaa570f7",
+      "work_packages": [
+        "WP04",
+        "WP06",
+        "WP07",
+        "WP08",
+        "WP09",
+        "WP10"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "07",
+        "08",
+        "09",
+        "11"
+      ],
+      "fixture": "Unknown/missing template tag, scalar type, optional encoding or unresolved prerequisite kind",
+      "expected": "R",
+      "required_effect": "Canonical encoding has one interpretation; unvalidated 64-hex strings never grant trust",
+      "source": "docs/semantic-route-contract-20261127.md:869"
+    },
+    {
+      "ordinal": 128,
+      "row_key": "mandatory_case_rows:C12",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "ff1282e9c905a7e6d2c18a89b4ae50324ad84ddd9ee0e37baa9c1d33dda7321c",
+      "work_packages": [
+        "WP04",
+        "WP06",
+        "WP07",
+        "WP08",
+        "WP09",
+        "WP10"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "07",
+        "08",
+        "09",
+        "11"
+      ],
+      "fixture": "Metadata network fee uses invented destination/instruction index",
+      "expected": "R",
+      "required_effect": "Only typed RUNTIME_FEE/TRANSACTION_METADATA representation; amount equals metadata F",
+      "source": "docs/semantic-route-contract-20261127.md:870"
+    },
+    {
+      "ordinal": 129,
+      "row_key": "mandatory_case_rows:C13",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "3f7fb763489d7d82b9f48928c7060ff01decf91d9494769b030178cc2ae794e3",
+      "work_packages": [
+        "WP04",
+        "WP06",
+        "WP07",
+        "WP08",
+        "WP09",
+        "WP10"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "07",
+        "08",
+        "09",
+        "11"
+      ],
+      "fixture": "Reserve creation/release, recreate same account or stale asset revision",
+      "expected": "A/R",
+      "required_effect": "Matching generation/evidence conserves principal; re-creation new generation; stale or duplicate release refuses without losing history",
+      "source": "docs/semantic-route-contract-20261127.md:871"
+    },
+    {
+      "ordinal": 130,
+      "row_key": "mandatory_case_rows:C14",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW",
+      "row_sha256": "1483ff264a1f38df3b641479ff1958f8ac57e9379398e08189d2a7abb74200ad",
+      "work_packages": [
+        "WP04",
+        "WP06",
+        "WP07",
+        "WP08",
+        "WP09",
+        "WP10"
+      ],
+      "dependencies": [
+        "02",
+        "03",
+        "07",
+        "08",
+        "09",
+        "11"
+      ],
+      "fixture": "Set-input permutations, duplicate members or noncanonical encoded order",
+      "expected": "A/R",
+      "required_effect": "Constructor permutations yield the same digest; duplicate members and unsorted canonical payloads refuse; semantic wire lists are never reordered",
+      "source": "docs/semantic-route-contract-20261127.md:872"
+    },
+    {
+      "ordinal": 131,
+      "row_key": "local_control_rows:PJ01",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "b1cce3bfce8835ca3193eecbfa3052b1e7e8fb78eac857ccdf760e1eec25322a",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Exact roundtrip.paper-input.json",
+      "expected_result": "PASS exit0",
+      "expected_effect": "4 exact expected frames; cash9400,networkfees200,PnL-600,no position; exact input/state/frame hashes"
+    },
+    {
+      "ordinal": 132,
+      "row_key": "local_control_rows:PJ02",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "fac02f829f227aacd9ec5eed8519449c5abe126703b0100f631efc35a746dd2d",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Read PJ01 input+journal in a new reconcile process",
+      "expected_result": "PASS exit0",
+      "expected_effect": "Same final state/head/file hashes; zero appended bytes/effects; MODEL_VALIDATION_ONLY,durable_ack=false,NOT_ESTABLISHED_READ_ONLY; no Sync call or durable receipt claim"
+    },
+    {
+      "ordinal": 133,
+      "row_key": "local_control_rows:PJ03",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "fe578a7dad2e5906ee925bdd02a8136c9f732884da928d81f22c3c0e3b9ba859",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Completed run --resume with identical input",
+      "expected_result": "PASS exit0",
+      "expected_effect": "Same4frames/filebytes; entry and exit accounted once; validate whole log then successful locked recovery file+required directory Sync before no-op durable ACK"
+    },
+    {
+      "ordinal": 134,
+      "row_key": "local_control_rows:PJ04",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "c5133194c33639285bda3b1a9f1bff4676bde41fe3fad29d750a20acd6baada7",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Raw token quantity9007199254740993 with corresponding exact ratio/input, all values uint64-bounded",
+      "expected_result": "PASS exact integer",
+      "expected_effect": "No float/exponent/rounding; exact input-to-record-to-replay equality"
+    },
+    {
+      "ordinal": 135,
+      "row_key": "local_control_rows:PJ05",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "2ea4721108dc6b15b2e1f7fe0d4fbd4fca0f9656fef603a1e4cca23f471949c7",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Known F100,P20 included,T/L/R/slippage0",
+      "expected_result": "PASS supported paper fill",
+      "expected_effect": "Charge100 not120; priority not double-counted"
+    },
+    {
+      "ordinal": 136,
+      "row_key": "local_control_rows:PJ06",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "1512515be061d44f5d8643b74236c5cda18dbca3842240d4425e62aa2b6e64f1",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Entry F=[false] vs [true,\"0\"] with P=[true,\"0\"]",
+      "expected_result": "HOLD COST_UNKNOWN vs supported measured-zero arithmetic",
+      "expected_effect": "Unknown: no debit/position/fee; knownzero: exact specified hypothetical state"
+    },
+    {
+      "ordinal": 137,
+      "row_key": "local_control_rows:PJ07",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "22563e5bffe1e7cf6d46be97cc0466bd00c4b35b0b70754df3ddf63535ee1225",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Known P101,F100",
+      "expected_result": "FAIL exit30 input contradiction",
+      "expected_effect": "No namespace/journal created, no financial effects"
+    },
+    {
+      "ordinal": 138,
+      "row_key": "local_control_rows:PJ08",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "b3c8de8d8da3b9c917d0b2eecbe232cfdfd874d397c2e7c33ca9375cd5e0b3af",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Known L20,R0; L0,R5; L20,R20",
+      "expected_result": "HOLD UNSUPPORTED_RENT",
+      "expected_effect": "Retain input L/R; no fill; never coerce zero or net rent against caps"
+    },
+    {
+      "ordinal": 139,
+      "row_key": "local_control_rows:PJ09",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "1561ee64fe8a1d5186ef41884ab9b823595b4219dc11add05632c63efab8ebcb",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Entry valid; exit network fee unknown",
+      "expected_result": "HOLD exit20",
+      "expected_effect": "Cash8900,qty100,basis1100,realizedPnL0 retained; no invented flat book"
+    },
+    {
+      "ordinal": 140,
+      "row_key": "local_control_rows:PJ10",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "f312b2093afba8c3ae939f4140077519f39cc9bf65ca14ec81fb3edc83c36050",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "I19,Num10,Den1,bps1000,minOut1",
+      "expected_result": "PASS arithmetic oracle Q1",
+      "expected_effect": "One rational floor, not floor19/10 then slippage=zero"
+    },
+    {
+      "ordinal": 141,
+      "row_key": "local_control_rows:PJ11",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "74741439e2213e40efb75a812d17fae56d4abed30fd7764580bcbe0bc61a809f",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Existing qty100/basis1100,cash8900; exitO99,F100,T0,minOut99",
+      "expected_result": "PASS supported paper exit",
+      "expected_effect": "Cash8899,realizedPnL-1101,position closed; no clamp tozero"
+    },
+    {
+      "ordinal": 142,
+      "row_key": "local_control_rows:PJ12",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "c09223c84f9be1076e057bce28a51c113aaf21bdba1a72af4bf06c5d85743f20",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Entry gross1201 above cap1200; output below min; insufficient cash",
+      "expected_result": "HOLD CAP_OR_CASH or MIN_OUTPUT_OR_NO_FILL",
+      "expected_effect": "No debit/position creation or modeled chain fee"
+    },
+    {
+      "ordinal": 143,
+      "row_key": "local_control_rows:PJ13",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "4589188a58b03c70be2a8e6ddc5a07bd4b129d1f6e1581128fb7ca27bb7b166f",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "I=18446744073709551615,F=1,T=0; stored debit sum over uint64; separately a wide intermediate with in-range quotient",
+      "expected_result": "HOLD AMOUNT_OVERFLOW for stored sum; exact result for valid wide intermediate",
+      "expected_effect": "No wrapped arithmetic, state mutation or frame acknowledging a fill"
+    },
+    {
+      "ordinal": 144,
+      "row_key": "local_control_rows:PJ14",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "86b124b4bc9bb26e427291310d8db6ca7d31fbe5ea5326fdc341486ec04a91ca",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Ts1000000,Tr1000010,Te1000100; maximum age100",
+      "expected_result": "PASS age equality",
+      "expected_effect": "age100/lag10 admitted if every other bound valid"
+    },
+    {
+      "ordinal": 145,
+      "row_key": "local_control_rows:PJ15",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "1453c8df6bd2ca0db1b1c351bf10e39736a052527accffefe46cca97740cc85d",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "PJ14 with Te1000101",
+      "expected_result": "HOLD STALE_SOURCE",
+      "expected_effect": "age101 held, no financial change"
+    },
+    {
+      "ordinal": 146,
+      "row_key": "local_control_rows:PJ16",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "9c7eac47afe3b4410f8ecadd6d57fd5dd1e2fc5a50243fa2c2ac879eea860b46",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Ts1000000,Tr1000050,Te1000050; maxlag50",
+      "expected_result": "PASS lag equality",
+      "expected_effect": "age50/lag50 admitted if all other bounds valid"
+    },
+    {
+      "ordinal": 147,
+      "row_key": "local_control_rows:PJ17",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "b2610acd18f11062f7e447da5b9ed3ca451bd3d89966ef20f1dfdd82018650a9",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "PJ16 with Tr=Te1000051",
+      "expected_result": "HOLD ACQUISITION_LAG",
+      "expected_effect": "lag51 held, no financial change"
+    },
+    {
+      "ordinal": 148,
+      "row_key": "local_control_rows:PJ18",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "9e70c02d8ee953fce1d041454628af9fbbd9d70da311886f5f70ebb1a8af64de",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Missing source time, Tr<Ts, Te<Tr, future timestamp",
+      "expected_result": "HOLD TIME_UNKNOWN or CLOCK_ORDER",
+      "expected_effect": "No unsigned subtraction wrap or wall-clock substitution on replay"
+    },
+    {
+      "ordinal": 149,
+      "row_key": "local_control_rows:PJ19",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "dc2f42c3a70d665be3afee72314a767f80647548b5735640936fc64e92d02b81",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Change DataMode to LIVE_CAPTURE/RECORDED_CAPTURE or unaccepted trust/coverage",
+      "expected_result": "HOLD EXTERNAL_PROFILE_NOT_ACCEPTED or TRUST_OR_COVERAGE_UNKNOWN",
+      "expected_effect": "Observed metadata cannot self-authorize fills or activation"
+    },
+    {
+      "ordinal": 150,
+      "row_key": "local_control_rows:PJ20",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "b70c5150cd8ecd7e7cd3d4a013dd35882a29e63d451e385578c4b1ad6ebf2a60",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Synthetic base64 body/hash/price/source-time disagreement",
+      "expected_result": "FAIL exit30",
+      "expected_effect": "Reject before journal creation; no decoded source body instructions executed"
+    },
+    {
+      "ordinal": 151,
+      "row_key": "local_control_rows:PJ21",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "f417eff390ad05e1605ae3bd39dbb6af4fb0731119da17cf870df451bdb50fcb",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Unknown version/tag, extra/missing field, object/duplicate-key/escaped alias at any array position",
+      "expected_result": "FAIL exit30",
+      "expected_effect": "No partial record; existing journal bytes unchanged"
+    },
+    {
+      "ordinal": 152,
+      "row_key": "local_control_rows:PJ22",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "08408e48535fbb1c5ece59657b70452f3013b2bab8875414a9e7cea7f917bf4b",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Raw JSON number for amount, null,1e3,+1,01,-0,overflow,extra JSON document/whitespace",
+      "expected_result": "FAIL exit30",
+      "expected_effect": "No silent default/round/normalize; bytes retained"
+    },
+    {
+      "ordinal": 153,
+      "row_key": "local_control_rows:PJ23",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "3818e3d24dff17ab19506506dfacafd68ebd9bb74d1c803213ea06a6d23748de",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Change RunID/network/mint/decimals/generation/full-sell quantity or input/profile digest; duplicate StepID, duplicate ObservationID, missing/ambiguous observation ref or decreasing step evaluation time",
+      "expected_result": "FAIL structural input/log mismatch or HOLD POSITION_MISMATCH for valid planned sale",
+      "expected_effect": "No adoption of another namespace/position; no accounting effects; all duplicate/reference/time-order structural input failures reject before namespace creation"
+    },
+    {
+      "ordinal": 154,
+      "row_key": "local_control_rows:PJ24",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "297e3f4bfc4d6e5276a9d3ad97aa1dd3193d83da0fab3f474e73bad86412af28",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Append API same EventID and identical frozen request after lost acknowledgement",
+      "expected_result": "Return prior durable receipt",
+      "expected_effect": "No second frame/debit/position/fee/effect; current-process locked durability barrier required; a fresh process establishes it even for a stored completed event"
+    },
+    {
+      "ordinal": 155,
+      "row_key": "local_control_rows:PJ25",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "e5c6d192927108cae0f58890d0e74803a764addefe3bd9687337a8743f21b552",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Same EventID with changed request; identical duplicate EventID/seq/frame stored physically",
+      "expected_result": "FAIL exit30",
+      "expected_effect": "No skip/tolerance that hides double effects; no append or partial recovered state"
+    },
+    {
+      "ordinal": 156,
+      "row_key": "local_control_rows:PJ26",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "a208f06225b3c304adcca36be78edd968e381b48be20e64f62f0a75a5e1df3cc",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Delete finalLF,truncate every suffix boundary,extra oversized/truncated frame",
+      "expected_result": "HOLD torn tail or FAIL invalid complete frame",
+      "expected_effect": "Whole log unaccepted; bytes unchanged, no valid-prefix account exposure"
+    },
+    {
+      "ordinal": 157,
+      "row_key": "local_control_rows:PJ27",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "c2145bc02f7c0a6cd8729c9b5260ccac31b4e107e343ad98c116bce032a8c4cb",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Recompute superficial frame digest after changing cash/basis/fee/payload while input fixed",
+      "expected_result": "FAIL exit30",
+      "expected_effect": "Replay recomputes expected transition/state; hash alone is insufficient"
+    },
+    {
+      "ordinal": 158,
+      "row_key": "local_control_rows:PJ28",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "3a234da889b31e0e23826a57ded6c047d337607eb2de2066b27fcb95de0b7399",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Second writer/reconciler contends while exclusive writer lock held",
+      "expected_result": "HOLD BUSY",
+      "expected_effect": "No waiting loop, append or unlocked state exposure; cross-process proof required"
+    },
+    {
+      "ordinal": 159,
+      "row_key": "local_control_rows:PJ29",
+      "status": "PARTIAL_FOREIGN_UID_CHECK_SKIPPED",
+      "row_sha256": "43084a1c01bcc6586ee2d77eac601839c1259742a974e9ea12d1eafff77bd154",
+      "work_packages": [
+        "WP13"
+      ],
+      "input_or_fault": "Existing dir,symlink component/replacement,hardlinked log,foreign UID/unsafe mode/unexpected file",
+      "expected_result": "FAIL or HOLD before writes",
+      "expected_effect": "No external/production path opened for mutation; retained existing bytes"
+    },
+    {
+      "ordinal": 160,
+      "row_key": "local_control_rows:PJ30",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "0719330844eb7c70ec5e92185321e6eddec42711d8183636e09d67b92910b846",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Injected short write/failed write/file Sync or directory Sync error",
+      "expected_result": "HOLD DURABILITY_UNKNOWN",
+      "expected_effect": "Poison writer, no candidate state/ack, no same-process retry; preserve exact bytes"
+    },
+    {
+      "ordinal": 161,
+      "row_key": "local_control_rows:PJ31",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "6c3df7ed4a9b7e8a9a402860152cfbf33d6db5fcf4702cff15c9514792331b73",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Kill self-test child after directory/file creation before OPEN acknowledgement",
+      "expected_result": "HOLD incomplete namespace or valid fresh-process replay",
+      "expected_effect": "Never auto-initialize/adopt/truncate; prove persisted identity before resume"
+    },
+    {
+      "ordinal": 162,
+      "row_key": "local_control_rows:PJ32",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "a879cc0440d07a47a4cb39d97e9eb5029ce048993e02b3e0330475a8637e5252",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Kill after complete OPEN Sync, before first step",
+      "expected_result": "Explicit resume only",
+      "expected_effect": "Reconstruct empty synthetic start; process predetermined missing steps once"
+    },
+    {
+      "ordinal": 163,
+      "row_key": "local_control_rows:PJ33",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "a51eff3102a945c30b8722c4aa0f1ef1f4c15e7801129d138cef5aeb679c46da",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Kill after BUY bytes or Sync, before caller receives receipt",
+      "expected_result": "HOLD if torn; valid complete prefix resumes idempotently",
+      "expected_effect": "Entry debit/position/fee at most once; recovery synchronization before any durable receipt or extension, not merely before append"
+    },
+    {
+      "ordinal": 164,
+      "row_key": "local_control_rows:PJ34",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "93015caf5e718a0e69b67525ff43976152fa423977bc50fe8a286f81c465740b",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Kill after SELL Sync before CLOSE/report",
+      "expected_result": "Fresh reconcile shows valid incomplete run; explicit resume adds only missing CLOSE",
+      "expected_effect": "No repeated sale,fee or PnL; final cash9400/PnL-600 after completion"
+    },
+    {
+      "ordinal": 165,
+      "row_key": "local_control_rows:PJ35",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "c4f60f2ba2e584b56f74dfc54a3ea0ceeb846c9f2bc2a0b1eea10ae94069a01f",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Kill after CLOSE Sync before stdout",
+      "expected_result": "Fresh resume durable PASS after recovery Sync; read-only reconcile model PASS only",
+      "expected_effect": "Same head/file/state; no new frames; reconcile durable_ack=false, resume durable_ack=true only after current-process barrier"
+    },
+    {
+      "ordinal": 166,
+      "row_key": "local_control_rows:PJ36",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "4e258ea782a7d410d27f3aa42ed14c64c43b1d3b8f7e318cc536135f781b7fa2",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Input>1MiB,body>64KiB,frame>64KiB,journal>4MiB,>64frames,too many observations/steps",
+      "expected_result": "FAIL bounded refusal",
+      "expected_effect": "No unbounded allocate/loop, append or partial recovered state"
+    },
+    {
+      "ordinal": 167,
+      "row_key": "local_control_rows:PJ37",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "e62bb48c52e0fde0d1c7f37bb2748fa00f8e4c681cabc87dd7b8f871d3fc9ca9",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Static runtime import/call check and bounded runtime refusal probes",
+      "expected_result": "PASS boundary proof only",
+      "expected_effect": "No live executor/signer/config/DSN/network/subprocess runtime route; tests may spawn only their own helper"
+    },
+    {
+      "ordinal": 168,
+      "row_key": "local_control_rows:PJ38",
+      "status": "SCOPED_LINUX_AND_PORTABLE_EXCLUSION_PROVED_WHOLE_DARWIN_UNVERIFIED",
+      "row_sha256": "c7ed28f71c84d1a3df8539ea7a420d9c8556b6f61357cd795c71c08269b1defd",
+      "work_packages": [
+        "WP13"
+      ],
+      "input_or_fault": "Project build/list on supported Linux and a non-Linux compilation target",
+      "expected_result": "PASS scoped exclusion",
+      "expected_effect": "Linux-only new command does not break existing packages; no unsupported lock fallback"
+    },
+    {
+      "ordinal": 169,
+      "row_key": "local_control_rows:PJ39",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "3fb904161614991edff31c1d86267e090a33190cd7d2ffceceefa85b41b208e7",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Attempt import of production ACCOUNTED/signed/finalized rows,old inventory/JSONB row",
+      "expected_result": "FAIL unsupported paper format",
+      "expected_effect": "No production basis/history/DB access; full F1-B/F2 remain open"
+    },
+    {
+      "ordinal": 170,
+      "row_key": "local_control_rows:PJ40",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "8540c64db87ff9d13c104ed29d3cd456d1ca342c9f708900e969933387d4cfbd",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "HOLD then later missing position; premature/extra CLOSE or extra valid-looking frame after CLOSE",
+      "expected_result": "HOLD final if valid held run; FAIL malformed order",
+      "expected_effect": "PASS only1buy+1sell,no holds,empty inventory; no append after close"
+    },
+    {
+      "ordinal": 171,
+      "row_key": "local_control_rows:PJ41",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "b804b30df099a75e04311dd34efc17c9bf28ccda445cd7bea00fe0ed3145474e",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Complete CLOSE before/failed original Sync; fresh recovery file or required directory Sync fails",
+      "expected_result": "HOLD DURABILITY_UNKNOWN exit20",
+      "expected_effect": "Exact bytes unchanged; no extension/duplicate effect/durable ACK, state withheld; poison process, no retry"
+    },
+    {
+      "ordinal": 172,
+      "row_key": "local_control_rows:PJ42",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "d40b122038abd79595050dac4a7766a5525f49ca98966ee6d1c1ee7a7676b8b0",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Same complete uncertain CLOSE; next fresh recovery whole-log validation and all required Sync operations succeed",
+      "expected_result": "Completed no-op resume PASS exit0 with durable ACK",
+      "expected_effect": "Same head/file/state and one entry/exit only; no append; successful-barrier control for PJ41"
+    },
+    {
+      "ordinal": 173,
+      "row_key": "local_control_rows:OB01",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "e4e5a18f2b3bbb85d7d664bb1eb02b39d1e6a88db20ffebb60c8ecfd6bc39529",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "All four mocked responses from observation-fixture.json",
+      "expected": "OBSERVED_HOLD exit20; raw/normalized digests, three exact frames, no paper inventory or fills"
+    },
+    {
+      "ordinal": 174,
+      "row_key": "local_control_rows:OB02",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "0e2032bcc86b5c9bf11f0217dcdc3feeafe7d38c1c7fa2206c26ded0968f8de4",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Target unset/noncanonical; endpoint/URL flag or mode substitution",
+      "expected": "FAIL exit30 before namespace/HTTP; no fallback/config/env"
+    },
+    {
+      "ordinal": 175,
+      "row_key": "local_control_rows:OB03",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "34ba7e297aa9a3850adea857b28702347ab924bde293be17d1f8aa32ee223d82",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Wrong/unavailable genesis or mismatched RPC id",
+      "expected": "UNKNOWN_HOLD; no later HTTP calls; retain actual attempted vs NOT_ATTEMPTED slots"
+    },
+    {
+      "ordinal": 176,
+      "row_key": "local_control_rows:OB04",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "6b6f24189751dde00dac93055e08efd8d9eeaf5f4aab8a6c3ac7d98b1351942b",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Null mint account/wrong owner/type/missing authority/supply/decimals or inconsistent slot gap",
+      "expected": "UNKNOWN_HOLD with exact missingness; no guessed zero/authority/security/freshness"
+    },
+    {
+      "ordinal": 177,
+      "row_key": "local_control_rows:OB05",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "d49d9aa3040d8c0b1b72696035e3725e17909d355b020bb3393b2cac2fbed42e",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "DEX exact chain/base absent; optional marketCap missing or FDV-only",
+      "expected": "UNKNOWN_HOLD for missing required pair; retain RPC facts; never substitute FDV for market cap"
+    },
+    {
+      "ordinal": 178,
+      "row_key": "local_control_rows:OB06",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "297f848627f0dc699a61dd91307a6a95591724233bd1d67da8331ace092a1e45",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Wire 429/403/5xx/timeout/redirect/certificate error",
+      "expected": "UNKNOWN_HOLD; zero retries/rotation, <=4 allowed attempts, stop same capture on failure"
+    },
+    {
+      "ordinal": 179,
+      "row_key": "local_control_rows:OB07",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "3ff5440c9c6dbc4608a63dc2b64910f322350950e14731bc6dee53f88423817d",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Body>1MiB or raw aggregate/frame bound",
+      "expected": "UNKNOWN_HOLD with incomplete prefix digest only, no full-response digest; never accept truncated JSON"
+    },
+    {
+      "ordinal": 180,
+      "row_key": "local_control_rows:OB08",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "80e7aac94626be5b806d594d7844dea00751bdb6a3f979f7c76d87231ee7039e",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Provider duplicate keys/trailing value/invalid numeric/UTF8/depth or conflicting pool duplicates",
+      "expected": "UNKNOWN_HOLD, preserve bounded raw bytes; no permissive normalization or script execution"
+    },
+    {
+      "ordinal": 181,
+      "row_key": "local_control_rows:OB09",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "b32763a5a7cce407d2c793b84b86f645a19a62b851610e0c1d1f157903f6757e",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "New-process resume/reconcile of completed observation",
+      "expected": "No HTTP calls; resume locked barrier then durable HOLD, reconcile model-only HOLD; no duplicate observation"
+    },
+    {
+      "ordinal": 182,
+      "row_key": "local_control_rows:OB10",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "7824e6fa52675fae06b6ee392c5e88d6027cd7430fdf413014879cc293c3018b",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Crash after OPEN before recorded observation; unknown request completion",
+      "expected": "Resume never recaptures; UNKNOWN_HOLD CAPTURE_INTERRUPTED with UNKNOWN_AFTER_CRASH request slots; torn bytes refuse"
+    },
+    {
+      "ordinal": 183,
+      "row_key": "local_control_rows:OB11",
+      "status": "EXECUTED_SCOPED_OFFLINE_CONTROLS",
+      "row_sha256": "1cce0659a091ffb83af15b5ad25ab35503aa0fd75921e7f650b49f204acd0ca5",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "Actual observation inserted into PAPER_ONLY fill, or test fixture path labelled as actual live acquisition",
+      "expected": "Cross-mode conversion FAIL; test/acquisition paths preserve honest labels, no price conversion/fills. Hash-consistent owner-rewritten logs are not cryptographically authenticated or proved live by this unit."
+    },
+    {
+      "ordinal": 184,
+      "row_key": "local_control_rows:OB12",
+      "status": "PARTIAL_EXECUTED_PROVIDER_403_REFUSAL",
+      "row_sha256": "e4391c1c340d42f8a978c2eef53c68f105944792ccf8a1aee35b3b22a7d2504c",
+      "work_packages": [
+        "WP11"
+      ],
+      "input_or_fault": "After exact original-user target/read grant and offline acceptance: one actual bounded capture",
+      "expected": "Actual network/source/times/body completeness/errors recorded, OBSERVED_HOLD or UNKNOWN_HOLD only, action_allowed=false; fresh-process journal validation; no synthetic acceptance relabeled live"
+    },
+    {
+      "ordinal": 185,
+      "row_key": "auth_r2:SOURCE_DOCUMENTATION_HANDOFF",
+      "status": "DONE_DOCUMENTATION_ONLY",
+      "row_sha256": "e2c46035fd1a665b020e0fc81abbccbcf3c7c90269d327b0f6d1f00fc7647ddc",
+      "work_packages": [
+        "WP11"
+      ]
+    },
+    {
+      "ordinal": 186,
+      "row_key": "auth_r2:KEYLESS_BRANCH_MISMATCH",
+      "status": "DONE_SCOPE_MAPPING_ONLY",
+      "row_sha256": "0c67e975424baaaecc6388fa45a9b156007c1c3c912e51ca55e29ed66715904c",
+      "work_packages": [
+        "WP11"
+      ]
+    },
+    {
+      "ordinal": 187,
+      "row_key": "auth_r2:AUTH_IDENTITY_ECHO_CONTRACT",
+      "status": "OPEN_REVIEW_OWNED_CONCURRENTLY",
+      "row_sha256": "c12d974cf1518e75b0f09f57b91b49f7797bdf480f1c317fae4e5fcd18a1d6e2",
+      "work_packages": [
+        "WP11"
+      ]
+    },
+    {
+      "ordinal": 188,
+      "row_key": "auth_r2:ACCESS_ELIGIBILITY_FREE_ALLOWANCE",
+      "status": "OPEN_ORIGINAL_USER_DECISION",
+      "row_sha256": "834425fc261507d39558768e85339ecbb81b877fe70c0ba1020e8ccedc283062",
+      "work_packages": [
+        "WP11"
+      ]
+    },
+    {
+      "ordinal": 189,
+      "row_key": "auth_r2:USER_AUTH_EDIT_TEST_GRANT",
+      "status": "OPEN_NOT_GRANTED",
+      "row_sha256": "85eab6720459edd5cadb3b59f96cfdee63bc8f50a9241ec59e2477c96ba44f73",
+      "work_packages": [
+        "WP11"
+      ]
+    },
+    {
+      "ordinal": 190,
+      "row_key": "auth_r2:V2_POLICY_TRANSCRIPT_FREEZE",
+      "status": "OPEN_AFTER_DESIGN_AND_GRANT",
+      "row_sha256": "39d10b39015e538c5a8acd0aeef4f771515fda4ddc3b7a811b61021dc461492f",
+      "work_packages": [
+        "WP11"
+      ]
+    },
+    {
+      "ordinal": 191,
+      "row_key": "auth_r2:SIX_EXISTING_FILE_DELTA",
+      "status": "OPEN_NO_IMPLEMENTATION_GRANT",
+      "row_sha256": "b11f8d815e843f3aea2c496653c8043676820404de546daeeea281298ca67c2c",
+      "work_packages": [
+        "WP11"
+      ]
+    },
+    {
+      "ordinal": 192,
+      "row_key": "auth_r2:TARGETED_OFFLINE_AUTH_ACCEPTANCE",
+      "status": "OPEN_UNRUN",
+      "row_sha256": "6727c154ee3a42baf26ead278daf4d02dcae5f7c606e35f58c38f368335728ec",
+      "work_packages": [
+        "WP11"
+      ]
+    },
+    {
+      "ordinal": 193,
+      "row_key": "auth_r2:FROZEN_CODE_SECURITY_ACCEPTANCE",
+      "status": "OPEN_NOT_STARTED_FOR_CODE",
+      "row_sha256": "09d56272b2dc2a1bc1ed4e08361731fed6c8b94e05b375df41727388bbfac4dc",
+      "work_packages": [
+        "WP11"
+      ]
+    },
+    {
+      "ordinal": 194,
+      "row_key": "auth_r2:PATCH_BINARY_INPUT_SEAL",
+      "status": "OPEN_AFTER_DELTA_ACCEPTANCE",
+      "row_sha256": "6c822393b4a70ed981b4c66ba1a317eeb5c41cc1a848d22af0840a3bde07ec3a",
+      "work_packages": [
+        "WP11"
+      ]
+    },
+    {
+      "ordinal": 195,
+      "row_key": "auth_r2:SECURE_CREDENTIAL_PROVISION",
+      "status": "OPEN_NO_LOOKUP_OR_PROVISION_AUTHORIZED",
+      "row_sha256": "7682b0b57f59a434764cd62df0025a2467ddefd5fe1fe607574c010ba3f4b02e",
+      "work_packages": [
+        "WP11"
+      ]
+    },
+    {
+      "ordinal": 196,
+      "row_key": "auth_r2:NEW_WSOL_ONE_SHOT_GRANT",
+      "status": "OPEN_OLD_GRANT_CONSUMED",
+      "row_sha256": "53b9a04151cd27c6476603764f0b11fa1b9d80b70f95acb8afac42dfd7bf159b",
+      "work_packages": [
+        "WP11"
+      ]
+    },
+    {
+      "ordinal": 197,
+      "row_key": "auth_r2:ACTUAL_VALID_SOURCE_DATA",
+      "status": "OPEN_NO_SUCCESSFUL_DATA_ACCEPTANCE",
+      "row_sha256": "7a39700aa99488c0588f941fbd1b2e581a4d582cbad8a8117f024ccec8b46151",
+      "work_packages": [
+        "WP11"
+      ]
+    },
+    {
+      "ordinal": 198,
+      "row_key": "auth_r2:ACTUAL_AUTH_JOURNAL_FRESH_RECOVERY",
+      "status": "OPEN_V2_UNRUN_V1_REFUSAL_RECOVERY_DONE",
+      "row_sha256": "1f80772903f0ed7e292d1626eea5ebd2b7152e764cc55d1fda5e0786e4358a1a",
+      "work_packages": [
+        "WP11"
+      ]
+    },
+    {
+      "ordinal": 199,
+      "row_key": "auth_r2:POINT_IN_TIME_QUALITY_COST_POLICY",
+      "status": "OPEN_SEPARATE_CONTRACT",
+      "row_sha256": "f98ba820f931a3370e9244090903cae6160ec1b3e3df485a19fb6895b3813c85",
+      "work_packages": [
+        "WP11"
+      ]
+    },
+    {
+      "ordinal": 200,
+      "row_key": "auth_r2:ECONOMIC_PAPER_EVALUATION",
+      "status": "OPEN_UNIMPLEMENTED_UNMEASURED",
+      "row_sha256": "f4c0e2231546a776115d2173fb08146a1d2feb77e105162eef26056860ed3158",
+      "work_packages": [
+        "WP11"
+      ]
+    },
+    {
+      "ordinal": 201,
+      "row_key": "auth_r2:FOREIGN_UID_LIMIT",
+      "status": "OPEN_SKIPPED_UNACCEPTED",
+      "row_sha256": "c977d9910c0250fb3c72f6281ca2bd0ac04234a32d067dbe115f628d0b8005a2",
+      "work_packages": [
+        "WP13"
+      ]
+    },
+    {
+      "ordinal": 202,
+      "row_key": "auth_r2:DARWIN_WHOLE_BUILD_LIMIT",
+      "status": "OPEN_TIMEOUT_UNACCEPTED",
+      "row_sha256": "be9ea6cd1719d78e3bfb465f71dc0494a8b8676386e65bded84ced9c5416fa46",
+      "work_packages": [
+        "WP13"
+      ]
+    },
+    {
+      "ordinal": 203,
+      "row_key": "auth_r2:PHYSICAL_POWER_LOSS_LIMIT",
+      "status": "OPEN_UNPROVED",
+      "row_sha256": "25f7efbb202fde1cf5b4125a4efa0c6fd74084300a96b87d7c29e92af2237fa9",
+      "work_packages": [
+        "WP13"
+      ]
+    },
+    {
+      "ordinal": 204,
+      "row_key": "auth_r2:PRODUCTION_DB_RUNTIME_FIXTURES",
+      "status": "OPEN_UNRUN_SEPARATELY_GATED",
+      "row_sha256": "b605b4e8497ada5055f65b197f5a815a656e02a57e22f121278027f05b7d19a1",
+      "work_packages": [
+        "WP07",
+        "WP10"
+      ]
+    },
+    {
+      "ordinal": 205,
+      "row_key": "auth_r2:FIRST_AND_FULL_ACCEPTANCE",
+      "status": "OPEN_NOT_READY",
+      "row_sha256": "32b428faeba1c2b9acf12f98ec10f25b17ea8c358ab1547184ec7c0a4f000544",
+      "work_packages": [
+        "WP14"
+      ]
+    }
+  ]
+}

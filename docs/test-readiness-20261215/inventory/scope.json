@@ -1,0 +1,130 @@
+{
+  "task": "Tasks 16 and 26, C16 design. Compare 39 invented single-lot examples with literal outcomes, check exact full-sale quantities, generation, uncertain delivery and retained reserve. No application exercise.",
+  "head": "be4582d3589692989b5e17496e05db65007d41fb",
+  "frozen_at_utc": "2026-12-15T07:22:25.272017+00:00",
+  "source_refs_sha256": {
+    "docs/next-phases-20261215/acceptance.json": "47bc370bfa94b7899ccc3b4fa4c3d7fa3db065fa870b4be333135e06153b93e1",
+    "docs/evidence/application-20261215/source.sha256": "4d45660174a478f1f121d34aca61ed33cc9c329942993904cfc182974ede5700",
+    "internal/pipeline/reconcile.go": "9606e65afac5c0d241f60ebcd3ad1c3993d1197c6f8c5aeefa4eecbb93f4b7d0",
+    "internal/exec/balance.go": "6b961c96de1d7fd1c94b59a797d3369d4079feee29f310528fe44fe4887b24ec",
+    "internal/exec/solana.go": "e54aa29ae9d292e0d9e0ad9592f7b82f21d54f72be67e0eba37eead2522236ce",
+    "internal/exec/exec.go": "887290c16b08dec729c5742029e38f8e58f9e5e97b0a6fea57a308578aa64a9e",
+    "internal/exec/verify.go": "edbb9f23544fd89aa1e24454d870041a7128a8442483db0193b04e5686ffd24d",
+    "internal/pipeline/accounting.go": "45a9e1fa177af9ab593dcb0c72afa672ee3d5429d822625dd8953f824b52a24f",
+    "docs/semantic-route-contract-20261127.md": "f1ce35baf066aae33415d4c7271b1dda3565b7b44a5b498e2ff454641f4e6447",
+    "docs/next-phases-20261215/durability.md": "46eaf875157fad4528029984d1700df2797c8bea43ab49b3f0acc28c36f880fd",
+    "docs/test-readiness-20261215/portfolio/test_accounting.py": "4eacccf36d9a6ee704edfa365023583fb6f92362efcf60d258ebfb9b35f36240"
+  },
+  "rows": [
+    {
+      "ordinal": 75,
+      "row_key": "mandatory_case_rows:I06",
+      "row_sha256": "6bf674bb86eb6861bbce1ca94892fd98be92f70b6975aa93c391478cd866b3e2",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW"
+    },
+    {
+      "ordinal": 94,
+      "row_key": "mandatory_case_rows:D06",
+      "row_sha256": "828f6bd50fa947029bead8cb6fd4b204b8d2c2dfa18729f721233ec4cf2a3a20",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW"
+    },
+    {
+      "ordinal": 95,
+      "row_key": "mandatory_case_rows:D07",
+      "row_sha256": "039ddf5103a4e3a7bb08eb746d75c8c54d65f57f74a83e350b24090854d91505",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW"
+    },
+    {
+      "ordinal": 105,
+      "row_key": "mandatory_case_rows:E09",
+      "row_sha256": "cae3abaddf05ffafb53e338e4ba7431bd5ec671e17e5bf69f9d9fd05a3af427e",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW"
+    },
+    {
+      "ordinal": 113,
+      "row_key": "mandatory_case_rows:A06",
+      "row_sha256": "88a596b3c4a07851d78bf526cd704f23b5d8319f68837d5fbb9d302c7b5a1734",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW"
+    },
+    {
+      "ordinal": 123,
+      "row_key": "mandatory_case_rows:C07",
+      "row_sha256": "7638642b4e281b6a7a2e6f130ac9d8f8fb35da9de5036b4f8e230b97b59b8bcf",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW"
+    }
+  ],
+  "inputs_sha256": {
+    "examples.json": "3c10bb651d498e861dd64e399c24686c0907a23d0e996564d011f1edc108894b",
+    "probe.py": "68201014c230e7ad7463a874476d431c42a03a15a5a9068d596180bf7407220b",
+    "test_probe.py": "75730619e8abd534b5668079a40c73b29ccd02ad97bee57d2623601da14a931d"
+  },
+  "tools_sha256": {
+    "/usr/bin/env": "9eb348120d7d8b0483606800bca91fb5bb00321b77ead088cbc93a88163cdcff",
+    "/usr/bin/timeout": "3b5a0cab7f2db7bd4afbbfe94bd40899d29e34cddbf383bd6bfb2e19a368d31d",
+    "/usr/bin/bwrap": "33516b9cd1fa6432307ad71f23765fa30604b0a8d769dac0d2ba054e85aeec83",
+    "/usr/bin/python3": "2f02aa4f93265e0ad19d8ffaaef9703d515921c14474a451b8e2d83c583ca233"
+  },
+  "cwd": "repository root",
+  "argv": [
+    "/usr/bin/env",
+    "-i",
+    "/usr/bin/timeout",
+    "--kill-after=2s",
+    "15s",
+    "/usr/bin/bwrap",
+    "--unshare-user",
+    "--unshare-ipc",
+    "--unshare-pid",
+    "--unshare-uts",
+    "--unshare-net",
+    "--disable-userns",
+    "--new-session",
+    "--die-with-parent",
+    "--cap-drop",
+    "ALL",
+    "--ro-bind",
+    "/usr",
+    "/usr",
+    "--symlink",
+    "usr/lib",
+    "/lib",
+    "--symlink",
+    "usr/lib",
+    "/lib64",
+    "--dev",
+    "/dev",
+    "--ro-bind",
+    "docs/test-readiness-20261215/inventory",
+    "/examples",
+    "--chdir",
+    "/examples",
+    "--clearenv",
+    "/usr/bin/python3",
+    "-B",
+    "-S",
+    "test_probe.py",
+    "-v"
+  ],
+  "expected": {
+    "names": [
+      "test_account_identity_and_absence_on_both_sides",
+      "test_all_two_account_partitions_and_orders",
+      "test_ambiguous_fence_survives_changed_balance",
+      "test_every_field_is_required",
+      "test_independent_stage_bindings",
+      "test_literal_outcomes_and_preserved_obligations",
+      "test_raw_domain_even_if_every_stage_agrees",
+      "test_relative_tolerance_and_display_collision",
+      "test_reserve_identity_and_payer_delta"
+    ],
+    "exit": 0,
+    "stdout_bytes": 0,
+    "skips": 0,
+    "stderr": "unittest verbose results only"
+  },
+  "boundary": "Independent examples for the requested readiness analysis. Local user, read-only inputs, new network namespace, no bytecode cache or service access. No live wallets, Go or G01 commands, provider, database, process restart or spending. Save output once and stop on a mismatch. No production or ledger disposition.",
+  "output": [
+    "results.txt",
+    "receipt.json"
+  ]
+}

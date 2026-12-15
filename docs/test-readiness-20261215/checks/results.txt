@@ -1,0 +1,15 @@
+test_ambiguous_or_missing_paths_fail_before_reading_evidence (__main__.EvidenceChecks.test_ambiguous_or_missing_paths_fail_before_reading_evidence) ... ok
+test_clock_order_requires_utc (__main__.EvidenceChecks.test_clock_order_requires_utc) ... ok
+test_gap_report_and_raw_line_numbers (__main__.EvidenceChecks.test_gap_report_and_raw_line_numbers) ... ok
+test_history_uses_original_pair_and_keeps_all_december_gaps (__main__.EvidenceChecks.test_history_uses_original_pair_and_keeps_all_december_gaps) ... ok
+test_inventory_requires_exact_rows_and_successful_receipt (__main__.EvidenceChecks.test_inventory_requires_exact_rows_and_successful_receipt) ... ok
+test_ledger_sources_and_gap_flag (__main__.EvidenceChecks.test_ledger_sources_and_gap_flag) ... ok
+test_missing_extra_or_skipped_child_with_new_digest (__main__.EvidenceChecks.test_missing_extra_or_skipped_child_with_new_digest) ... ok
+test_missing_race_or_duplicate_credit (__main__.EvidenceChecks.test_missing_race_or_duplicate_credit) ... ok
+test_mode_scope_and_exit_are_bound (__main__.EvidenceChecks.test_mode_scope_and_exit_are_bound) ... ok
+test_portable_comparison_rejects_missing_historical_gap (__main__.EvidenceChecks.test_portable_comparison_rejects_missing_historical_gap) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 4.643s
+
+OK

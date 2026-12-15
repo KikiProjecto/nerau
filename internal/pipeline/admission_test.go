@@ -57,6 +57,145 @@ func (s *admissionSettings) Settings(context.Context, int64) (model.Settings, er
 	return s.value, s.err
 }
 
+func (s *admissionSettings) LookupSettings(ctx context.Context, chatID int64) (model.Settings, error) {
+	return s.Settings(ctx, chatID)
+}
+
+type operatorSettingsProbe struct {
+	value   model.Settings
+	err     error
+	lookups int
+	cancel  context.CancelFunc
+}
+
+func (*operatorSettingsProbe) Settings(context.Context, int64) (model.Settings, error) {
+	panic("operator display must not initialize missing settings")
+}
+
+func (s *operatorSettingsProbe) LookupSettings(_ context.Context, chatID int64) (model.Settings, error) {
+	if chatID != 7 {
+		panic("unexpected operator lookup")
+	}
+	s.lookups++
+	if s.cancel != nil {
+		s.cancel()
+	}
+	return s.value, s.err
+}
+
+func TestOperatorSettingsReadOnlyAndRecovery(t *testing.T) {
+	p, ex, notes := buyAccountingPipeline(true)
+	ctx := t.Context()
+	p.cfg.Limits.MinScore, p.cfg.Limits.MinKOLs, p.cfg.Limits.MaxTokenAgeMin = 92, 5, 13
+	p.cfg.Postgres.Enabled = true
+	if view, err := p.OperatorSettings(ctx, 7); err == nil || view != (model.OperatorSettings{}) {
+		t.Fatalf("absent configured store exposed defaults: %+v", view)
+	}
+	if s := p.settings(ctx); s.EngineRunning || s.ChatID != 7 {
+		t.Fatal("missing configured store enabled buying or lost monitor identity")
+	}
+	p.executeBuy(ctx, buyAccountingSignal("no-settings-adapter"))
+	if len(ex.buys) != 0 || p.approved.Load() != 0 {
+		t.Fatal("missing configured store admitted a buy")
+	}
+	row := model.Settings{ChatID: 7, AutoBuyAmount: 0.01234, SlippagePct: 1.75, JitoTipSOL: 0, UpdatedAt: time.Unix(12, 0)}
+	probe := &operatorSettingsProbe{value: row, err: errors.New("synthetic partial read")}
+	p.settingsStore = probe
+	p.buyAccountingFailed.Store(true)
+	if view, err := p.OperatorSettings(ctx, 7); err != model.ErrUnavailable || view != (model.OperatorSettings{}) {
+		t.Fatalf("partial read leaked state: %+v, %v", view, err)
+	}
+	probe.err = nil
+	want := row
+	want.MinScore, want.MinKOLs, want.MaxTokenAgeMin = 92, 5, 13
+	view, err := p.OperatorSettings(ctx, 7)
+	if err != nil || !view.FromStore || view.Effective != want || probe.value != row || sameAdmissionSettings(row, view.Effective) {
+		t.Fatalf("incorrect effective pause, thresholds or row identity: %+v, %v", view, err)
+	}
+	probe.value.EngineRunning = true
+	probe.value.MinScore, probe.value.MinKOLs, probe.value.MaxTokenAgeMin = 93, 4, 19
+	view, err = p.OperatorSettings(ctx, 7)
+	if err != nil || !view.FromStore || view.Effective != probe.value || probe.lookups != 3 || !p.ProcessStats().AccountingHold {
+		t.Fatalf("new settings were stale or cleared hold: %+v, %v", view, err)
+	}
+	if len(ex.buys)+len(ex.sells)+len(notes.notes) != 0 {
+		t.Fatal("display attempted execution or notification")
+	}
+}
+
+func TestOperatorSettingsRefusesMalformedOrCanceledRead(t *testing.T) {
+	p, _, _ := buyAccountingPipeline(true)
+	probe := &operatorSettingsProbe{value: model.DefaultSettings(7)}
+	p.settingsStore = probe
+	refuse := func(ctx context.Context, id int64) {
+		t.Helper()
+		if view, err := p.OperatorSettings(ctx, id); err != model.ErrUnavailable || view != (model.OperatorSettings{}) {
+			t.Fatalf("invalid read returned %+v, %v", view, err)
+		}
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	refuse(ctx, 7)
+	refuse(nil, 7)
+	refuse(t.Context(), 0)
+	refuse(t.Context(), 8)
+	if probe.lookups != 0 {
+		t.Fatal("canceled or unauthorized call reached settings")
+	}
+	for _, change := range []func(*model.Settings){
+		func(s *model.Settings) { s.ChatID++ },
+		func(s *model.Settings) { s.SlippagePct = 0 },
+		func(s *model.Settings) { s.AutoBuyAmount = math.NaN() },
+		func(s *model.Settings) { s.JitoTipSOL = math.Inf(1) },
+		func(s *model.Settings) { s.MinScore = 101 },
+		func(s *model.Settings) { s.MinKOLs = -1 },
+		func(s *model.Settings) { s.MaxTokenAgeMin = -1 },
+		func(s *model.Settings) { s.MaxTokenAgeMin = int(math.MaxInt64/int64(time.Minute) + 1) },
+	} {
+		probe.value = model.DefaultSettings(7)
+		change(&probe.value)
+		refuse(t.Context(), 7)
+	}
+	probe.value = model.DefaultSettings(7)
+	probe.value.MinKOLs, p.cfg.Limits.MinKOLs = 0, 0
+	refuse(t.Context(), 7)
+	probe.value.MinKOLs = 3
+	ctx, cancel = context.WithCancel(t.Context())
+	defer cancel()
+	probe.cancel = cancel
+	refuse(ctx, 7)
+	if ctx.Err() == nil {
+		t.Fatal("cancellation did not occur during lookup")
+	}
+}
+
+type operatorPingProbe struct {
+	lifecycleWallets
+	calls int
+	err   error
+}
+
+func (w *operatorPingProbe) Ping(context.Context) (time.Duration, error) {
+	w.calls++
+	return time.Second, w.err
+}
+
+func TestOperatorStatsDiscardsFailedPingDuration(t *testing.T) {
+	p, _, _ := buyAccountingPipeline(true)
+	probe := &operatorPingProbe{err: model.ErrUnavailable}
+	p.state = probe
+	if p.ProcessStats().RedisPing != 0 || probe.calls != 0 {
+		t.Fatal("local hold snapshot probed Redis")
+	}
+	if p.Stats(t.Context()).RedisPing != 0 || probe.calls != 1 {
+		t.Fatal("failed ping reported as successful")
+	}
+	probe.err = nil
+	if p.Stats(t.Context()).RedisPing != time.Second || probe.calls != 2 {
+		t.Fatal("successful ping missing after recovery")
+	}
+}
+
 type admissionNativePrice struct {
 	read func() (*model.NativePrice, error)
 }
@@ -167,6 +306,156 @@ func TestBuyRechecksAfterBlockingDependencies(t *testing.T) {
 	}
 }
 
+func TestBuyRechecksRiskAfterQuote(t *testing.T) {
+	for _, change := range []string{"accounting hold", "unknown outcome", "duplicate", "exposure", "realized loss", "unreadable positions", "unreadable pnl"} {
+		t.Run(change, func(t *testing.T) {
+			p, ex, _ := buyAccountingPipeline(true)
+			ctx := t.Context()
+			sig := buyAccountingSignal("mint-new")
+			positions := p.positions.(*memPositions)
+			seen := false
+			p.sources.NativePrice = admissionNativePrice{read: func() (*model.NativePrice, error) {
+				seen = true
+				switch change {
+				case "accounting hold":
+					p.buyAccountingFailed.Store(true)
+				case "unknown outcome":
+					p.unresolved.Store(tradeKey(sig.Chain, "other"), true)
+				case "duplicate", "exposure":
+					pos := model.Position{ChatID: 7, Chain: sig.Chain, Token: sig.Token, CostSOL: 0.1}
+					if change == "exposure" {
+						pos.Token, pos.CostSOL = "other", p.cfg.Risk.MaxExposureSOL
+					}
+					if ok, err := positions.OpenPosition(ctx, pos); !ok || err != nil {
+						t.Fatalf("fixture open: %v", err)
+					}
+				case "realized loss":
+					positions.closed = append(positions.closed, closedPosition{chatID: p.cfg.TelegramChatID, at: time.Now(), pnl: -p.cfg.Risk.MaxDailyLossSOL})
+				case "unreadable positions", "unreadable pnl":
+					p.positions = failedRiskRead{memPositions: positions, failPnL: change == "unreadable pnl"}
+				}
+				return &model.NativePrice{USDPerSOL: 150, ObservedAt: time.Now().UTC()}, nil
+			}}
+			p.executeBuy(ctx, sig)
+			if !seen || len(ex.buys) != 0 || p.approved.Load() != 0 || p.traded.Load() != 0 {
+				t.Fatalf("quote=%v buys=%d approved=%d trades=%d", seen, len(ex.buys), p.approved.Load(), p.traded.Load())
+			}
+		})
+	}
+}
+
+type failedRiskRead struct {
+	*memPositions
+	failPnL bool
+}
+
+func (s failedRiskRead) Positions(ctx context.Context, chatID int64) ([]model.Position, error) {
+	if !s.failPnL {
+		return nil, model.ErrUnavailable
+	}
+	return s.memPositions.Positions(ctx, chatID)
+}
+
+func (s failedRiskRead) RealizedPnL(context.Context, int64, time.Time) (float64, error) {
+	return 0, model.ErrUnavailable
+}
+
+func TestExitCanFinishDuringBuyQuoteAndInvalidatesAdmission(t *testing.T) {
+	p, ex, _ := buyAccountingPipeline(true)
+	ctx := t.Context()
+	pos := model.Position{ChatID: 7, Chain: model.ChainSolana, Token: "mint-old", Quantity: 100, CostSOL: 0.31}
+	if ok, err := p.positions.OpenPosition(ctx, pos); !ok || err != nil {
+		t.Fatalf("fixture open: %v", err)
+	}
+	open, _ := p.positions.Positions(ctx, 7)
+	entered, release, done := make(chan struct{}), make(chan struct{}), make(chan struct{})
+	var calls atomic.Int32
+	p.sources.NativePrice = admissionNativePrice{read: func() (*model.NativePrice, error) {
+		if calls.Add(1) == 1 {
+			close(entered)
+			<-release
+		}
+		return &model.NativePrice{USDPerSOL: 150, ObservedAt: time.Now().UTC()}, nil
+	}}
+	go func() {
+		defer close(done)
+		p.executeBuy(ctx, buyAccountingSignal("mint-new"))
+	}()
+	var once sync.Once
+	t.Cleanup(func() { once.Do(func() { close(release) }); lifecycleWait(t, done) })
+	lifecycleWait(t, entered)
+	exited := make(chan struct{})
+	go func() {
+		defer close(exited)
+		p.exitPosition(ctx, model.DefaultSettings(7), open[0], time.Now().UTC(), 1, "stop loss")
+	}()
+	lifecycleWait(t, exited)
+	once.Do(func() { close(release) })
+	lifecycleWait(t, done)
+	remaining, err := p.positions.Positions(ctx, 7)
+	if err != nil || len(remaining) != 0 || len(ex.sells) != 1 || len(ex.buys) != 0 || p.approved.Load() != 0 {
+		t.Fatalf("exit must finish independently and invalidate the old admission: open=%d sells=%d buys=%d err=%v", len(remaining), len(ex.sells), len(ex.buys), err)
+	}
+	realized, err := p.positions.RealizedPnL(ctx, 7, time.Time{})
+	if err != nil || realized > -p.cfg.Risk.MaxDailyLossSOL || p.unsavedPnL() != 0 || p.hasUnresolved() {
+		t.Fatalf("exit did not account for loss: realized=%v err=%v", realized, err)
+	}
+}
+
+type delayedRiskRead struct {
+	*memPositions
+	afterRead func()
+}
+
+func (s delayedRiskRead) RealizedPnL(ctx context.Context, chatID int64, since time.Time) (float64, error) {
+	pnl, err := s.memPositions.RealizedPnL(ctx, chatID, since)
+	s.afterRead()
+	return pnl, err
+}
+
+func TestBuyRejectsChangesDuringFinalRiskRead(t *testing.T) {
+	for _, change := range []string{"exit after snapshot", "exit in progress", "hold", "unknown outcome", "pause", "expired market"} {
+		t.Run(change, func(t *testing.T) {
+			p, ex, _ := buyAccountingPipeline(true)
+			ctx := t.Context()
+			reader := &admissionSettings{value: p.settings(ctx)}
+			p.settingsStore = reader
+			sig := buyAccountingSignal("mint-new")
+			store := p.positions.(*memPositions)
+			if ok, err := store.OpenPosition(ctx, model.Position{ChatID: 7, Token: "other", Chain: sig.Chain, CostSOL: 0.31, Quantity: 10}); !ok || err != nil {
+				t.Fatalf("fixture open: %v", err)
+			}
+			open, _ := store.Positions(ctx, 7)
+			reads := 0
+			p.positions = delayedRiskRead{store, func() {
+				reads++
+				if reads != 2 {
+					return
+				}
+				switch change {
+				case "exit after snapshot":
+					p.exitPosition(ctx, reader.value, open[0], time.Now().UTC(), 1, "stop loss")
+				case "exit in progress":
+					p.exitMu.Lock()
+					t.Cleanup(p.exitMu.Unlock)
+				case "hold":
+					p.buyAccountingFailed.Store(true)
+				case "unknown outcome":
+					p.unresolved.Store(tradeKey(sig.Chain, "other"), true)
+				case "pause":
+					reader.value.EngineRunning = false
+				case "expired market":
+					sig.Market.ObservedAt = time.Now().Add(-2 * config.NativePriceMaxAge)
+				}
+			}}
+			p.executeBuy(ctx, sig)
+			if reads != 2 || len(ex.buys) != 0 || p.approved.Load() != 0 || p.traded.Load() != 0 {
+				t.Fatalf("risk reads=%d, buys=%d approved=%d trades=%d", reads, len(ex.buys), p.approved.Load(), p.traded.Load())
+			}
+		})
+	}
+}
+
 func TestAdmissionRejectsMalformedAndStaleSignals(t *testing.T) {
 	p, _, _ := buyAccountingPipeline(true)
 	now := time.Now().UTC()
@@ -257,5 +546,43 @@ func TestBuyCountersRequireAdmissionAndValidReceipt(t *testing.T) {
 				t.Fatalf("failed execution created position: %+v %v", open, err)
 			}
 		})
+	}
+}
+
+func TestBuyEvidenceRecheckedBeforeAndAfterQuote(t *testing.T) {
+	for name, invalidate := range map[string]func(*model.Signal){
+		"security unavailable":  func(s *model.Signal) { s.Security = nil },
+		"new mint authority":    func(s *model.Signal) { s.Security.MintRevoked = model.Ptr(false) },
+		"missing tax":           func(s *model.Signal) { s.Security.SellTaxPct = nil },
+		"malformed tax":         func(s *model.Signal) { s.Security.BuyTaxPct = model.Ptr(math.NaN()) },
+		"tax over cap":          func(s *model.Signal) { s.Security.SellTaxPct = model.Ptr(5.1) },
+		"insider concentration": func(s *model.Signal) { s.Bubble.InsiderPct = model.Ptr(6.0) },
+		"missing holder data":   func(s *model.Signal) { s.Bubble = nil },
+		"unverified demand":     func(s *model.Signal) { s.Virality = &model.ViralityReport{DexPaid: model.Ptr(true)} },
+		"inflated score":        func(s *model.Signal) { s.Market.PrevVolumeUSD = nil },
+		"market unavailable":    func(s *model.Signal) { s.Market = nil },
+		"market switch":         func(s *model.Signal) { s.Market.Token = "other" },
+	} {
+		for _, after := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/after-quote=%t", name, after), func(t *testing.T) {
+				p, ex, notes := buyAccountingPipeline(true)
+				sig := buyAccountingSignal("mint-gates")
+				if !after {
+					invalidate(sig)
+				}
+				calls := 0
+				p.sources.NativePrice = admissionNativePrice{read: func() (*model.NativePrice, error) {
+					calls++
+					if after {
+						invalidate(sig)
+					}
+					return &model.NativePrice{USDPerSOL: 150, ObservedAt: time.Now().UTC()}, nil
+				}}
+				p.executeBuy(t.Context(), sig)
+				if (calls == 1) != after || calls > 1 || len(ex.buys) != 0 || len(notes.notes) != 0 || p.approved.Load() != 0 {
+					t.Fatalf("refusal effects: quotes=%d buys=%d notifications=%d", calls, len(ex.buys), len(notes.notes))
+				}
+			})
+		}
 	}
 }

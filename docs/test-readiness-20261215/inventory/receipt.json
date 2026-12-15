@@ -1,0 +1,24 @@
+{
+  "scope_sha256": "e7253f838620e5c2d0bec19be2dede589f82d201ec3e8f3ead1db9d9dc7312cf",
+  "start_utc": "2026-12-15T07:22:25.276602+00:00",
+  "end_utc": "2026-12-15T07:22:25.360945+00:00",
+  "exit": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "5c30999670cdb502f91ed1525f73d6267fb3e42382c100464d1788da4e8486dd",
+  "inputs_after_sha256": {
+    "examples.json": "3c10bb651d498e861dd64e399c24686c0907a23d0e996564d011f1edc108894b",
+    "probe.py": "68201014c230e7ad7463a874476d431c42a03a15a5a9068d596180bf7407220b",
+    "test_probe.py": "75730619e8abd534b5668079a40c73b29ccd02ad97bee57d2623601da14a931d"
+  },
+  "names": [
+    "test_account_identity_and_absence_on_both_sides",
+    "test_all_two_account_partitions_and_orders",
+    "test_ambiguous_fence_survives_changed_balance",
+    "test_every_field_is_required",
+    "test_independent_stage_bindings",
+    "test_literal_outcomes_and_preserved_obligations",
+    "test_raw_domain_even_if_every_stage_agrees",
+    "test_relative_tolerance_and_display_collision",
+    "test_reserve_identity_and_payer_delta"
+  ]
+}

@@ -6,6 +6,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
+	"strings"
 	"sync"
 	"time"
 
@@ -69,6 +71,12 @@ func New(cfg *config.Config, state hotState, m source.MarketSource, s source.Sec
 // HandleBuy records a detection and, when the KOL trigger fires, runs the
 // full analysis. It returns a non-nil signal only when a token is scored.
 func (e *Engine) HandleBuy(ctx context.Context, ev model.BuyEvent, settings model.Settings) (*model.Signal, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if ev.Chain != model.ChainSolana || strings.TrimSpace(ev.Token) == "" || strings.TrimSpace(ev.Wallet) == "" || strings.TrimSpace(ev.Signature) == "" || ev.At.IsZero() {
+		return nil, errors.New("incomplete Solana buy event")
+	}
 	fresh, err := e.state.RecordBuy(ctx, ev)
 	if err != nil {
 		return nil, err
@@ -132,8 +140,8 @@ func (e *Engine) Analyze(ctx context.Context, token string, chain model.Chain, k
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	if chain != model.ChainSolana {
-		return nil, fmt.Errorf("Solana is the only supported chain")
+	if chain != model.ChainSolana || strings.TrimSpace(token) == "" {
+		return nil, errors.New("Solana token required")
 	}
 	sig := &model.Signal{Token: token, Chain: chain, KOLCount: kolCount, DetectedAt: time.Now().UTC()}
 	limits := e.cfg.Limits
@@ -143,9 +151,11 @@ func (e *Engine) Analyze(ctx context.Context, token string, chain model.Chain, k
 	if settings.MinScore > 0 {
 		limits.MinScore = settings.MinScore
 	}
-	maxAge := time.Duration(limits.MaxTokenAgeMin) * time.Minute
 	if settings.MaxTokenAgeMin > 0 {
-		maxAge = time.Duration(settings.MaxTokenAgeMin) * time.Minute
+		limits.MaxTokenAgeMin = settings.MaxTokenAgeMin
+	}
+	if settings.MinKOLs < 0 || settings.MinScore < 0 || settings.MaxTokenAgeMin < 0 || limits.MinKOLs < 1 || limits.MinScore < 0 || limits.MinScore > 100 || limits.MaxTokenAgeMin < 1 || int64(limits.MaxTokenAgeMin) > math.MaxInt64/int64(time.Minute) {
+		return nil, errors.New("invalid analysis bounds")
 	}
 	var failures [4]error
 	var g errgroup.Group
@@ -155,23 +165,14 @@ func (e *Engine) Analyze(ctx context.Context, token string, chain model.Chain, k
 	})
 	g.Go(func() error {
 		sig.Security, failures[1] = e.security.Check(ctx, token, chain)
-		if failures[1] == nil {
-			failures[1] = e.gateSecurity(sig.Security)
-		}
 		return nil
 	})
 	g.Go(func() error {
 		sig.Bubble, failures[2] = e.bubble.Analyze(ctx, token, chain)
-		if failures[2] == nil {
-			failures[2] = e.gateBubble(sig.Bubble)
-		}
 		return nil
 	})
 	g.Go(func() error {
 		sig.Virality, failures[3] = e.virality.Signal(ctx, token, chain)
-		if failures[3] == nil {
-			failures[3] = e.gateVirality(sig.Virality)
-		}
 		return nil
 	})
 	_ = g.Wait()
@@ -179,8 +180,10 @@ func (e *Engine) Analyze(ctx context.Context, token string, chain model.Chain, k
 		return nil, err
 	}
 	// Approval uses the market age after the slowest pillar finishes.
-	if failures[0] == nil {
-		failures[0] = e.gateMarket(sig.Market, time.Now(), maxAge)
+	for i, gateErr := range evidenceGates(sig, limits, time.Now()) {
+		if failures[i] == nil {
+			failures[i] = gateErr
+		}
 	}
 	failed := kolCount < limits.MinKOLs
 	if failed {
@@ -205,8 +208,8 @@ func (e *Engine) Analyze(ctx context.Context, token string, chain model.Chain, k
 		sig.Checks = append(sig.Checks, check)
 	}
 	selectionDiagnostics(sig)
-	sig.DecidedAt = time.Now().UTC()
 	if failed {
+		sig.DecidedAt = time.Now().UTC()
 		return sig, nil
 	}
 	sig.Score = Score(kolCount, *sig.Market, *sig.Bubble, *sig.Virality, limits)
@@ -224,6 +227,9 @@ func (e *Engine) Analyze(ctx context.Context, token string, chain model.Chain, k
 			sig.Reasons = append(sig.Reasons, "AI explanation unavailable; deterministic verdict retained")
 		}
 	}
+	// Record completion only once the signal can be consumed. Admission still
+	// checks DetectedAt and the original evidence timestamps independently.
+	sig.DecidedAt = time.Now().UTC()
 	return sig, nil
 }
 
@@ -240,22 +246,49 @@ func Score(kolCount int, m model.MarketMetrics, b model.BubbleReport, v model.Vi
 	if b.Validate() == nil && *b.MaxClusterPct <= l.MaxClusterPct && *b.Top10Pct <= l.MaxTop10Pct && *b.InsiderPct <= l.MaxInsiderPct {
 		total += ScoreBubbles
 	}
-	if (v.DexPaid != nil && *v.DexPaid) || (v.Validate() == nil && *v.Mentions15m >= l.MinMentions15m) {
+	if v.Validate() == nil && *v.Mentions15m >= l.MinMentions15m {
 		total += ScoreVirality
 	}
 	return total
 }
 
-func (e *Engine) gateMarket(m *model.MarketMetrics, now time.Time, maxAge time.Duration) error {
-	l := e.cfg.Limits
+// RecheckEvidence applies the same gates used for analysis to the retained
+// observations. It never queries a provider, changes a verdict or calls AI.
+func RecheckEvidence(sig *model.Signal, limits config.Limits, now time.Time) error {
+	if sig == nil || sig.Chain != model.ChainSolana || strings.TrimSpace(sig.Token) == "" || limits.MinKOLs < 1 || sig.KOLCount < limits.MinKOLs || limits.MaxTokenAgeMin < 1 || int64(limits.MaxTokenAgeMin) > math.MaxInt64/int64(time.Minute) {
+		return errors.New("invalid signal or analysis bounds")
+	}
+	for _, err := range evidenceGates(sig, limits, now) {
+		if err != nil {
+			return err
+		}
+	}
+	// Reuse can never claim points the current observations do not support.
+	if sig.Score > Score(sig.KOLCount, *sig.Market, *sig.Bubble, *sig.Virality, limits) {
+		return errors.New("signal score exceeds available evidence")
+	}
+	return nil
+}
+
+func evidenceGates(sig *model.Signal, l config.Limits, now time.Time) [4]error {
+	return [4]error{
+		gateMarket(sig.Market, sig.Token, sig.Chain, now, l),
+		gateSecurity(sig.Security, l),
+		gateBubble(sig.Bubble, l),
+		gateVirality(sig.Virality, l),
+	}
+}
+
+func gateMarket(m *model.MarketMetrics, token string, chain model.Chain, now time.Time, l config.Limits) error {
+	maxAge := time.Duration(l.MaxTokenAgeMin) * time.Minute
 	if err := m.Validate(now); err != nil {
 		return err
 	}
 	if m.ObservedAt.IsZero() || m.ObservedAt.After(now) || now.Sub(m.ObservedAt) > config.NativePriceMaxAge {
 		return fmt.Errorf("%w: market retrieval timestamp missing, stale or future-dated", model.ErrUnavailable)
 	}
-	if m.PriceUSD <= 0 {
-		return fmt.Errorf("market: no price available")
+	if m.Token != token || m.Chain != chain {
+		return fmt.Errorf("%w: market identity mismatch", model.ErrUnavailable)
 	}
 	if age := m.Age(now); age > maxAge {
 		return fmt.Errorf("market: token too old (%s > %s)", age.Round(time.Minute), maxAge)
@@ -269,11 +302,10 @@ func (e *Engine) gateMarket(m *model.MarketMetrics, now time.Time, maxAge time.D
 	return nil
 }
 
-func (e *Engine) gateSecurity(s *model.SecurityReport) error {
+func gateSecurity(s *model.SecurityReport, l config.Limits) error {
 	if err := s.Validate(); err != nil {
 		return err
 	}
-	l := e.cfg.Limits
 	switch {
 	case !*s.MintRevoked:
 		return fmt.Errorf("security: mint authority still live")
@@ -293,11 +325,10 @@ func (e *Engine) gateSecurity(s *model.SecurityReport) error {
 	return nil
 }
 
-func (e *Engine) gateBubble(b *model.BubbleReport) error {
+func gateBubble(b *model.BubbleReport, l config.Limits) error {
 	if err := b.Validate(); err != nil {
 		return err
 	}
-	l := e.cfg.Limits
 	switch {
 	case *b.MaxClusterPct > l.MaxClusterPct:
 		return fmt.Errorf("bubble: linked cluster holds %.1f%% (max %.1f%%)", *b.MaxClusterPct, l.MaxClusterPct)
@@ -309,12 +340,12 @@ func (e *Engine) gateBubble(b *model.BubbleReport) error {
 	return nil
 }
 
-func (e *Engine) gateVirality(v *model.ViralityReport) error {
+func gateVirality(v *model.ViralityReport, l config.Limits) error {
 	if err := v.Validate(); err != nil {
 		return err
 	}
-	if *v.Mentions15m < e.cfg.Limits.MinMentions15m {
-		return fmt.Errorf("virality: %d mentions/15m below %d", *v.Mentions15m, e.cfg.Limits.MinMentions15m)
+	if *v.Mentions15m < l.MinMentions15m {
+		return fmt.Errorf("virality: %d mentions/15m below %d", *v.Mentions15m, l.MinMentions15m)
 	}
 	return nil
 }

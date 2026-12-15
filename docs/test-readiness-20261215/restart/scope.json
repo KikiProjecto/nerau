@@ -1,0 +1,108 @@
+{
+  "task": "Task 27 design only. Test the expected observer checkpoints, calls and monetary images for four invented event lists. No real process, dispatch, application or database exercise.",
+  "head": "be4582d3589692989b5e17496e05db65007d41fb",
+  "frozen_at_utc": "2026-12-15T05:37:55.642197+00:00",
+  "source_refs_sha256": {
+    "docs/next-phases-20261215/acceptance.json": "47bc370bfa94b7899ccc3b4fa4c3d7fa3db065fa870b4be333135e06153b93e1",
+    "docs/evidence/application-20261215/source.sha256": "4d45660174a478f1f121d34aca61ed33cc9c329942993904cfc182974ede5700",
+    "docs/next-phases-20261215/durability.md": "46eaf875157fad4528029984d1700df2797c8bea43ab49b3f0acc28c36f880fd",
+    "docs/semantic-route-contract-20261127.md": "f1ce35baf066aae33415d4c7271b1dda3565b7b44a5b498e2ff454641f4e6447",
+    "docs/test-readiness-20261215/portfolio/test_accounting.py": "4eacccf36d9a6ee704edfa365023583fb6f92362efcf60d258ebfb9b35f36240"
+  },
+  "rows": [
+    {
+      "ordinal": 11,
+      "row_key": "stages:S7_PERSISTENCE_DB_RUNTIME",
+      "row_sha256": "e05007f4f3c336cabc78da636f06f366e54cabd70de487db00ff057e203f6a7b",
+      "status": "OPEN_SEPARATELY_GATED"
+    },
+    {
+      "ordinal": 94,
+      "row_key": "mandatory_case_rows:D06",
+      "row_sha256": "828f6bd50fa947029bead8cb6fd4b204b8d2c2dfa18729f721233ec4cf2a3a20",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW"
+    },
+    {
+      "ordinal": 95,
+      "row_key": "mandatory_case_rows:D07",
+      "row_sha256": "039ddf5103a4e3a7bb08eb746d75c8c54d65f57f74a83e350b24090854d91505",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW"
+    },
+    {
+      "ordinal": 113,
+      "row_key": "mandatory_case_rows:A06",
+      "row_sha256": "88a596b3c4a07851d78bf526cd704f23b5d8319f68837d5fbb9d302c7b5a1734",
+      "status": "OPEN_UNACCEPTED_SEMANTIC_V2_ROW"
+    }
+  ],
+  "inputs_sha256": {
+    "examples.json": "c8ad5501e8bcb5cfc46dc1ff3c0b9e1b07eef446b14a4abeab83a3efde3dbc2f",
+    "test_examples.py": "61ff17ad4252f69e5aee4387331eb13b99e0b1c0090f98bca766b551de10346b"
+  },
+  "tools_sha256": {
+    "/usr/bin/env": "9eb348120d7d8b0483606800bca91fb5bb00321b77ead088cbc93a88163cdcff",
+    "/usr/bin/timeout": "3b5a0cab7f2db7bd4afbbfe94bd40899d29e34cddbf383bd6bfb2e19a368d31d",
+    "/usr/bin/bwrap": "33516b9cd1fa6432307ad71f23765fa30604b0a8d769dac0d2ba054e85aeec83",
+    "/usr/bin/python3": "2f02aa4f93265e0ad19d8ffaaef9703d515921c14474a451b8e2d83c583ca233"
+  },
+  "cwd": "repository root",
+  "argv": [
+    "/usr/bin/env",
+    "-i",
+    "/usr/bin/timeout",
+    "--kill-after=2s",
+    "15s",
+    "/usr/bin/bwrap",
+    "--unshare-user",
+    "--unshare-ipc",
+    "--unshare-pid",
+    "--unshare-uts",
+    "--unshare-net",
+    "--disable-userns",
+    "--new-session",
+    "--die-with-parent",
+    "--cap-drop",
+    "ALL",
+    "--ro-bind",
+    "/usr",
+    "/usr",
+    "--symlink",
+    "usr/lib",
+    "/lib",
+    "--symlink",
+    "usr/lib",
+    "/lib64",
+    "--dev",
+    "/dev",
+    "--ro-bind",
+    "docs/test-readiness-20261215/restart",
+    "/examples",
+    "--chdir",
+    "/examples",
+    "--clearenv",
+    "/usr/bin/python3",
+    "-B",
+    "-S",
+    "test_examples.py",
+    "-v"
+  ],
+  "expected": {
+    "names": [
+      "test_calls_per_process",
+      "test_image_loss_and_type_confusion",
+      "test_missing_duplicate_and_stale_checkpoint",
+      "test_same_final_cash_cannot_prove_no_resend",
+      "test_same_recovered_hold_with_and_without_a_call",
+      "test_wrong_lot_or_principal_despite_conservation"
+    ],
+    "exit": 0,
+    "stdout_bytes": 0,
+    "skips": 0,
+    "stderr": "unittest verbose results only"
+  },
+  "boundary": "Independent examples for the requested readiness analysis. Local user, read-only inputs, new network namespace, no bytecode cache or service access. No live wallets, Go or G01 commands, provider, database, process restart or spending. Save output once and stop on a mismatch. No production or ledger disposition.",
+  "output": [
+    "results.txt",
+    "receipt.json"
+  ]
+}

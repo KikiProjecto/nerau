@@ -1,0 +1,24 @@
+{"Time":"2026-12-15T08:19:21.061340472Z","Action":"start","Package":"nerau/cmd/nerau-paper"}
+{"Time":"2026-12-15T08:19:21.070242601Z","Action":"run","Package":"nerau/cmd/nerau-paper","Test":"TestPaperCLIPartialCaptureErrorWithholdsState"}
+{"Time":"2026-12-15T08:19:21.070392577Z","Action":"output","Package":"nerau/cmd/nerau-paper","Test":"TestPaperCLIPartialCaptureErrorWithholdsState","Output":"=== RUN   TestPaperCLIPartialCaptureErrorWithholdsState\n","OutputType":"frame"}
+{"Time":"2026-12-15T08:19:21.076060982Z","Action":"output","Package":"nerau/cmd/nerau-paper","Test":"TestPaperCLIPartialCaptureErrorWithholdsState","Output":"--- PASS: TestPaperCLIPartialCaptureErrorWithholdsState (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-12-15T08:19:21.076211747Z","Action":"pass","Package":"nerau/cmd/nerau-paper","Test":"TestPaperCLIPartialCaptureErrorWithholdsState","Elapsed":0.01}
+{"Time":"2026-12-15T08:19:21.07627279Z","Action":"output","Package":"nerau/cmd/nerau-paper","Output":"PASS\n","OutputType":"frame"}
+{"Time":"2026-12-15T08:19:21.077594783Z","Action":"output","Package":"nerau/cmd/nerau-paper","Output":"ok  \tnerau/cmd/nerau-paper\t0.016s\n"}
+{"Time":"2026-12-15T08:19:21.077630198Z","Action":"pass","Package":"nerau/cmd/nerau-paper","Elapsed":0.016}
+{"Time":"2026-12-15T08:19:29.534097358Z","Action":"start","Package":"nerau/internal/source"}
+{"Time":"2026-12-15T08:19:29.560520902Z","Action":"run","Package":"nerau/internal/source","Test":"TestHTTPDoesNotFollowRedirectOrEchoCredentials"}
+{"Time":"2026-12-15T08:19:29.56079554Z","Action":"output","Package":"nerau/internal/source","Test":"TestHTTPDoesNotFollowRedirectOrEchoCredentials","Output":"=== RUN   TestHTTPDoesNotFollowRedirectOrEchoCredentials\n","OutputType":"frame"}
+{"Time":"2026-12-15T08:19:29.566949476Z","Action":"output","Package":"nerau/internal/source","Test":"TestHTTPDoesNotFollowRedirectOrEchoCredentials","Output":"--- PASS: TestHTTPDoesNotFollowRedirectOrEchoCredentials (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-12-15T08:19:29.567089497Z","Action":"pass","Package":"nerau/internal/source","Test":"TestHTTPDoesNotFollowRedirectOrEchoCredentials","Elapsed":0.01}
+{"Time":"2026-12-15T08:19:29.567125267Z","Action":"output","Package":"nerau/internal/source","Output":"PASS\n","OutputType":"frame"}
+{"Time":"2026-12-15T08:19:29.573940088Z","Action":"output","Package":"nerau/internal/source","Output":"ok  \tnerau/internal/source\t0.040s\n"}
+{"Time":"2026-12-15T08:19:29.574093284Z","Action":"pass","Package":"nerau/internal/source","Elapsed":0.04}
+{"Time":"2026-12-15T08:19:33.156623184Z","Action":"start","Package":"nerau/internal/ai"}
+{"Time":"2026-12-15T08:19:33.179136707Z","Action":"run","Package":"nerau/internal/ai","Test":"TestXingchiRequestIsToollessAndBounded"}
+{"Time":"2026-12-15T08:19:33.179406012Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiRequestIsToollessAndBounded","Output":"=== RUN   TestXingchiRequestIsToollessAndBounded\n","OutputType":"frame"}
+{"Time":"2026-12-15T08:19:33.186036862Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiRequestIsToollessAndBounded","Output":"--- PASS: TestXingchiRequestIsToollessAndBounded (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-12-15T08:19:33.186148109Z","Action":"pass","Package":"nerau/internal/ai","Test":"TestXingchiRequestIsToollessAndBounded","Elapsed":0.01}
+{"Time":"2026-12-15T08:19:33.186217277Z","Action":"output","Package":"nerau/internal/ai","Output":"PASS\n","OutputType":"frame"}
+{"Time":"2026-12-15T08:19:33.194985071Z","Action":"output","Package":"nerau/internal/ai","Output":"ok  \tnerau/internal/ai\t0.038s\n"}
+{"Time":"2026-12-15T08:19:33.195142695Z","Action":"pass","Package":"nerau/internal/ai","Elapsed":0.039}

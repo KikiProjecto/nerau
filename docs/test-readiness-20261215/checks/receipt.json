@@ -1,0 +1,104 @@
+{
+  "note": "December 15 read-only verification of saved records. Paths to the two original ledgers and local artifact root are placeholders. Each stdout is the summary lines with LF terminators followed by the identical gaps.tsv bytes. No original experiment replayed.",
+  "argv_prefix": [
+    "/usr/bin/env",
+    "-i",
+    "/usr/bin/timeout",
+    "90s",
+    "/usr/bin/python3",
+    "-B",
+    "-S",
+    "docs/test-readiness-20261215/check_readiness.py",
+    "--gaps"
+  ],
+  "source_sha256": {
+    "docs/test-readiness-20261215/check_readiness.py": "e64b88419fda6ad072ac6556de1d3bd0ce3cf25d6286c9634d5bc009dd2df256",
+    "docs/test-readiness-20261215/test_check_readiness.py": "b1eb5089da8526c3f69b69e3798bd762a2493b6d7777d7fba3bb5e5f48a3d2f8",
+    "docs/evidence/application-20261215/source.sha256": "4d45660174a478f1f121d34aca61ed33cc9c329942993904cfc182974ede5700",
+    "docs/next-phases-20261215/acceptance.json": "47bc370bfa94b7899ccc3b4fa4c3d7fa3db065fa870b4be333135e06153b93e1"
+  },
+  "gaps_sha256": "684284b05bcbba59628b6f7095ba7bb8dfdfe5987770662e57b0e2196ffaa920",
+  "gaps_by_status": {
+    "unmatched": 195,
+    "ordinary": 14
+  },
+  "runs": [
+    {
+      "mode": "portable",
+      "arguments_after_gaps": [],
+      "start_utc": "2026-12-15T07:45:32.901263853Z",
+      "end_utc": "2026-12-15T07:45:43.845996704Z",
+      "exit": 0,
+      "stderr_bytes": 0,
+      "stdout_sha256": "e500c188e460a752f5f83b5ad72845d280b7f90e9fa3cf9b0bc03ec5c4d760b3",
+      "summary": [
+        "Saved evidence verified. No recorded command executed.",
+        "205 indexed keys checked. Original ledgers omitted from this invocation.",
+        "14 source manifests including intake, 28 changed paths, 168 current inputs.",
+        "22 scopes, 46 results. Preserved timeout and six failing selections. Corrected-settings build unrun.",
+        "576 unique names in both modes across snapshots. 135 top-level, 132 matching current test files.",
+        "Three self-tests, 24 V2 child receipts, nine paper runs and four wallet-study runs matched.",
+        "Backfilled fixture: 29 sales visible by cutoff, 30 in the historical reconstruction.",
+        "Two supplements verified. December 15 covers 291 top-level pairs across source snapshots.",
+        "December 14–15 cover 392 paired, 14 ordinary only and 195 unmatched declarations.",
+        "Seven study manifests and C11, C16 and restart example receipts matched. Persistent recovery remains untested.",
+        "November comparison (saved references only): 54 earlier matches, 18 with identical test files. All 209 December gaps remain."
+      ]
+    },
+    {
+      "mode": "history",
+      "arguments_after_gaps": [
+        "--history",
+        "ARTIFACT_ROOT"
+      ],
+      "start_utc": "2026-12-15T07:45:43.860777712Z",
+      "end_utc": "2026-12-15T07:45:45.469454350Z",
+      "exit": 0,
+      "stderr_bytes": 0,
+      "stdout_sha256": "905f867faee8e7a8da84ec68577fd864f80ae740144f4c2d5703e234bc02f292",
+      "summary": [
+        "Saved evidence verified. No recorded command executed.",
+        "205 originals matched by order, key, status and full-row hash against the join and index.",
+        "14 source manifests including intake, 28 changed paths, 168 current inputs.",
+        "22 scopes, 46 results. Preserved timeout and six failing selections. Corrected-settings build unrun.",
+        "576 unique names in both modes across snapshots. 135 top-level, 132 matching current test files.",
+        "Three self-tests, 24 V2 child receipts, nine paper runs and four wallet-study runs matched.",
+        "Backfilled fixture: 29 sales visible by cutoff, 30 in the historical reconstruction.",
+        "Two supplements verified. December 15 covers 291 top-level pairs across source snapshots.",
+        "December 14–15 cover 392 paired, 14 ordinary only and 195 unmatched declarations.",
+        "Seven study manifests and C11, C16 and restart example receipts matched. Persistent recovery remains untested.",
+        "November comparison (original streams): 54 earlier matches, 18 with identical test files. All 209 December gaps remain."
+      ]
+    },
+    {
+      "mode": "ledgers",
+      "arguments_after_gaps": [
+        "ORIGINAL_LEDGER",
+        "JOINED_LEDGER"
+      ],
+      "start_utc": "2026-12-15T07:45:45.481978635Z",
+      "end_utc": "2026-12-15T07:45:46.592628989Z",
+      "exit": 0,
+      "stderr_bytes": 0,
+      "stdout_sha256": "3083ce993215eab9bad16a51deb1022acc5a6ba1202200600086a33d81bdad39",
+      "summary": [
+        "Saved evidence verified. No recorded command executed.",
+        "205 originals matched by order, key, status and full-row hash against the join and index.",
+        "14 source manifests including intake, 28 changed paths, 168 current inputs.",
+        "22 scopes, 46 results. Preserved timeout and six failing selections. Corrected-settings build unrun.",
+        "576 unique names in both modes across snapshots. 135 top-level, 132 matching current test files.",
+        "Three self-tests, 24 V2 child receipts, nine paper runs and four wallet-study runs matched.",
+        "Backfilled fixture: 29 sales visible by cutoff, 30 in the historical reconstruction.",
+        "Two supplements verified. December 15 covers 291 top-level pairs across source snapshots.",
+        "December 14–15 cover 392 paired, 14 ordinary only and 195 unmatched declarations.",
+        "Seven study manifests and C11, C16 and restart example receipts matched. Persistent recovery remains untested.",
+        "November comparison (saved references only): 54 earlier matches, 18 with identical test files. All 209 December gaps remain."
+      ]
+    }
+  ],
+  "controls": {
+    "command": "env -i /usr/bin/timeout 30s /usr/bin/python3 -B -S docs/test-readiness-20261215/test_check_readiness.py -v",
+    "exit": 0,
+    "combined_output_sha256": "6160e11e9e476d9af8b84fdeb1562ec0b340ca61cfd3a43814d2cf04c7089d30"
+  }
+}

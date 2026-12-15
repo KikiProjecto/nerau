@@ -77,6 +77,7 @@ func lifecycleDialer(t *testing.T, wrap func(net.Conn) net.Conn, onDial func()) 
 
 func lifecycleListener(url string, minMs, maxMs int) *SolanaListener {
 	cfg := &config.Config{}
+	cfg.APIs.Timeout = 4 * time.Second
 	cfg.Solana.WSURL = "ws" + strings.TrimPrefix(url, "http")
 	cfg.Solana.ReconnectMinMs, cfg.Solana.ReconnectMaxMs = minMs, maxMs
 	return NewSolanaListener(cfg)
@@ -137,18 +138,32 @@ func TestListenerRunReconnectsBacksOffAndResubscribes(t *testing.T) {
 			}
 			ids = append(ids, request.ID)
 		}
-		select {
-		case subscribed <- ids:
-		case <-stopPeers:
+		for _, id := range ids {
+			if err := conn.WriteJSON(map[string]any{"jsonrpc": "2.0", "id": id, "result": 100 + id}); err != nil {
+				t.Errorf("subscription response: %v", err)
+				return
+			}
+		}
+		// A pong proves the listener read both acknowledgments before
+		// the test disconnects or cancels this session.
+		if err := conn.WriteControl(websocket.PingMessage, nil, time.Now().Add(2*time.Second)); err != nil {
+			t.Error(err)
 			return
 		}
-		if attempt == 5 {
+		conn.SetPongHandler(func(string) error {
 			select {
-			case <-disconnect:
+			case subscribed <- ids:
 			case <-stopPeers:
 			}
-			return
-		}
+			if attempt == 5 {
+				select {
+				case <-disconnect:
+				case <-stopPeers:
+				}
+				return errors.New("synthetic disconnect")
+			}
+			return nil
+		})
 		_, _, _ = conn.ReadMessage()
 	}))
 	defer func() {

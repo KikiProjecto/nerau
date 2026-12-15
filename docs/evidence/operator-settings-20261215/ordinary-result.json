@@ -1,0 +1,9 @@
+{
+  "scope": "corrected-scope.json",
+  "run": "ordinary",
+  "start_utc": "2026-12-14T23:08:27.793286+00:00",
+  "end_utc": "2026-12-14T23:09:47.248998+00:00",
+  "exit": 0,
+  "stdout_sha256": "e5e5b0c72b5955304b2d69b30c28663ae596c29e486c5d20d2d2bcd2488d0e0b",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

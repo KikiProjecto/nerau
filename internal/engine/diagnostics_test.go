@@ -14,7 +14,7 @@ func TestDiagnosticsShowEveryMissingSafetyFieldWithoutApproving(t *testing.T) {
 	e.security = securityFixture{report: &model.SecurityReport{}}
 	e.bubble = holderFixture{report: &model.BubbleReport{}}
 	e.virality = viralityFixture{report: &model.ViralityReport{DexPaid: model.Ptr(true)}}
-	sig, err := e.Analyze(context.Background(), "mint", model.ChainSolana, 0, model.Settings{})
+	sig, err := e.Analyze(context.Background(), analysisMint, model.ChainSolana, 0, model.Settings{})
 	if err != nil || sig.Approved || sig.Score != 0 || len(sig.Checks) != 5 {
 		t.Fatalf("unsafe result: %+v %v", sig, err)
 	}
@@ -38,14 +38,14 @@ func TestMarketFreshnessRejectsStaleOrFutureEvidence(t *testing.T) {
 	for _, offset := range []time.Duration{-time.Minute, time.Hour} {
 		e := completeEngine(t, &testAdvisor{})
 		e.market.(marketFixture).report.ObservedAt = time.Now().UTC().Add(offset)
-		sig, err := e.Analyze(context.Background(), "mint", model.ChainSolana, 3, model.Settings{})
+		sig, err := e.Analyze(context.Background(), analysisMint, model.ChainSolana, 3, model.Settings{})
 		if err != nil || sig.Approved || sig.Checks[1].Status != "unavailable" {
 			t.Fatalf("bad freshness passed: %+v %v", sig, err)
 		}
 	}
 	e := completeEngine(t, &testAdvisor{})
 	e.market.(marketFixture).report.ObservedAt = time.Time{}
-	sig, err := e.Analyze(context.Background(), "mint", model.ChainSolana, 3, model.Settings{})
+	sig, err := e.Analyze(context.Background(), analysisMint, model.ChainSolana, 3, model.Settings{})
 	if err != nil || sig.Approved || sig.Checks[1].Status != "unavailable" {
 		t.Fatal("missing retrieval timestamp bypassed freshness gate")
 	}

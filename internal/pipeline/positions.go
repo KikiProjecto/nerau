@@ -10,7 +10,9 @@ import (
 	"time"
 
 	"nerau/internal/config"
+	"nerau/internal/exec"
 	"nerau/internal/model"
+	"nerau/internal/store"
 )
 
 // positionStore is satisfied by store.Postgres and by memPositions when
@@ -47,8 +49,9 @@ type memPositions struct {
 }
 
 type closedPosition struct {
-	at  time.Time
-	pnl float64
+	chatID int64
+	at     time.Time
+	pnl    float64
 }
 
 func newMemPositions() *memPositions { return &memPositions{} }
@@ -80,18 +83,24 @@ func (m *memPositions) OpenPosition(_ context.Context, pos model.Position) (bool
 }
 
 func (m *memPositions) UpdatePositionPeak(_ context.Context, id int64, peak float64) error {
+	if !model.Finite(peak) || peak <= 0 {
+		return fmt.Errorf("update position peak: invalid price")
+	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	for i := range m.open {
 		if m.open[i].ID == id {
-			m.open[i].PeakPriceUSD = peak
+			m.open[i].PeakPriceUSD = max(m.open[i].PeakPriceUSD, peak)
 			return nil
 		}
 	}
-	return fmt.Errorf("position %d not found", id)
+	return fmt.Errorf("position %d not found: %w", id, store.ErrPositionConflict)
 }
 
 func (m *memPositions) UpdatePositionQuantity(_ context.Context, id int64, quantity float64) error {
+	if !model.Finite(quantity) || quantity <= 0 {
+		return fmt.Errorf("update position quantity: invalid quantity")
+	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	for i := range m.open {
@@ -109,7 +118,7 @@ func (m *memPositions) ClosePosition(_ context.Context, id int64, pnlSOL float64
 	for i, pos := range m.open {
 		if pos.ID == id {
 			m.open = append(m.open[:i], m.open[i+1:]...)
-			m.closed = append(m.closed, closedPosition{at: closedAt, pnl: pnlSOL})
+			m.closed = append(m.closed, closedPosition{chatID: pos.ChatID, at: closedAt, pnl: pnlSOL})
 			return nil
 		}
 	}
@@ -120,15 +129,59 @@ func (m *memPositions) RealizedPnL(_ context.Context, chatID int64, since time.T
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	var total float64
-	// Closed rows carry no chat ID; memPositions is only used for the single
-	// operator chat, so every row belongs to it.
-	_ = chatID
 	for _, c := range m.closed {
-		if !c.at.Before(since) {
+		if c.chatID == chatID && !c.at.Before(since) {
 			total += c.pnl
 		}
 	}
 	return total, nil
+}
+
+// SimulatedPortfolio returns (nil, nil) only for a live configuration.
+// A failed simulation read must never fall back to persisted trade history.
+func (p *Pipeline) SimulatedPortfolio(ctx context.Context, chatID int64) (*model.SimulatedPortfolio, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if p.cfg == nil || chatID <= 0 || chatID != p.cfg.TelegramChatID {
+		return nil, model.ErrUnavailable
+	}
+	if p.liveExecution {
+		return nil, nil
+	}
+	m, ok := p.positions.(*memPositions)
+	if !ok || m == nil {
+		return nil, model.ErrUnavailable
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	view := &model.SimulatedPortfolio{ReconciliationRequired: p.buyAccountingFailed.Load() || p.hasUnresolved()}
+	for _, pos := range m.open {
+		if pos.ChatID != chatID {
+			continue
+		}
+		if pos.Chain != model.ChainSolana || pos.Token == "" || !model.Finite(pos.Quantity) || pos.Quantity <= 0 || !model.Finite(pos.CostSOL) || pos.CostSOL <= 0 || pos.OpenedAt.IsZero() {
+			return nil, model.ErrUnavailable
+		}
+		if pos.EntryUSDQuote != nil {
+			quote := *pos.EntryUSDQuote
+			pos.EntryUSDQuote = &quote
+		}
+		view.Open = append(view.Open, pos)
+	}
+	for _, c := range m.closed {
+		if c.chatID == chatID {
+			view.Closed++
+			view.RealizedPnLSOL += c.pnl
+		}
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if !model.Finite(view.RealizedPnLSOL) {
+		return nil, model.ErrUnavailable
+	}
+	return view, nil
 }
 
 // checkBuy enforces exposure, position count and the daily loss cap before a
@@ -217,9 +270,58 @@ func escapeSeverity(pos model.Position, sec *model.SecurityReport, bub *model.Bu
 	return severity, strings.Join(reasons, ", ")
 }
 
-type stalePosition struct {
-	since   time.Time
-	alerted bool
+// The monitor owns done. Only the active worker for this position ID accesses
+// the remaining fields, which persist across observations of that position.
+type positionWatch struct {
+	done                                      chan struct{}
+	staleSince                                time.Time
+	staleAlerted, basisAlerted, escapeAlerted bool
+	observedPeak                              float64
+	peakAlerted                               bool
+}
+
+type pendingExit struct {
+	reason           string
+	transientAlerted bool
+}
+
+func (p *Pipeline) rememberPendingExit(id int64, reason string) string {
+	p.pendingMu.Lock()
+	defer p.pendingMu.Unlock()
+	if p.pendingExits == nil {
+		p.pendingExits = make(map[int64]pendingExit)
+	}
+	state, ok := p.pendingExits[id]
+	if !ok {
+		state.reason = reason
+		p.pendingExits[id] = state
+	}
+	return p.pendingExits[id].reason
+}
+
+func (p *Pipeline) pendingExitReason(id int64) (string, bool) {
+	p.pendingMu.Lock()
+	defer p.pendingMu.Unlock()
+	state, ok := p.pendingExits[id]
+	return state.reason, ok
+}
+
+func (p *Pipeline) markTransientAlerted(id int64) bool {
+	p.pendingMu.Lock()
+	defer p.pendingMu.Unlock()
+	state, ok := p.pendingExits[id]
+	if !ok || state.transientAlerted {
+		return false
+	}
+	state.transientAlerted = true
+	p.pendingExits[id] = state
+	return true
+}
+
+func (p *Pipeline) clearPendingExit(id int64) {
+	p.pendingMu.Lock()
+	delete(p.pendingExits, id)
+	p.pendingMu.Unlock()
 }
 
 // managePositions runs the autonomous exit loop. It keeps working when the
@@ -228,93 +330,235 @@ type stalePosition struct {
 func (p *Pipeline) managePositions(ctx context.Context) {
 	ticker := time.NewTicker(time.Duration(p.cfg.Risk.MonitorSeconds) * time.Second)
 	defer ticker.Stop()
-	stale := make(map[int64]*stalePosition)
-	escapeAlerted := make(map[int64]bool)
+	// A separate pool leaves room for another position even with a single
+	// analysis worker. No tick can queue a second check for an active ID.
+	slots := make(chan struct{}, max(2, p.cfg.Limits.Workers))
+	watches := make(map[int64]*positionWatch)
+	var workers sync.WaitGroup
+	defer workers.Wait()
 
 	for {
 		select {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			p.manageOpenPositions(ctx, stale, escapeAlerted)
+		}
+
+		// Take inventory only after deciding which checks finished. A check
+		// that closes a position during the read must not reuse a stale row.
+		next := make(map[int64]*positionWatch)
+		for id, watch := range watches {
+			select {
+			case <-watch.done:
+			default:
+				next[id] = watch
+			}
+		}
+		settings := p.settings(ctx)
+		positions, err := p.positions.Positions(ctx, settings.ChatID)
+		if err != nil {
+			slog.Error("load open positions", "err", err)
+			continue
+		}
+		for _, pos := range positions {
+			if next[pos.ID] != nil {
+				continue
+			}
+			select {
+			case <-ctx.Done():
+				return
+			case slots <- struct{}{}:
+			}
+			watch := watches[pos.ID]
+			if watch == nil {
+				watch = &positionWatch{}
+			}
+			watch.done = make(chan struct{})
+			next[pos.ID] = watch
+			workers.Add(1)
+			go func() {
+				defer workers.Done()
+				defer func() { <-slots }()
+				defer close(watch.done)
+				p.managePosition(ctx, settings, pos, p.currentTime(), watch)
+			}()
+		}
+		watches = next
+	}
+}
+
+// The next inventory read can still carry an older peak after a lost write.
+// Keep the high-water mark for this watch and only retry a monotonic update.
+func (p *Pipeline) observePeak(ctx context.Context, pos *model.Position, price float64, watch *positionWatch) string {
+	stored := pos.PeakPriceUSD
+	watch.observedPeak = max(watch.observedPeak, price)
+	valid := model.Finite(stored) && stored >= 0
+	if valid {
+		watch.observedPeak = max(watch.observedPeak, stored)
+	}
+	pos.PeakPriceUSD = watch.observedPeak
+	if valid {
+		if stored == watch.observedPeak {
+			return ""
+		}
+		err := p.positions.UpdatePositionPeak(ctx, pos.ID, watch.observedPeak)
+		if err == nil {
+			return ""
+		}
+		if errors.Is(err, store.ErrPositionConflict) {
+			// A missing lot cannot authorize a sale from this stale snapshot.
+			if _, held := p.unresolved.LoadOrStore(tradeKey(pos.Chain, pos.Token), true); !held {
+				p.buyAccountingFailed.Store(true)
+				watch.peakAlerted = true
+				return "Position missing or conflicting during peak update for " + pos.Token + ". Sales for this token and new buys blocked pending reconciliation."
+			}
 		}
 	}
+	p.buyAccountingFailed.Store(true)
+	if watch.peakAlerted {
+		return ""
+	}
+	watch.peakAlerted = true
+	return "Position peak unconfirmed for " + pos.Token + ". New buys blocked. Reconcile the position and its peak before restart."
 }
 
-func (p *Pipeline) manageOpenPositions(ctx context.Context, stale map[int64]*stalePosition, escapeAlerted map[int64]bool) {
-	settings := p.settings(ctx)
-	positions, err := p.positions.Positions(ctx, settings.ChatID)
-	if err != nil {
-		slog.Error("load open positions", "err", err)
+func (p *Pipeline) managePosition(ctx context.Context, settings model.Settings, pos model.Position, now time.Time, watch *positionWatch) {
+	if ctx.Err() != nil {
 		return
 	}
-	now := time.Now().UTC()
-	for _, pos := range positions {
-		p.managePosition(ctx, settings, pos, now, stale, escapeAlerted)
-	}
-}
-
-func (p *Pipeline) managePosition(ctx context.Context, settings model.Settings, pos model.Position, now time.Time, stale map[int64]*stalePosition, escapeAlerted map[int64]bool) {
 	basisKnown := pos.PriceBasisKnown()
-	if !basisKnown {
-		p.noteUnknownBasis(ctx, pos)
+	if !basisKnown && !watch.basisAlerted {
+		watch.basisAlerted = true
+		p.notify(ctx, model.Notification{Kind: "error", Text: "USD cost basis unavailable for " + pos.Token + ". Review legacy accounting. USD price exits unavailable. Security and max-hold checks remain active."})
 	}
-	metrics, err := p.sources.Market.Metrics(ctx, pos.Token, pos.Chain)
+	var metrics *model.MarketMetrics
+	var err error
+	if p.sources.Market == nil {
+		err = model.ErrUnavailable
+	} else {
+		metrics, err = p.sources.Market.Metrics(ctx, pos.Token, pos.Chain)
+	}
+	if ctx.Err() != nil {
+		return
+	}
+	markNow := p.currentTime()
 	var price float64
+	var markObservedAt time.Time
 	if metrics != nil {
 		price = metrics.PriceUSD
 	}
-	priceKnown := err == nil && model.Finite(price) && price > 0
+	priceKnown := err == nil && metrics != nil && metrics.Token == pos.Token && metrics.Chain == pos.Chain &&
+		freshExitMark(metrics.ObservedAt, markNow) && metrics.Validate(markNow) == nil
 	if priceKnown {
-		delete(stale, pos.ID)
-		if basisKnown && price > pos.PeakPriceUSD {
-			if err := p.positions.UpdatePositionPeak(ctx, pos.ID, price); err != nil {
-				slog.Error("update position peak", "token", pos.Token, "err", err)
+		markObservedAt = metrics.ObservedAt
+		watch.staleSince, watch.staleAlerted = time.Time{}, false
+		if basisKnown {
+			if warning := p.observePeak(ctx, &pos, price, watch); warning != "" {
+				slog.Error("position peak unconfirmed", "position_id", pos.ID)
+				// Finish risk checks before waiting on the notifier.
+				defer p.notify(ctx, reconciliationAlert(warning, nil))
 			}
-			pos.PeakPriceUSD = price
 		}
 	} else {
 		price = 0 // Partial evidence is not a usable mark for exits or estimates.
+		p.noteStalePrice(ctx, pos, now, watch)
+	}
+
+	// A risk exit remains pending through outages or transient recovery of the
+	// triggering evidence. In simulation, no sale is estimated without a mark.
+	if reason, pending := p.pendingExitReason(pos.ID); pending {
+		p.exitPosition(ctx, settings, pos, markObservedAt, price, reason)
+		return
 	}
 
 	// Security changes must close a position even when the price feed is down;
 	// the sell builder sizes from the on-chain balance, not from the quote.
 	if pos.EntrySecurityKnown {
-		sec, secErr := p.sources.Security.Check(ctx, pos.Token, pos.Chain)
-		bub, bubErr := p.sources.Bubble.Analyze(ctx, pos.Token, pos.Chain)
+		var sec *model.SecurityReport
+		var bub *model.BubbleReport
+		var secErr, bubErr error
+		if p.sources.Security == nil {
+			secErr = model.ErrUnavailable
+		} else {
+			sec, secErr = p.sources.Security.Check(ctx, pos.Token, pos.Chain)
+		}
+		if ctx.Err() != nil {
+			return
+		}
+		if p.sources.Bubble == nil {
+			bubErr = model.ErrUnavailable
+		} else {
+			bub, bubErr = p.sources.Bubble.Analyze(ctx, pos.Token, pos.Chain)
+		}
 		secErr = errors.Join(secErr, sec.Validate())
 		bubErr = errors.Join(bubErr, bub.Validate())
-		if err := errors.Join(secErr, bubErr); err != nil {
-			p.noteEscapeUnavailable(ctx, pos, escapeAlerted, err)
+		if (secErr != nil || bubErr != nil) && !watch.escapeAlerted {
+			watch.escapeAlerted = true
+			p.notify(ctx, model.Notification{Kind: "error", Text: "security data unavailable for open position " + pos.Token + ". Price exits still active."})
 		}
 		if severity, detail := escapeSeverity(pos, sec, bub); severity >= escapeSeverityThreshold {
-			p.exitPosition(ctx, settings, pos, now, price, "security escape: "+detail)
+			p.exitPosition(ctx, settings, pos, markObservedAt, price, "security escape: "+detail)
 			return
 		}
 	}
 
-	if !priceKnown {
-		p.noteStalePrice(ctx, pos, now, stale, err)
-	}
 	reason, exit := exitDecision(pos, price, now, p.cfg.Risk)
 	if !exit {
 		return
 	}
-	p.exitPosition(ctx, settings, pos, now, price, reason)
+	p.exitPosition(ctx, settings, pos, markObservedAt, price, reason)
 }
 
-// exitPosition sells the position and removes it from the ledger. An unknown
-// price still sells the full on-chain quantity; the reason records why.
-func (p *Pipeline) exitPosition(ctx context.Context, settings model.Settings, pos model.Position, now time.Time, price float64, reason string) {
+// exitPosition retains the original trigger until a measured exit succeeds.
+// Only simulation needs a current market mark to estimate proceeds. Emergency
+// live exits still use the token quantity and require a verified receipt.
+func (p *Pipeline) exitPosition(ctx context.Context, settings model.Settings, pos model.Position, markObservedAt time.Time, price float64, reason string) {
+	// Delivery can block on the operator's connection. Complete accounting,
+	// publish the revision and release all sell locks before notifying.
+	if n := p.attemptExit(ctx, settings, pos, markObservedAt, price, reason); n.Kind != "" {
+		p.notify(ctx, n)
+	}
+}
+
+func (p *Pipeline) attemptExit(ctx context.Context, settings model.Settings, pos model.Position, markObservedAt time.Time, price float64, reason string) model.Notification {
+	key := tradeKey(pos.Chain, pos.Token)
+	p.exitMu.Lock()
+	_, unresolved := p.unresolved.Load(key)
+	if ctx.Err() != nil || p.soldPositions[pos.ID] || p.exiting[pos.ID] || unresolved {
+		p.exitMu.Unlock()
+		return model.Notification{}
+	}
+	if p.exiting == nil {
+		p.exiting = make(map[int64]bool)
+	}
+	p.exiting[pos.ID] = true
+	p.exitMu.Unlock()
+
+	// Keep the admission guard active during the quote without blocking other
+	// positions. Reserve execution and accounting for one sell at a time.
+	reason = p.rememberPendingExit(pos.ID, reason)
+	var quote *model.NativePrice
+	if p.executor != nil && (p.liveExecution || (model.Finite(price) && price > 0 && freshExitMark(markObservedAt, p.currentTime()))) {
+		quote, _ = p.nativeQuote(ctx)
+	}
 	p.exitMu.Lock()
 	defer p.exitMu.Unlock()
-	if p.soldPositions[pos.ID] {
-		return
+	defer delete(p.exiting, pos.ID)
+	if _, held := p.unresolved.Load(key); held || ctx.Err() != nil {
+		return model.Notification{}
 	}
-	if _, pending := p.unresolved.Load(tradeKey(pos.Chain, pos.Token)); pending {
-		return
+	if p.executor == nil {
+		return p.transientExitWarning(pos.ID, "exit for "+pos.Token+" remains pending. Execution is unavailable.")
 	}
-	quote, _ := p.nativeQuote(ctx)
+	// Both observations can expire during the conversion or while waiting
+	// for a different position's accounting write.
+	now := p.currentTime()
+	if quote.Validate(now, config.NativePriceMaxAge) != nil {
+		quote = nil
+	}
+	if !p.liveExecution && (quote == nil || !freshExitMark(markObservedAt, now)) {
+		return p.missingExitMark(pos, reason)
+	}
 	req := model.TradeRequest{
 		Chain:       pos.Chain,
 		Token:       pos.Token,
@@ -326,82 +570,88 @@ func (p *Pipeline) exitPosition(ctx context.Context, settings model.Settings, po
 		TipSOL:      settings.JitoTipSOL,
 		Reason:      reason,
 	}
+	// Publish the completed attempt before unlocking, even if its result is
+	// uncertain or the accounting write fails.
+	defer p.exitRevision.Add(1)
 	res, err := p.executor.Sell(ctx, req)
 	if err != nil {
-		p.noteUncertain(req, err)
-		slog.Error("exit execution failed", "token", pos.Token, "reason", reason, "err", err)
-		p.notify(ctx, model.Notification{Kind: "error", Text: "exit failed for " + pos.Token + " (" + reason + "): " + err.Error()})
-		return
+		slog.Error("exit execution failed", "token", pos.Token, "reason", reason)
+		// A terminal alert must survive any earlier transient warning.
+		if p.noteUncertain(req, err) {
+			return reconciliationAlert("exit outcome unknown for "+pos.Token+". Please reconcile the submission before any retry.", nil)
+		}
+		if errors.Is(err, exec.ErrSimulationMarkUnavailable) {
+			return p.missingExitMark(pos, reason)
+		}
+		return p.transientExitWarning(pos.ID, "exit for "+pos.Token+" ("+reason+") remains pending. No successful fill was recorded.")
 	}
 	if err := p.validateReceipt(req, res); err != nil {
-		p.unresolved.Store(tradeKey(req.Chain, req.Token), true)
-		p.notify(ctx, model.Notification{Kind: "error", Text: "exit receipt invalid for " + pos.Token + "; reconcile before another sell: " + err.Error()})
-		return
+		p.unresolved.Store(key, true)
+		return reconciliationAlert("exit receipt invalid for "+pos.Token+". Please reconcile before another sell.", nil)
+	}
+	if !model.Finite(pos.CostSOL) || pos.CostSOL <= 0 {
+		p.unresolved.Store(key, true)
+		return reconciliationAlert("sell fill confirmed for "+pos.Token+" but cost basis is unavailable. Please reconcile accounting before closing the position.", res)
 	}
 	if p.soldPositions == nil {
 		p.soldPositions = make(map[int64]bool)
 	}
 	p.soldPositions[pos.ID] = true
 	res.PnLSOL = res.AmountSOL - pos.CostSOL
+	if !model.Finite(res.PnLSOL) {
+		p.buyAccountingFailed.Store(true)
+		return reconciliationAlert("sell fill confirmed for "+pos.Token+" but net PnL is out of range. Reconcile accounting before closing the position.", res)
+	}
 
+	var accountingErr error
 	if p.ledger != nil {
 		if err := p.ledger.SaveTrade(ctx, settings.ChatID, req, *res); err != nil {
+			p.buyAccountingFailed.Store(true)
 			slog.Error("persist exit", "token", pos.Token, "err", err)
 			p.addUnsavedPnL(res.PnLSOL)
+			accountingErr = err
 		}
 	}
 	if err := p.positions.ClosePosition(ctx, pos.ID, res.PnLSOL, res.At); err != nil {
 		// The sell landed but the ledger still shows an open position; a later
 		// tick could sell the same tokens twice.
 		slog.Error("close position after sell", "token", pos.Token, "err", err)
-		p.notify(ctx, model.Notification{Kind: "error", Text: "sold " + pos.Token + " but could not close the position ledger: " + err.Error()})
-		return
+		p.buyAccountingFailed.Store(true)
+		return reconciliationAlert("sell fill confirmed for "+pos.Token+" but the position ledger could not close. No repeat sell will be submitted. Reconcile the ledger.", res)
 	}
-	p.notify(ctx, model.Notification{Kind: "exit", Text: reason, Trade: res, Position: &pos})
+	p.clearPendingExit(pos.ID)
+	if accountingErr != nil {
+		return reconciliationAlert("sell fill confirmed for "+pos.Token+" but trade accounting could not be persisted. Reconcile before enabling new buys.", res)
+	}
+	p.recordedExits.Add(1)
+	return model.Notification{Kind: "exit", Text: reason, Trade: res, Position: &pos}
 }
 
-func (p *Pipeline) noteUnknownBasis(ctx context.Context, pos model.Position) {
-	if p.basisAlerted[pos.ID] {
-		return
-	}
-	if p.basisAlerted == nil {
-		p.basisAlerted = make(map[int64]bool)
-	}
-	p.basisAlerted[pos.ID] = true
-	p.notify(ctx, model.Notification{Kind: "error", Text: "USD cost basis unavailable for " + pos.Token + "; review legacy accounting. USD price exits unavailable; security and max-hold checks remain active"})
+func freshExitMark(observedAt, now time.Time) bool {
+	return !observedAt.IsZero() && !observedAt.After(now) && now.Sub(observedAt) <= config.NativePriceMaxAge
 }
 
-// noteEscapeUnavailable alerts once per position. The price exits keep
-// running, so a missing security provider is not allowed to stop the loop.
-func (p *Pipeline) noteEscapeUnavailable(ctx context.Context, pos model.Position, alerted map[int64]bool, cause error) {
-	if alerted[pos.ID] {
-		return
+func (p *Pipeline) transientExitWarning(id int64, text string) model.Notification {
+	if !p.markTransientAlerted(id) {
+		return model.Notification{}
 	}
-	alerted[pos.ID] = true
-	slog.Error("escape monitor data unavailable", "token", pos.Token, "err", cause)
-	p.notify(ctx, model.Notification{
-		Kind: "error",
-		Text: "security data unavailable for open position " + pos.Token + "; price exits still active: " + cause.Error(),
-	})
+	return model.Notification{Kind: "error", Text: text}
 }
 
-func (p *Pipeline) noteStalePrice(ctx context.Context, pos model.Position, now time.Time, stale map[int64]*stalePosition, cause error) {
-	state, ok := stale[pos.ID]
-	if !ok {
-		state = &stalePosition{since: now}
-		stale[pos.ID] = state
+func (p *Pipeline) missingExitMark(pos model.Position, reason string) model.Notification {
+	return p.transientExitWarning(pos.ID, "simulated exit for "+pos.Token+" ("+reason+") remains pending. Mark or SOL/USD conversion unavailable, no fill, proceeds, or PnL recorded.")
+}
+
+func (p *Pipeline) noteStalePrice(ctx context.Context, pos model.Position, now time.Time, watch *positionWatch) {
+	if watch.staleSince.IsZero() {
+		watch.staleSince = now
 	}
-	if state.alerted || p.cfg.Risk.StaleDataMinutes <= 0 {
+	minutes := p.cfg.Risk.StaleDataMinutes
+	if watch.staleAlerted || minutes <= 0 || now.Sub(watch.staleSince) < time.Duration(minutes)*time.Minute {
 		return
 	}
-	if now.Sub(state.since) < time.Duration(p.cfg.Risk.StaleDataMinutes)*time.Minute {
-		return
-	}
-	state.alerted = true
-	text := fmt.Sprintf("no price for open position %s for %dm; USD price exits unavailable, security and max-hold checks remain active", pos.Token, p.cfg.Risk.StaleDataMinutes)
-	if cause != nil {
-		text += ": " + cause.Error()
-	}
-	slog.Error("stale position price", "token", pos.Token, "err", cause)
+	watch.staleAlerted = true
+	text := fmt.Sprintf("no price for open position %s for %dm. USD price exits unavailable. Security and max-hold checks remain active.", pos.Token, minutes)
+	slog.Error("stale position price", "token", pos.Token)
 	p.notify(ctx, model.Notification{Kind: "error", Text: text})
 }

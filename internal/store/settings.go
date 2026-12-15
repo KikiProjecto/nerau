@@ -11,8 +11,12 @@ import (
 	"nerau/internal/model"
 )
 
-type settingsDB interface {
+type settingsQuery interface {
 	QueryRow(context.Context, string, ...any) pgx.Row
+}
+
+type settingsDB interface {
+	settingsQuery
 	Exec(context.Context, string, ...any) (pgconn.CommandTag, error)
 }
 
@@ -30,12 +34,25 @@ func (p *Postgres) Settings(ctx context.Context, chatID int64) (model.Settings, 
 	return loadSettings(ctx, p.pool, chatID)
 }
 
-func loadSettings(ctx context.Context, db settingsDB, chatID int64) (model.Settings, error) {
+// LookupSettings reads an existing row. Displaying operator status must never
+// initialize a missing row with running defaults.
+func (p *Postgres) LookupSettings(ctx context.Context, chatID int64) (model.Settings, error) {
+	if p == nil || p.pool == nil {
+		return model.Settings{}, model.ErrUnavailable
+	}
+	return lookupSettings(ctx, p.pool, chatID)
+}
+
+func lookupSettings(ctx context.Context, db settingsQuery, chatID int64) (model.Settings, error) {
 	if err := ctx.Err(); err != nil {
 		return model.Settings{}, err
 	}
-	query := `SELECT ` + settingsProjection + ` FROM settings WHERE chat_id = $1`
-	s, err := scanSettings(db.QueryRow(ctx, query, chatID), chatID)
+	const query = `SELECT ` + settingsProjection + ` FROM settings WHERE chat_id = $1`
+	return scanSettings(db.QueryRow(ctx, query, chatID), chatID)
+}
+
+func loadSettings(ctx context.Context, db settingsDB, chatID int64) (model.Settings, error) {
+	s, err := lookupSettings(ctx, db, chatID)
 	if err == nil {
 		return s, nil
 	}
@@ -49,10 +66,7 @@ func loadSettings(ctx context.Context, db settingsDB, chatID int64) (model.Setti
 	if _, err := db.Exec(ctx, settingsInsert+` ON CONFLICT (chat_id) DO NOTHING`, settingsArgs(defaults)...); err != nil {
 		return model.Settings{}, fmt.Errorf("initialize settings: %w", err)
 	}
-	if err := ctx.Err(); err != nil {
-		return model.Settings{}, err
-	}
-	s, err = scanSettings(db.QueryRow(ctx, query, chatID), chatID)
+	s, err = lookupSettings(ctx, db, chatID)
 	if err != nil {
 		return model.Settings{}, fmt.Errorf("load initialized settings: %w", err)
 	}

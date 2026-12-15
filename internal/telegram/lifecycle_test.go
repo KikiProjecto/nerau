@@ -2,11 +2,17 @@ package telegram
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"sync"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
+
+	"github.com/PaulSonOfLars/gotgbot/v2"
+
+	"nerau/internal/model"
 )
 
 func receivePollingSignal(t *testing.T, signal <-chan struct{}) {
@@ -105,5 +111,120 @@ func TestRunPollingLifecyclePreservesUpdaterStopFailure(t *testing.T) {
 	}, func() error { return stopErr })
 	if err == nil || err.Error() != "telegram updater shutdown failed" {
 		t.Fatalf("lifecycle error=%v, want sanitized updater stop failure", err)
+	}
+}
+
+// Pause after receiving the last update, before it can register its handler.
+type pausedDispatcher struct {
+	received, register, stopping, finish chan struct{}
+}
+
+func (d pausedDispatcher) Start(_ *gotgbot.Bot, updates <-chan json.RawMessage) {
+	for range updates {
+		close(d.received)
+		<-d.register
+	}
+}
+
+func (d pausedDispatcher) Stop() {
+	close(d.stopping)
+	<-d.finish
+}
+
+func TestJoiningDispatcherWaitsForLastRegistrationAndHandler(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		d := pausedDispatcher{make(chan struct{}), make(chan struct{}), make(chan struct{}), make(chan struct{})}
+		wrapped := newJoiningDispatcher(d)
+		updates := make(chan json.RawMessage, 1)
+		updates <- json.RawMessage(`{}`)
+		close(updates)
+		returned := make(chan struct{})
+		go func() { wrapped.Stop(); close(returned) }()
+		assertWaiting := func() {
+			t.Helper()
+			synctest.Wait()
+			select {
+			case <-d.stopping:
+				t.Fatal("dispatcher stopped before the last handler was registered")
+			default:
+			}
+		}
+		assertWaiting()
+		go wrapped.Start(nil, updates)
+		<-d.received
+		assertWaiting()
+		close(d.register)
+		<-d.stopping
+		synctest.Wait()
+		select {
+		case <-returned:
+			t.Fatal("shutdown returned while the handler was active")
+		default:
+		}
+		close(d.finish)
+		<-returned
+	})
+}
+
+type pollingClient struct {
+	settingCallbackClient
+	polling, sending chan struct{}
+	fail             bool
+}
+
+func (c *pollingClient) RequestWithContext(ctx context.Context, _ string, method string, _ map[string]any, _ *gotgbot.RequestOpts) (json.RawMessage, error) {
+	if c.fail {
+		return nil, errors.New("private transport details")
+	}
+	switch method {
+	case "deleteWebhook":
+		return json.RawMessage(`true`), nil
+	case "getUpdates":
+		close(c.polling)
+	case "sendMessage":
+		close(c.sending)
+	default:
+		return nil, errors.New("unexpected transport request")
+	}
+	<-ctx.Done()
+	return nil, ctx.Err()
+}
+
+func TestPollingJoinsUpdaterAndHonorsNotificationCancellation(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		ctx, cancel := context.WithCancel(t.Context())
+		defer cancel()
+		c := &pollingClient{polling: make(chan struct{}), sending: make(chan struct{})}
+		client := &gotgbot.Bot{BotClient: c}
+		b := New("fixture", 7, nil, nil, nil)
+		stopped := make(chan error, 1)
+		go func() { stopped <- b.poll(ctx, client) }()
+		<-c.polling
+		synctest.Wait()
+		if b.bot.Load() != client {
+			t.Fatal("running updater did not publish the initialized client")
+		}
+		notified := make(chan error, 1)
+		go func() { notified <- b.Notify(ctx, model.Notification{Kind: "error", Text: "offline"}) }()
+		<-c.sending
+		cancel()
+		if !errors.Is(<-notified, context.Canceled) || !errors.Is(<-stopped, context.Canceled) || b.bot.Load() != nil || b.handlerContext().Err() == nil {
+			t.Fatal("polling or delivery outlived cancellation")
+		}
+		if err := b.Notify(t.Context(), model.Notification{}); err == nil {
+			t.Fatal("delivery reported success after shutdown")
+		}
+	})
+}
+
+func TestPollingFailureDoesNotPublishClientOrReturnTransportDetails(t *testing.T) {
+	b := New("fixture", 7, nil, nil, nil)
+	client := &gotgbot.Bot{BotClient: &pollingClient{fail: true}}
+	if err := b.poll(t.Context(), client); err == nil || err.Error() != "telegram polling failed" || b.bot.Load() != nil {
+		t.Fatalf("failed startup: %v", err)
+	}
+	b.bot.Store(client)
+	if err := b.Notify(t.Context(), model.Notification{}); err == nil || err.Error() != "telegram notification delivery failed" {
+		t.Fatalf("notification error: %v", err)
 	}
 }

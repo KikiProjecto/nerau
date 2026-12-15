@@ -1,0 +1,11 @@
+{"count": null, "cutoff": 120000, "end": 120000, "holds": ["gap", "pending"], "identities": ["A"]}
+{"count": null, "cutoff": 129999, "end": 120000, "holds": ["gap", "pending"], "identities": ["A"]}
+{"count": 2, "cutoff": 130000, "end": 120000, "holds": [], "identities": ["A", "B"]}
+{"count": 3, "cutoff": 131000, "end": 120000, "holds": [], "identities": ["A", "B", "C"]}
+{"count": 3, "cutoff": 132000, "end": 120000, "holds": [], "identities": ["A", "B", "C"]}
+{"count": 3, "cutoff": 133000, "end": 120000, "holds": [], "identities": ["A", "B", "C"]}
+{"count": 2, "cutoff": 134000, "end": 120000, "holds": [], "identities": ["B", "C"]}
+{"count": 2, "cutoff": 201000, "end": 120000, "holds": [], "identities": ["B", "C"]}
+{"count": 2, "cutoff": 201000, "end": 200000, "holds": [], "identities": ["A", "B"]}
+{"count": 2, "cutoff": 900000, "end": 120000, "holds": [], "identities": ["B", "C"]}
+Lower bound only, two bounds, retained history: (2, 0, 1)

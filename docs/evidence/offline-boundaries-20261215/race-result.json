@@ -1,0 +1,14 @@
+{
+  "run": "race",
+  "scope_sha256": "8d8784fc8fec1edaab5df3fc77008f12198a8079fbd0beb1c39942dd02cb35cc",
+  "source_sha256": "176fbf9bbebe9b39f19a12e2bedc2370257ff0492de5755dd9554a8dde7fcdf0",
+  "preflight": {
+    "available_bytes": 4619390976,
+    "scratch_bytes": 12583456768
+  },
+  "start_utc": "2026-12-15T08:19:56.547601+00:00",
+  "exit": 0,
+  "end_utc": "2026-12-15T08:25:04.424837+00:00",
+  "stdout_sha256": "a8e7022115558d58894980e0658e28528622903676d0a5fc9778926e2f9552c4",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

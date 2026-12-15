@@ -1,0 +1,9 @@
+{
+  "scope": "listener-scope.json",
+  "run": "listener-ordinary",
+  "start_utc": "2026-12-14T23:44:09.348128+00:00",
+  "end_utc": "2026-12-14T23:44:13.119967+00:00",
+  "exit": 0,
+  "stdout_sha256": "0c5b5d85d28d72eac4b136235f4e2e7dcbb172690efc79026c5f8f8d5e2ed482",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

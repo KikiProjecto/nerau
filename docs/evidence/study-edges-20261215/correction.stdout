@@ -1,0 +1,127 @@
+{
+  "schema": "nerau-wallet-study-report-v1",
+  "study_id": "synthetic-c19-edges",
+  "manifest_sha256": "231ad505d4691e2f156fbcf502fa67010391842256aff5a15cd8377c6feb3570",
+  "policy_sha256": "6fa28e25002b6a7e8fb29e47cdf7097ad6645d92497b522f9eb3dc57552c149a",
+  "synthetic": true,
+  "wallet_count": "1",
+  "qualified": "0",
+  "unqualified": "1",
+  "unknown": "0",
+  "live_chain_authenticated": false,
+  "activation_eligible": false,
+  "paper_review_eligible": false,
+  "reports": [
+    {
+      "wallet": "111111111111111111111111111111JR",
+      "study_id": "synthetic-c19-edges",
+      "policy_id": "synthetic-edges-v1",
+      "evidence_sha256": "53f17281e0c487c1c713af61e6622212f5e29b0d8397563181198f522cad8dab",
+      "capture_sha256": "c657e63e023f1589b3d3f223fd65800b4b1386eb6c953d34e97411ee6e3d1a45",
+      "status": "unqualified",
+      "level": "offline_dataset_reconstruction",
+      "synthetic": true,
+      "live_chain_authenticated": false,
+      "activation_eligible": false,
+      "paper_review_eligible": false,
+      "counts_complete": true,
+      "counts_scope": "complete_admitted_window",
+      "window_start": "2026-10-28T00:33:55.773903Z",
+      "cutoff": "2026-11-27T00:33:55.773903Z",
+      "active_start": "2026-11-20T00:33:55.773903Z",
+      "frozen_at": "2026-11-27T01:10:21.115288Z",
+      "captured_at": "2026-11-27T01:00:00Z",
+      "declared_coverage": {
+        "from": "2026-10-28T00:33:55.773903Z",
+        "to": "2026-11-27T00:33:55.773903Z",
+        "history": "complete",
+        "opening": "complete",
+        "closing": "complete",
+        "costs": "complete",
+        "semantics": "complete",
+        "universe": "memecoin",
+        "gaps": []
+      },
+      "review_reference": "synthetic-fee-corrected",
+      "started": "1",
+      "resolved": "1",
+      "open": "0",
+      "external_dispositions": "0",
+      "wins": "0",
+      "losses": "1",
+      "breakevens": "0",
+      "closed_rate": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "wins_to_date": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "period_net_realized_gross_basis_minus_current_expenses": {
+        "numerator": "-1",
+        "denominator": "1"
+      },
+      "wallet_costs_lamports": "3",
+      "failed_attempts": "1",
+      "failed_costs_lamports": "3",
+      "locked_rent_lamports": "0",
+      "liquidation_value_lamports": "",
+      "duplicate_events": "1",
+      "criteria": [
+        {
+          "name": "admitted_complete_reconstruction",
+          "state": "pass",
+          "reasons": []
+        },
+        {
+          "name": "minimum_resolved",
+          "state": "fail",
+          "reasons": [
+            "below_minimum_resolved"
+          ]
+        },
+        {
+          "name": "closed_rate",
+          "state": "fail",
+          "reasons": [
+            "below_required_closed_rate"
+          ]
+        },
+        {
+          "name": "positive_period_net",
+          "state": "fail",
+          "reasons": [
+            "nonpositive_period_net"
+          ]
+        },
+        {
+          "name": "active_finalized_swap",
+          "state": "pass",
+          "reasons": []
+        }
+      ],
+      "reasons": [],
+      "episodes": [
+        {
+          "id": "lot",
+          "mint": "111111111111111111111111111111J2",
+          "opened_at": "2026-11-20T00:33:55.773903Z",
+          "closed_at": "2026-11-20T00:33:55.773903Z",
+          "primary": true,
+          "status": "closed",
+          "raw_remaining": "0",
+          "gross_basis_remaining": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "disposed_gross_basis": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "net_lamports": "-1"
+        }
+      ]
+    }
+  ]
+}

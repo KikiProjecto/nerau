@@ -1,0 +1,15 @@
+test_every_baseline_evidence_field_is_needed (__main__.SimulationExamples.test_every_baseline_evidence_field_is_needed) ... ok
+test_literal_examples (__main__.SimulationExamples.test_literal_examples) ... ok
+test_malformed_examples (__main__.SimulationExamples.test_malformed_examples) ... ok
+test_message_and_request_indexes_differ (__main__.SimulationExamples.test_message_and_request_indexes_differ) ... ok
+test_missing_state_cannot_hide_another_contradiction (__main__.SimulationExamples.test_missing_state_cannot_hide_another_contradiction) ... ok
+test_no_implicit_zero_profile (__main__.SimulationExamples.test_no_implicit_zero_profile) ... ok
+test_occurrence_bijection (__main__.SimulationExamples.test_occurrence_bijection) ... ok
+test_symbolic_examples_unchanged (__main__.SimulationExamples.test_symbolic_examples_unchanged) ... ok
+test_two_key_requests (__main__.SimulationExamples.test_two_key_requests) ... ok
+test_unbound_values_cannot_supply_identity (__main__.SimulationExamples.test_unbound_values_cannot_supply_identity) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.047s
+
+OK

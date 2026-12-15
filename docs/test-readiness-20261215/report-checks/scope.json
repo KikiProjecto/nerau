@@ -1,0 +1,72 @@
+{
+  "purpose": "Read-only checks of the new report. No saved command is launched. Validate 11 regression tests, the summary, and three gap outputs containing the same 190 rows. Compare 205 original decisions in both ledger modes. Stop on drift, error, or unexpected output. External archive and ledger paths are represented by placeholders.",
+  "frozen_at_utc": "2026-12-15T10:22:46.737327+00:00",
+  "inputs_sha256": {
+    "docs/test-readiness-20261215/report.py": "b9a2f6fa77d85621e8929e23910021dde2b036f4e782ce5c840ada58d9bed290",
+    "docs/test-readiness-20261215/test_report.py": "0903b40c17364d4869826af2d5725d387afc253429b4f3bf7607b43aa7c45ef8",
+    "docs/test-readiness-20261215/current-checks/SHA256SUMS": "6ac45abbf7f1d09ac0bf60f3c1a9ba4c219cc671fe09d3eb63e66a9e55450a5d",
+    "docs/evidence/units-20261215/SHA256SUMS": "650089d1f52a06e28e086408d30d83b71196fad5eee2430ac8cfa43cbb580997",
+    "docs/evidence/units-20261215/added.tsv": "931058a1d829f1406db7049eb5e5733008d45bb50e1d9aec40763aa63d42103a",
+    "docs/evidence/units-20261215/gaps.tsv": "68ae0538b480a7444b1ce61862060497a00182ba50aa9e7f9965e475d6bef5d9"
+  },
+  "commands": {
+    "controls": [
+      "/usr/bin/env",
+      "-i",
+      "/usr/bin/timeout",
+      "90s",
+      "/usr/bin/python3",
+      "-B",
+      "-S",
+      "docs/test-readiness-20261215/test_report.py",
+      "-v"
+    ],
+    "summary": [
+      "/usr/bin/env",
+      "-i",
+      "/usr/bin/timeout",
+      "90s",
+      "/usr/bin/python3",
+      "-B",
+      "-S",
+      "docs/test-readiness-20261215/report.py"
+    ],
+    "portable": [
+      "/usr/bin/env",
+      "-i",
+      "/usr/bin/timeout",
+      "90s",
+      "/usr/bin/python3",
+      "-B",
+      "-S",
+      "docs/test-readiness-20261215/report.py",
+      "--gaps"
+    ],
+    "ledgers": [
+      "/usr/bin/env",
+      "-i",
+      "/usr/bin/timeout",
+      "90s",
+      "/usr/bin/python3",
+      "-B",
+      "-S",
+      "docs/test-readiness-20261215/report.py",
+      "--gaps",
+      "ORIGINAL_LEDGER",
+      "JOINED_LEDGER"
+    ],
+    "history": [
+      "/usr/bin/env",
+      "-i",
+      "/usr/bin/timeout",
+      "90s",
+      "/usr/bin/python3",
+      "-B",
+      "-S",
+      "docs/test-readiness-20261215/report.py",
+      "--gaps",
+      "--history",
+      "ARTIFACT_ROOT"
+    ]
+  }
+}

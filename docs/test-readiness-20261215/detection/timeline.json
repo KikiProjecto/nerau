@@ -1,0 +1,30 @@
+{
+  "scope": "single synthetic Solana mint, fixture identities only",
+  "cohort": {"A": "A", "A-linked": "A", "B": "B", "C": "C"},
+  "coverage_ms": [0, 250000],
+  "events": [
+    {"tx":"first", "path":0, "wallet":"A", "amount":7, "at":100000, "known":101000, "revision":1, "state":"buy"},
+    {"tx":"first", "path":0, "wallet":"A", "amount":7, "at":100000, "known":119000, "revision":1, "state":"buy"},
+    {"tx":"joint", "path":1, "wallet":"B", "amount":3, "at":110000, "known":111000, "revision":1, "state":"pending"},
+    {"tx":"joint", "path":1, "wallet":"B", "amount":3, "at":110000, "known":130000, "revision":2, "state":"buy"},
+    {"tx":"joint", "path":2, "wallet":"C", "amount":9, "at":110000, "known":131000, "revision":1, "state":"buy"},
+    {"tx":"linked", "path":0, "wallet":"A-linked", "amount":2, "at":115000, "known":132000, "revision":1, "state":"buy"},
+    {"tx":"first", "path":0, "wallet":"A", "amount":7, "at":100000, "known":133000, "revision":2, "state":"invalidated"},
+    {"tx":"linked", "path":0, "wallet":"A-linked", "amount":2, "at":115000, "known":134000, "revision":2, "state":"invalidated"},
+    {"tx":"later-b", "path":0, "wallet":"B", "amount":8, "at":180000, "known":181000, "revision":1, "state":"buy"},
+    {"tx":"later-a", "path":0, "wallet":"A", "amount":5, "at":200000, "known":201000, "revision":1, "state":"buy"}
+  ],
+  "gaps": [{"from":109000,"through":111000,"known":112000,"repaired":130000}],
+  "expected": [
+    {"end":120000, "cutoff":120000, "identities":["A"], "holds":["gap","pending"], "count":null},
+    {"end":120000, "cutoff":129999, "identities":["A"], "holds":["gap","pending"], "count":null},
+    {"end":120000, "cutoff":130000, "identities":["A","B"], "holds":[], "count":2},
+    {"end":120000, "cutoff":131000, "identities":["A","B","C"], "holds":[], "count":3},
+    {"end":120000, "cutoff":132000, "identities":["A","B","C"], "holds":[], "count":3},
+    {"end":120000, "cutoff":133000, "identities":["A","B","C"], "holds":[], "count":3},
+    {"end":120000, "cutoff":134000, "identities":["B","C"], "holds":[], "count":2},
+    {"end":120000, "cutoff":201000, "identities":["B","C"], "holds":[], "count":2},
+    {"end":200000, "cutoff":201000, "identities":["A","B"], "holds":[], "count":2},
+    {"end":120000, "cutoff":900000, "identities":["B","C"], "holds":[], "count":2}
+  ]
+}

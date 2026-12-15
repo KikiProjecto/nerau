@@ -7,12 +7,49 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"nerau/internal/model"
 )
 
 func validConfig() Config {
 	return Config{Redis: Redis{Addr: "localhost:6379"}, APIs: APIs{Timeout: time.Second},
+		Solana: Solana{Chain: model.ChainSolana, ReconnectMinMs: 500, ReconnectMaxMs: 15000},
 		Limits: Limits{MinKOLs: 3, WindowSeconds: 60, MinScore: 85, MaxTokenAgeMin: 1440, Workers: 4, MinLiquidityUSD: 20000, MinVolume5mUSD: 50000, MinMentions15m: 10, MinLPLockedPct: 80, MaxTaxPct: 5},
 		Trade:  Trade{AmountSOL: 0.1}, Risk: Risk{MaxOpenPositions: 5, MaxExposureSOL: 0.5, MaxPositionSOL: 0.2, MonitorSeconds: 15},
+	}
+}
+
+func TestApplicationSettingsBoundsFollowSelectedSource(t *testing.T) {
+	for _, tc := range []struct {
+		name              string
+		amount, slip, tip float64
+		wantErr           bool
+	}{
+		{"upper", 10, 50, 0.1, false},
+		{"zero-tip", 0.01234, 1.75, 0, false},
+		{"amount", math.Nextafter(10, 11), 5, 0.005, true},
+		{"slippage", 0.1, math.Nextafter(50, 51), 0.005, true},
+		{"zero-slippage", 0.1, 0, 0.005, true},
+		{"tip", 0.1, 5, math.Nextafter(0.1, 1), true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			c := validConfig()
+			c.Trade.AmountSOL, c.Trade.SlippagePct, c.Trade.TipSOL = tc.amount, tc.slip, tc.tip
+			if err := c.Validate(); err != nil {
+				t.Fatalf("read-only configuration rejected: %v", err)
+			}
+			if err := c.ValidateApplication(); (err != nil) != tc.wantErr {
+				t.Fatalf("configuration-backed startup: err=%v, wantErr=%v", err, tc.wantErr)
+			}
+			c.Postgres = Postgres{Enabled: true, DSN: "unused"}
+			if err := c.ValidateApplication(); err != nil {
+				t.Fatalf("unused defaults replaced store admission: %v", err)
+			}
+			c.Trade.AmountSOL = math.NaN()
+			if err := c.ValidateApplication(); err == nil {
+				t.Fatal("store selection bypassed common input validation")
+			}
+		})
 	}
 }
 
@@ -176,4 +213,29 @@ func withCleanEnvironment(t *testing.T, names ...string) {
 			}
 		}
 	})
+}
+
+func TestConfigRejectsUnsupportedChainAndOverflowingDurations(t *testing.T) {
+	for name, mutate := range map[string]func(*Config){
+		"wrong chain":            func(c *Config) { c.Solana.Chain = "other" },
+		"unset chain":            func(c *Config) { c.Solana.Chain = "" },
+		"missing DSN":            func(c *Config) { c.Postgres = Postgres{Enabled: true, DSN: " "} },
+		"reconnect zero":         func(c *Config) { c.Solana.ReconnectMinMs = 0 },
+		"reconnect reversed":     func(c *Config) { c.Solana.ReconnectMaxMs = 1 },
+		"backoff multiplication": func(c *Config) { c.Solana.ReconnectMaxMs = math.MaxInt },
+		"trigger":                func(c *Config) { c.Limits.WindowSeconds = math.MaxInt },
+		"token age":              func(c *Config) { c.Limits.MaxTokenAgeMin = math.MaxInt },
+		"monitor":                func(c *Config) { c.Risk.MonitorSeconds = math.MaxInt },
+		"hold":                   func(c *Config) { c.Risk.MaxHoldMinutes = math.MaxInt },
+		"stale":                  func(c *Config) { c.Risk.StaleDataMinutes = math.MaxInt },
+		"endpoint":               func(c *Config) { c.Trade.JupiterBaseURL = "https://private-marker@example.invalid" },
+	} {
+		t.Run(name, func(t *testing.T) {
+			c := validConfig()
+			mutate(&c)
+			if err := c.Validate(); err == nil || strings.Contains(err.Error(), "private-marker") {
+				t.Fatalf("unsafe validation result: %v", err)
+			}
+		})
+	}
 }
