@@ -1,6 +1,6 @@
 # Nerau test-readiness checklist
 
-Track completion against the matching numbers and lettered parts in the [assignment plan](plan.md). An unchecked line with **partial** has local evidence for some of its requirements. The [receipt checker](../README.md#verify-the-saved-evidence) combines both December dates and all three supplements. The [206 remaining gaps](../../evidence/offline-boundaries-20261215/gaps.tsv) are Go tests. The [205 original cases](../../next-phases-20261215/acceptance.json) retain their own statuses. No item authorizes external effects or reuse of G01.
+Track completion against the matching numbers and lettered parts in the [assignment plan](plan.md). An unchecked line with **partial** has local evidence for some of its requirements. The [additive report receipt](../report-checks/receipt.json) combines December 14–15 and all four supplements. The [190 gaps at that report cutoff](../../evidence/units-20261215/gaps.tsv) are Go test declarations without either result; the separate [December 16 builder packet](../../evidence/redirects-20261216/README.md) covers two of those declarations in both modes, leaving 188 declarations with neither an ordinary nor a race result in the reviewed December 14–16 packets. Fourteen earlier declarations still have cross-date ordinary/race pairs, not same-snapshot pairs. The [205 original cases](../../next-phases-20261215/acceptance.json) retain their own statuses. No item authorizes external effects or reuse of G01.
 
 ## WP00 · Scope and decisions
 
@@ -24,8 +24,8 @@ Track completion against the matching numbers and lettered parts in the [assignm
 - [ ] 11. **Partial.** Socket acknowledgment and wallet binding are covered. The [fixture](../detection/timeline.json) distinguishes two paths, linked wallets and later corrections. Agree on production occurrence, delivery and revision identity with the data owner.
 - [ ] 12. **Partial.** Unavailable balances are refused. The [reconnect example](../detection/README.md#receiving-history-and-resolving-it) separates received and resolved records. Persist lookups, gaps and membership versions. Preserve intentional removal of the last wallet across restart.
 - [ ] 13. **Partial.** [Ten cutoff views](../detection/trace.txt) and [20 independent checks](../detection/tests.txt) passed. Compare production counts, expiry, retained history and cooldown before and after a duplicate under an authorized store scope.
-- [ ] 14. **Partial.** Shared cancellation, cache isolation and [authority and holder fixtures](../../evidence/boundaries-20261215/README.md#what-passed) have evidence. The [redirect destination](../research.md#request-boundaries) saw zero requests. Verify the first server's response and request count, exercise throttling and carry each field through its model, mock, adapter and decision path.
-- [ ] 15. **Partial.** The [advisor fixture](../../evidence/offline-boundaries-20261215/README.md) observed one tool-free request across two immediate calls. Check failures and expiry. Confirm the four pillars and diagnostic reasons, prove decision independence and recheck retained evidence and risk after delay.
+- [ ] 14. **Partial.** Shared cancellation, cache isolation and [authority and holder fixtures](../../evidence/boundaries-20261215/README.md#what-passed) have evidence. The [December 16 builder packet](../../evidence/redirects-20261216/README.md) records both-mode passes for 45 redirect variants plus their parent and a direct-response control (47 named results per mode) with a nil signing key. The separate source redirect destination saw zero requests, but its origin status/count remain unasserted. Verify those, exercise throttling and carry each field through its model, mock, adapter and decision path.
+- [ ] 15. **Partial.** The [advisor fixture](../../evidence/offline-boundaries-20261215/README.md) observed one tool-free request across two immediate calls and refused the repeat. It does not establish failure, exact expiry or concurrency behavior. Check those, confirm the four pillars and diagnostic reasons, prove decision independence and recheck retained evidence and risk after delay.
 
 ## WP06 and WP07 · History and storage
 
@@ -33,7 +33,7 @@ Track completion against the matching numbers and lettered parts in the [assignm
 - [ ] 17. **Partial.** [W1–W8 and D0–D5](../portfolio/README.md#eight-writer-sites) cover the source, including emergency and monitored sales. Bind each to its actual writer, permissions, mode and claim-specific evidence.
 - [ ] 18. Separate installation from startup. Verify version dispatch, checksums, ownership and cross-version uniqueness.
 - [ ] 19. Commit operator dispositions and pause epochs with authenticated tenant identity. Prove the order of pause and admission.
-- [ ] 20. Apply exact native flows, fees, positions, reservations and journal revisions atomically. Reconcile uncertain commits.
+- [ ] 20. Apply exact native flows, fees, positions, reservations and journal revisions atomically. Reconcile uncertain commits. Preserve separate timestamped buy and sell conversion observations; use the raw-amount receipt's zero-rounding and exclusive 2⁶⁴ boundary cases.
 - [ ] 21. Under the applicable grants, verify the 14 settings and 12 admission schedules, owner loss, server restart and restore separately.
 
 ## WP08 to WP10 · Recovery and application
@@ -42,7 +42,7 @@ Track completion against the matching numbers and lettered parts in the [assignm
 - [ ] 23. Bind fresh authorization, preparation claim, approval, fence and outcome floor. Ensure replay grants no fresh authority.
 - [ ] 24. **Partial.** [Current paths](../portfolio/README.md#application-paths) identify the legacy and journal split. Select one backend across entry, emergency, exit, risk and operator reads. Prove competition for remaining headroom.
 - [ ] 25. **Partial.** Current-process peak continuity and exact command tags have local evidence. Prove actual row effects, durable triggers and gap detection under restart.
-- [ ] 26. **Partial.** [Raw units and balance refusals](../../evidence/boundaries-20261215/README.md#what-passed) have paired results. [Nine independent checks](../inventory/results.txt) covered 39 named cases. Prove account coverage, attribution, exact units and generation across every application stage. Verify the surviving reserve after restart.
+- [ ] 26. **Partial.** [Raw units and balance refusals](../../evidence/boundaries-20261215/README.md#what-passed) have paired results; [conversion boundaries](../../evidence/units-20261215/README.md#what-the-amount-tests-establish) cover 0.49/0.5, nonfinite values, decimals and the exclusive 2⁶⁴ bound. [Nine independent checks](../inventory/results.txt) covered 39 named cases. Prove account coverage, attribution, exact raw units and generation across every application stage. Verify the surviving reserve after restart.
 - [ ] 27. [Observer examples](../restart/README.md) are ready for review. Under G07/G08, run [R00 through R16](../recovery.md#interruption-matrix) with independent process and effect receipts. All 17 remain unrun.
 
 ## WP11 to WP13 · Observation, evaluation and delivery

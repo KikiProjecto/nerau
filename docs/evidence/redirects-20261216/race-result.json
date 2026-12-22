@@ -1,0 +1,494 @@
+{
+  "end_utc": "2026-12-16T15:10:33.030612+00:00",
+  "exit": 0,
+  "json_events": 193,
+  "malformed_json_lines": [],
+  "mode": "race",
+  "named_run_pass_events": 94,
+  "named_test_count": 47,
+  "package_fail_lines": [],
+  "package_pass_lines": [
+    193
+  ],
+  "passed_scope_validation": true,
+  "results": {
+    "TestSolanaBuilderDirectResponsesAndTipRedirectFallback": {
+      "fail": [],
+      "pass": [
+        190
+      ],
+      "run": [
+        186
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects": {
+      "fail": [],
+      "pass": [
+        185
+      ],
+      "run": [
+        2
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/quote/cross-origin/301": {
+      "fail": [],
+      "pass": [
+        27
+      ],
+      "run": [
+        24
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/quote/cross-origin/302": {
+      "fail": [],
+      "pass": [
+        31
+      ],
+      "run": [
+        28
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/quote/cross-origin/303": {
+      "fail": [],
+      "pass": [
+        35
+      ],
+      "run": [
+        32
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/quote/cross-origin/307": {
+      "fail": [],
+      "pass": [
+        39
+      ],
+      "run": [
+        36
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/quote/cross-origin/308": {
+      "fail": [],
+      "pass": [
+        43
+      ],
+      "run": [
+        40
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/quote/downgrade/301": {
+      "fail": [],
+      "pass": [
+        47
+      ],
+      "run": [
+        44
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/quote/downgrade/302": {
+      "fail": [],
+      "pass": [
+        51
+      ],
+      "run": [
+        48
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/quote/downgrade/303": {
+      "fail": [],
+      "pass": [
+        55
+      ],
+      "run": [
+        52
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/quote/downgrade/307": {
+      "fail": [],
+      "pass": [
+        59
+      ],
+      "run": [
+        56
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/quote/downgrade/308": {
+      "fail": [],
+      "pass": [
+        63
+      ],
+      "run": [
+        60
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/quote/same-origin/301": {
+      "fail": [],
+      "pass": [
+        7
+      ],
+      "run": [
+        4
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/quote/same-origin/302": {
+      "fail": [],
+      "pass": [
+        11
+      ],
+      "run": [
+        8
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/quote/same-origin/303": {
+      "fail": [],
+      "pass": [
+        15
+      ],
+      "run": [
+        12
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/quote/same-origin/307": {
+      "fail": [],
+      "pass": [
+        19
+      ],
+      "run": [
+        16
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/quote/same-origin/308": {
+      "fail": [],
+      "pass": [
+        23
+      ],
+      "run": [
+        20
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/swap/cross-origin/301": {
+      "fail": [],
+      "pass": [
+        87
+      ],
+      "run": [
+        84
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/swap/cross-origin/302": {
+      "fail": [],
+      "pass": [
+        91
+      ],
+      "run": [
+        88
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/swap/cross-origin/303": {
+      "fail": [],
+      "pass": [
+        95
+      ],
+      "run": [
+        92
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/swap/cross-origin/307": {
+      "fail": [],
+      "pass": [
+        99
+      ],
+      "run": [
+        96
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/swap/cross-origin/308": {
+      "fail": [],
+      "pass": [
+        103
+      ],
+      "run": [
+        100
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/swap/downgrade/301": {
+      "fail": [],
+      "pass": [
+        107
+      ],
+      "run": [
+        104
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/swap/downgrade/302": {
+      "fail": [],
+      "pass": [
+        111
+      ],
+      "run": [
+        108
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/swap/downgrade/303": {
+      "fail": [],
+      "pass": [
+        115
+      ],
+      "run": [
+        112
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/swap/downgrade/307": {
+      "fail": [],
+      "pass": [
+        119
+      ],
+      "run": [
+        116
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/swap/downgrade/308": {
+      "fail": [],
+      "pass": [
+        123
+      ],
+      "run": [
+        120
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/swap/same-origin/301": {
+      "fail": [],
+      "pass": [
+        67
+      ],
+      "run": [
+        64
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/swap/same-origin/302": {
+      "fail": [],
+      "pass": [
+        71
+      ],
+      "run": [
+        68
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/swap/same-origin/303": {
+      "fail": [],
+      "pass": [
+        75
+      ],
+      "run": [
+        72
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/swap/same-origin/307": {
+      "fail": [],
+      "pass": [
+        79
+      ],
+      "run": [
+        76
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/swap/same-origin/308": {
+      "fail": [],
+      "pass": [
+        83
+      ],
+      "run": [
+        80
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/tip-floor/cross-origin/301": {
+      "fail": [],
+      "pass": [
+        147
+      ],
+      "run": [
+        144
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/tip-floor/cross-origin/302": {
+      "fail": [],
+      "pass": [
+        151
+      ],
+      "run": [
+        148
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/tip-floor/cross-origin/303": {
+      "fail": [],
+      "pass": [
+        155
+      ],
+      "run": [
+        152
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/tip-floor/cross-origin/307": {
+      "fail": [],
+      "pass": [
+        159
+      ],
+      "run": [
+        156
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/tip-floor/cross-origin/308": {
+      "fail": [],
+      "pass": [
+        163
+      ],
+      "run": [
+        160
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/tip-floor/downgrade/301": {
+      "fail": [],
+      "pass": [
+        167
+      ],
+      "run": [
+        164
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/tip-floor/downgrade/302": {
+      "fail": [],
+      "pass": [
+        171
+      ],
+      "run": [
+        168
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/tip-floor/downgrade/303": {
+      "fail": [],
+      "pass": [
+        175
+      ],
+      "run": [
+        172
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/tip-floor/downgrade/307": {
+      "fail": [],
+      "pass": [
+        179
+      ],
+      "run": [
+        176
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/tip-floor/downgrade/308": {
+      "fail": [],
+      "pass": [
+        183
+      ],
+      "run": [
+        180
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/tip-floor/same-origin/301": {
+      "fail": [],
+      "pass": [
+        127
+      ],
+      "run": [
+        124
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/tip-floor/same-origin/302": {
+      "fail": [],
+      "pass": [
+        131
+      ],
+      "run": [
+        128
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/tip-floor/same-origin/303": {
+      "fail": [],
+      "pass": [
+        135
+      ],
+      "run": [
+        132
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/tip-floor/same-origin/307": {
+      "fail": [],
+      "pass": [
+        139
+      ],
+      "run": [
+        136
+      ],
+      "skip": []
+    },
+    "TestSolanaBuilderRefusesRedirects/tip-floor/same-origin/308": {
+      "fail": [],
+      "pass": [
+        143
+      ],
+      "run": [
+        140
+      ],
+      "skip": []
+    }
+  },
+  "scope_sha256": "860090e60a67ba7226ca942693539a2b59bde7429496d91696e1e911b18e76a0",
+  "source_manifest_sha256": "ee038483d0de6004853ddb11ea1c8d18456bea89ca581ac360425524e06a8817",
+  "start_utc": "2026-12-16T15:05:08.439820+00:00",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 40417,
+  "stdout_sha256": "07bc8a1748e271e920888d2b4a5c8257b922bbbcf04d442a52bf13c6f944cc77",
+  "unexpected_named_events": []
+}
