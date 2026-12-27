@@ -1,0 +1,38 @@
+{
+  "completed_at": "2026-12-23T16:52:25.891836+07:00",
+  "status": "IMPLEMENTATION_AND_STATIC_REVIEW_COMPLETE_EXECUTION_PENDING_APPROVAL",
+  "reviewed_source_sha256": {
+    "cmd/nerau-paper/partial_capture_contract_linux_test.go": "74cdb6c5041c44513fe046880ebf41035f5f72f02fc2a19f5d9c31d2d93cc05d",
+    "cmd/nerau-paper/main_linux_test.go": "8570d9a6cdc4eb00704e0e16ac1a3df0d06e1f94af2841f7370f84e36d4cf02f",
+    "cmd/nerau-paper/main_linux.go": "c1277118fcb64684636f71cd05fe56eb4e368381dfcd31b1878f455fefa53666",
+    "internal/paperjournal/journal_linux.go": "b3c12db42e9b984fb6db67f20bd7e8f39f96f350e469d76a4ae3f6675755d411"
+  },
+  "candidate_changed_after_review": false,
+  "researcher_dispositions": [
+    {
+      "task_id": "node:delegated-task:command%3Amcp%3A1459d0fb-4b94-4150-a365-de96a4600cf9%3Adelegate-task%3Anerau-20261223-t1-positive-research-01",
+      "status": "completed",
+      "result": "No concrete mismatch in described positive fixture selection; not candidate review or execution."
+    },
+    {
+      "task_id": "node:delegated-task:command%3Amcp%3A1459d0fb-4b94-4150-a365-de96a4600cf9%3Adelegate-task%3Anerau-20261223-t1-fault-research-01",
+      "status": "completed",
+      "result": "Fault/null/receipt/isolation source contract integrated; no writes or execution."
+    },
+    {
+      "task_id": "node:delegated-task:command%3Amcp%3A1459d0fb-4b94-4150-a365-de96a4600cf9%3Adelegate-task%3Anerau-20261223-t1-static-research-review-01",
+      "status": "completed",
+      "result": "No concrete findings in actual candidate at unchanged reviewed hash; static only."
+    }
+  ],
+  "active_workers_in_this_slice": 0,
+  "go_build_test_race_formatter_vet_project_validator_invocations": 0,
+  "test_status": "NOT_RUN",
+  "vcs_receipt": "The prior single no-index whitespace readback returned 1 with empty diagnostics, was preserved and was not retried/promoted to PASS; see static-diff.json and static-diff-note.md.",
+  "preservation": "Earlier new-task preservation-readback.json remains unchanged; candidate and three researched source identities reconfirmed above. This is not entire-tree byte attestation.",
+  "gate_or_readiness_promotion": false,
+  "next_gate": "Separate explicit fresh exact T1 execution scope/finite budget; no historical allowance is transferred.",
+  "provider_token_usage": null,
+  "actual_billing_cost": null,
+  "usage_limit": "No provider token/billing events exposed in task results; unavailable, not zero."
+}

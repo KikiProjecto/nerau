@@ -1,0 +1,297 @@
+{
+  "schema": "nerau.development-contract-read-register.v1",
+  "prepared_at_utc": "2026-12-23T06:40:47.429507+00:00",
+  "original_denominator": {
+    "paths": 148,
+    "bytes": 2336823,
+    "sealed_source": "docs/research-expansion-20261223/coverage-declarations.json",
+    "original_counts": {
+      "unattested": 88,
+      "full_text_declared": 49,
+      "targeted_text_declared": 11
+    }
+  },
+  "scope": "Additive declarations for exactly the 19 previously-unattested dated project/evidence documents; optional/out-of-scope method references and other original statuses unchanged. No complete-project mastery claim.",
+  "read_identity_limit": "Whole-file observed hashes are not independent source authentication or assurance that every earlier read used identical intake bytes. No missing content is credited from hashing, references, locators or truncated output alone.",
+  "critical_documents": [
+    {
+      "path": "docs/buffey-workflow-20261126.md",
+      "prior_status": "unattested",
+      "current_observed_sha256": "4c5a76f956ef29b1a74322dde789f5e8328e6d7f16d651c8bc7443a85a87b34f",
+      "current_lines": 189,
+      "matches_prior_integration_observation": true,
+      "declaration": {
+        "actor": "parent",
+        "extent": "Full 1–189",
+        "basis": "parent direct reads; prior saved context preserves pre-interruption declarations; no command replay",
+        "meaning": "File text read, not behavior audited, executed, accepted or operationally authenticated."
+      }
+    },
+    {
+      "path": "docs/cavecrew-dispatch-plan-20261203.md",
+      "prior_status": "unattested",
+      "current_observed_sha256": "a00e95f47397ea6c50a1013a5ccfec7ac110f55e1f5fc45a275f095b2edb3907",
+      "current_lines": 295,
+      "matches_prior_integration_observation": true,
+      "declaration": {
+        "actor": "parent",
+        "extent": "Full 1–295",
+        "basis": "parent direct reads; prior saved context preserves pre-interruption declarations; no command replay",
+        "meaning": "File text read, not behavior audited, executed, accepted or operationally authenticated."
+      }
+    },
+    {
+      "path": "docs/cavecrew-dispatch-receipt-20261203.md",
+      "prior_status": "unattested",
+      "current_observed_sha256": "d95fc08981171f9114cc777c149da5b4965d3f4f9731d1cda6fd6b988e74d1f9",
+      "current_lines": 105,
+      "matches_prior_integration_observation": true,
+      "declaration": {
+        "actor": "parent",
+        "extent": "Full 1–105",
+        "basis": "parent direct reads; prior saved context preserves pre-interruption declarations; no command replay",
+        "meaning": "File text read, not behavior audited, executed, accepted or operationally authenticated."
+      }
+    },
+    {
+      "path": "docs/evidence/advisor-budget-20261223/PLAN.md",
+      "prior_status": "unattested",
+      "current_observed_sha256": "4032a222592557ebda98a8d5db4aec4fd2a0936df6b3188fef57b218f7ec2423",
+      "current_lines": 108,
+      "matches_prior_integration_observation": true,
+      "declaration": {
+        "actor": "parent",
+        "extent": "Full 1–108",
+        "basis": "parent direct reads; prior saved context preserves pre-interruption declarations; no command replay",
+        "meaning": "File text read, not behavior audited, executed, accepted or operationally authenticated."
+      }
+    },
+    {
+      "path": "docs/evidence/advisor-budget-20261223/references.md",
+      "prior_status": "unattested",
+      "current_observed_sha256": "49abf3088e636716d86352d1462f60fb72d2aef359c70de9855da0bc5082d813",
+      "current_lines": 146,
+      "matches_prior_integration_observation": true,
+      "declaration": {
+        "actor": "parent",
+        "extent": "Full 1–146",
+        "basis": "parent direct reads; prior saved context preserves pre-interruption declarations; no command replay",
+        "meaning": "File text read, not behavior audited, executed, accepted or operationally authenticated."
+      }
+    },
+    {
+      "path": "docs/evidence/advisor-budget-20261223/review.md",
+      "prior_status": "unattested",
+      "current_observed_sha256": "7c34e51ae13f31ce5f6d7a17931fdefc3a717ea009031cb27b916d7026608338",
+      "current_lines": 40,
+      "matches_prior_integration_observation": true,
+      "declaration": {
+        "actor": "parent",
+        "extent": "Full 1–40",
+        "basis": "parent direct reads; prior saved context preserves pre-interruption declarations; no command replay",
+        "meaning": "File text read, not behavior audited, executed, accepted or operationally authenticated."
+      }
+    },
+    {
+      "path": "docs/evidence/source-origin-20261223/PLAN.md",
+      "prior_status": "unattested",
+      "current_observed_sha256": "2772a0495532b804fd5a44f719519fba75baad71e6760078785230d20b901283",
+      "current_lines": 112,
+      "matches_prior_integration_observation": true,
+      "declaration": {
+        "actor": "parent",
+        "extent": "Full 1–112",
+        "basis": "parent direct reads; prior saved context preserves pre-interruption declarations; no command replay",
+        "meaning": "File text read, not behavior audited, executed, accepted or operationally authenticated."
+      }
+    },
+    {
+      "path": "docs/evidence/source-origin-20261223/references.md",
+      "prior_status": "unattested",
+      "current_observed_sha256": "23ffca3a1b2c6e380ff71cb4218db3b2d1779e04b6af0366473b407a9c4ddfaa",
+      "current_lines": 193,
+      "matches_prior_integration_observation": true,
+      "declaration": {
+        "actor": "parent",
+        "extent": "Full 1–193",
+        "basis": "parent direct reads; prior saved context preserves pre-interruption declarations; no command replay",
+        "meaning": "File text read, not behavior audited, executed, accepted or operationally authenticated."
+      }
+    },
+    {
+      "path": "docs/evidence/source-origin-20261223/review.md",
+      "prior_status": "unattested",
+      "current_observed_sha256": "0f2997fd37125acac5caddfe9e8d2a6f2879f6c4f97d2e4fe461eda5d9ea32c2",
+      "current_lines": 41,
+      "matches_prior_integration_observation": true,
+      "declaration": {
+        "actor": "parent",
+        "extent": "Full 1–41",
+        "basis": "parent direct reads; prior saved context preserves pre-interruption declarations; no command replay",
+        "meaning": "File text read, not behavior audited, executed, accepted or operationally authenticated."
+      }
+    },
+    {
+      "path": "docs/readiness-audit-20261127.md",
+      "prior_status": "unattested",
+      "current_observed_sha256": "ce2b1a5c7843b8e314fcc7207562e1393cb26410903b63b96460c2f8fca1decf",
+      "current_lines": 237,
+      "matches_prior_integration_observation": true,
+      "declaration": {
+        "actor": "parent",
+        "extent": "Full 1–237",
+        "basis": "parent direct reads; prior saved context preserves pre-interruption declarations; no command replay",
+        "meaning": "File text read, not behavior audited, executed, accepted or operationally authenticated."
+      }
+    },
+    {
+      "path": "docs/semantic-trust-root-profile-20261127.md",
+      "prior_status": "unattested",
+      "current_observed_sha256": "04027ce53d346297c9ac65856f50298f52187044b32ad434236bdd6ece4c19f1",
+      "current_lines": 96,
+      "matches_prior_integration_observation": true,
+      "declaration": {
+        "actor": "parent",
+        "extent": "Full 1–96",
+        "basis": "parent direct reads; prior saved context preserves pre-interruption declarations; no command replay",
+        "meaning": "File text read, not behavior audited, executed, accepted or operationally authenticated."
+      }
+    },
+    {
+      "path": "docs/status-and-changes-20261203.md",
+      "prior_status": "unattested",
+      "current_observed_sha256": "b985a8824779d9490422da427db0d5209392c890977339c23a5c205268bf754a",
+      "current_lines": 136,
+      "matches_prior_integration_observation": true,
+      "declaration": {
+        "actor": "parent",
+        "extent": "Full 1–136",
+        "basis": "parent direct reads; prior saved context preserves pre-interruption declarations; no command replay",
+        "meaning": "File text read, not behavior audited, executed, accepted or operationally authenticated."
+      }
+    },
+    {
+      "path": "docs/teamwork-caveman-cavecrew-plan-20261203.md",
+      "prior_status": "unattested",
+      "current_observed_sha256": "458891ce9dddbcfeb44fc3f01d7ff7757bcd4e8818962cfd5246f443b76a0b27",
+      "current_lines": 66,
+      "matches_prior_integration_observation": true,
+      "declaration": {
+        "actor": "parent",
+        "extent": "Full 1–66",
+        "basis": "parent direct reads; prior saved context preserves pre-interruption declarations; no command replay",
+        "meaning": "File text read, not behavior audited, executed, accepted or operationally authenticated."
+      }
+    },
+    {
+      "path": "docs/test-readiness-20261215/inventory/README.md",
+      "prior_status": "unattested",
+      "current_observed_sha256": "de5635aea1e8979ebb0c37e2167400a7ccdd8fe61d7b31ffd1192a674012a470",
+      "current_lines": 49,
+      "matches_prior_integration_observation": true,
+      "declaration": {
+        "actor": "parent",
+        "extent": "Full 1–49",
+        "basis": "parent direct reads; prior saved context preserves pre-interruption declarations; no command replay",
+        "meaning": "File text read, not behavior audited, executed, accepted or operationally authenticated."
+      }
+    },
+    {
+      "path": "docs/test-readiness-bootstrap-plan-20261203.md",
+      "prior_status": "unattested",
+      "current_observed_sha256": "3cbffe1f215793842e2e6d4de721d69553d570ca66502297d641e63ecf960bda",
+      "current_lines": 118,
+      "matches_prior_integration_observation": true,
+      "declaration": {
+        "actor": "parent",
+        "extent": "Full 1–118",
+        "basis": "parent direct reads; prior saved context preserves pre-interruption declarations; no command replay",
+        "meaning": "File text read, not behavior audited, executed, accepted or operationally authenticated."
+      }
+    },
+    {
+      "path": "docs/admission-integration-contract-20261128.md",
+      "prior_status": "unattested",
+      "current_observed_sha256": "50f144cdf3b0277363509642c050db9b292616e99c8539eaa3655bcaf74b9816",
+      "current_lines": 132,
+      "matches_prior_integration_observation": true,
+      "declaration": {
+        "actor": "operator-intent",
+        "extent": "Full 1–132",
+        "basis": "docs/development-contracts-20261223/operator-intent.md",
+        "meaning": "File text read, not behavior audited, executed, accepted or operationally authenticated."
+      }
+    },
+    {
+      "path": "docs/test-readiness-20261215/portfolio/README.md",
+      "prior_status": "unattested",
+      "current_observed_sha256": "f3079ac32c1a6dc98434a161e9743b75b030f8233af15416f7100d4387d78246",
+      "current_lines": 127,
+      "matches_prior_integration_observation": true,
+      "declaration": {
+        "actor": "lot-exit-contract",
+        "extent": "Full 1–127",
+        "basis": "docs/development-contracts-20261223/lot-exit-contract.md",
+        "meaning": "File text read, not behavior audited, executed, accepted or operationally authenticated."
+      }
+    },
+    {
+      "path": "docs/test-readiness-20261215/wp11/README.md",
+      "prior_status": "unattested",
+      "current_observed_sha256": "f1d1c9bca8568b681ec3fda44205d973544a9bed33f553ffe7c83c3dc033583f",
+      "current_lines": 42,
+      "matches_prior_integration_observation": true,
+      "declaration": {
+        "actor": "operator-intent",
+        "extent": "Full 1–42",
+        "basis": "docs/development-contracts-20261223/operator-intent.md",
+        "meaning": "File text read, not behavior audited, executed, accepted or operationally authenticated."
+      }
+    },
+    {
+      "path": "docs/test-readiness-20261215/wp11/controls.md",
+      "prior_status": "unattested",
+      "current_observed_sha256": "2615ec2ee2688bfaf17d08c11e82797052d193d042eddce273260aadef07f834",
+      "current_lines": 85,
+      "matches_prior_integration_observation": true,
+      "declaration": {
+        "actor": "operator-intent",
+        "extent": "Full 1–85",
+        "basis": "docs/development-contracts-20261223/operator-intent.md",
+        "meaning": "File text read, not behavior audited, executed, accepted or operationally authenticated."
+      }
+    }
+  ],
+  "parent_targeted_inputs": [
+    {
+      "path": "docs/semantic-route-contract-20261127.md",
+      "extent": "selected G03 and related sections only; no full read claim"
+    },
+    {
+      "path": "docs/technical-completion-plan-20261129.md",
+      "extent": "relevant WP04 and accounting/recovery excerpts only; no full read claim"
+    },
+    {
+      "path": "docs/security-completion-plan-20261129.md",
+      "extent": "relevant G03 option-A/source/diagnostic passages only; no full read claim"
+    }
+  ],
+  "lane_registers": {
+    "operator-intent": "docs/development-contracts-20261223/operator-intent.md",
+    "diagnostic-contract": "docs/development-contracts-20261223/diagnostic-contract.md",
+    "lot-exit-contract": "docs/development-contracts-20261223/lot-exit-contract.md",
+    "recovery-cutover": "docs/development-contracts-20261223/recovery-cutover.md",
+    "simulation-evidence": "docs/development-contracts-20261223/simulation-evidence.md"
+  },
+  "source_test_coverage": "Exact ranges/hashes remain in each lane register. Markdown declarations never substitute for source/test coverage or new executions.",
+  "closeout_boundary": "No further research expansion after observing original ceiling passed at recovery; only saved-report integration/ownership corrections and this packet bookkeeping.",
+  "worker_reconciliation": {
+    "operator": "completed original run; owned report unchanged",
+    "diagnostic": "original failed after saved draft; parent-integrated; later server-resumed worker completed read-only with no further correction",
+    "lot": "completed same lane after provider/server recovery; original failures retained",
+    "recovery": "completed same lane after provider/server recovery; finalization after ceiling limited to corrections/metadata; original failures retained",
+    "provider_tokens": null,
+    "actual_billing_cost": null,
+    "usage_reason": "No provider-event usage/billing totals supplied; do not invent."
+  }
+}

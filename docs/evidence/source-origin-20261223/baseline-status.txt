@@ -1,0 +1,33 @@
+ M docs/test-readiness-20261215/README.md
+ M docs/test-readiness-20261215/research.md
+ M docs/test-readiness-20261215/tasks/plan.md
+ M docs/test-readiness-20261215/tasks/todo.md
+ M internal/ai/xingchi.go
+?? docs/evidence/advisor-budget-20261223/PLAN.md
+?? docs/evidence/advisor-budget-20261223/README.md
+?? docs/evidence/advisor-budget-20261223/audit-command.json
+?? docs/evidence/advisor-budget-20261223/audit.json
+?? docs/evidence/advisor-budget-20261223/audit.py
+?? docs/evidence/advisor-budget-20261223/audit.stderr
+?? docs/evidence/advisor-budget-20261223/baseline-status.txt
+?? docs/evidence/advisor-budget-20261223/change.diff
+?? docs/evidence/advisor-budget-20261223/finish-start.json
+?? docs/evidence/advisor-budget-20261223/finish.json
+?? docs/evidence/advisor-budget-20261223/format-result.json
+?? docs/evidence/advisor-budget-20261223/ordinary-result.json
+?? docs/evidence/advisor-budget-20261223/ordinary-started.json
+?? docs/evidence/advisor-budget-20261223/ordinary.stderr
+?? docs/evidence/advisor-budget-20261223/ordinary.stdout
+?? docs/evidence/advisor-budget-20261223/packet.sha256
+?? docs/evidence/advisor-budget-20261223/race-result.json
+?? docs/evidence/advisor-budget-20261223/race-started.json
+?? docs/evidence/advisor-budget-20261223/race.stderr
+?? docs/evidence/advisor-budget-20261223/race.stdout
+?? docs/evidence/advisor-budget-20261223/references.md
+?? docs/evidence/advisor-budget-20261223/review.md
+?? docs/evidence/advisor-budget-20261223/run.py
+?? docs/evidence/advisor-budget-20261223/scope.json
+?? docs/evidence/advisor-budget-20261223/source-before.sha256
+?? docs/evidence/advisor-budget-20261223/source.sha256
+?? docs/test-readiness-20261215/tasks/independent-followups-20261223.md
+?? internal/ai/xingchi_budget_test.go

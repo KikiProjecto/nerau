@@ -1,0 +1,464 @@
+{
+  "schema": "nerau.research-integration-integrity.v1",
+  "start_utc": "2026-12-22T20:35:56.957202+00:00",
+  "end_utc": "2026-12-22T20:35:57.203954+00:00",
+  "disposition": "local-file-consistency-established",
+  "scope_sha256": "171f2157a83fcfbf8544b569f92d373ae6674005201bdb06a2fca9de6fa544a5",
+  "checker_sha256": "6366859cb06a6e81d7a68f9c5684b7187446d9a03d7f85b2eba34cb14eaca2d5",
+  "outside_research_files_unchanged": 726,
+  "outside_research_omitted_candidates_not_opened": 22,
+  "advisor_packet_files_preserved": 26,
+  "source_origin_packet_files_preserved": 24,
+  "worker_report_hashes": {
+    "architecture": "ee2518bfb0d74ba2a922c3a40ab49fa472ef455587faf9090fae2e4918d52a09",
+    "data-provenance": "3cb632c86dec3c2797868ac3bc35d387d9cb7a43bdb9b8f09b204d1793a6be15",
+    "execution-recovery": "8c1148b97f104d9d5bbb4cabf3e8dcf2ecfddaa917de3afe65b0ebbea19b0d00",
+    "security-operations": "d6e101fe26c499c0b4b7a86ef7903f74a7b8e6bafcbd3db705c9ccbf69377d42",
+    "validation-delivery": "919d0ec6b2e7d6512291e6b32f49c6e6e0b80b860ae62b24ef57cb21e3789d7a"
+  },
+  "declaration_counts": {
+    "unattested": 88,
+    "full_text_declared": 49,
+    "targeted_text_declared": 11
+  },
+  "intake_version_differences_retained": [
+    "docs/evidence/source-origin-20261223/README.md",
+    "docs/test-readiness-20261215/README.md",
+    "docs/test-readiness-20261215/research.md",
+    "docs/test-readiness-20261215/tasks/plan.md",
+    "docs/test-readiness-20261215/tasks/todo.md"
+  ],
+  "parent_local_links_checked": 82,
+  "parent_local_links": [
+    {
+      "document": "synthesis.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/architecture.md",
+      "target_exists": true
+    },
+    {
+      "document": "synthesis.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/data-provenance.md",
+      "target_exists": true
+    },
+    {
+      "document": "synthesis.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/execution-recovery.md",
+      "target_exists": true
+    },
+    {
+      "document": "synthesis.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/security-operations.md",
+      "target_exists": true
+    },
+    {
+      "document": "synthesis.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md",
+      "target_exists": true
+    },
+    {
+      "document": "synthesis.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/primary-reference-notes.md",
+      "target_exists": true
+    },
+    {
+      "document": "synthesis.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/coverage-index.md",
+      "target_exists": true
+    },
+    {
+      "document": "synthesis.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/coverage-declarations.json",
+      "target_exists": true
+    },
+    {
+      "document": "synthesis.md",
+      "href": "/home/kiki/Developments/nerau/docs/evidence/advisor-budget-20261223/README.md",
+      "target_exists": true
+    },
+    {
+      "document": "synthesis.md",
+      "href": "/home/kiki/Developments/nerau/docs/evidence/source-origin-20261223/README.md",
+      "target_exists": true
+    },
+    {
+      "document": "synthesis.md",
+      "href": "/home/kiki/Developments/nerau/internal/model/order.go:405",
+      "target_exists": true
+    },
+    {
+      "document": "synthesis.md",
+      "href": "/home/kiki/Developments/nerau/internal/source/market.go:237",
+      "target_exists": true
+    },
+    {
+      "document": "synthesis.md",
+      "href": "/home/kiki/Developments/nerau/internal/engine/engine.go:293",
+      "target_exists": true
+    },
+    {
+      "document": "synthesis.md",
+      "href": "/home/kiki/Developments/nerau/internal/pipeline/positions.go:544",
+      "target_exists": true
+    },
+    {
+      "document": "synthesis.md",
+      "href": "/home/kiki/Developments/nerau/internal/exec/fees.go:48",
+      "target_exists": true
+    },
+    {
+      "document": "synthesis.md",
+      "href": "/home/kiki/Developments/nerau/internal/exec/solana.go:254",
+      "target_exists": true
+    },
+    {
+      "document": "synthesis.md",
+      "href": "/home/kiki/Developments/nerau/cmd/nerau/main.go:214",
+      "target_exists": true
+    },
+    {
+      "document": "synthesis.md",
+      "href": "/home/kiki/Developments/nerau/docs/cli-return-20261222/reconciliation.md",
+      "target_exists": true
+    },
+    {
+      "document": "synthesis.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/integration-baseline.json",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "markdown-inventory.json",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/coverage-declarations.json",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/architecture.md:33",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/architecture.md:33",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/architecture.md:33",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/architecture.md:33",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/architecture.md:33",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/security-operations.md:505",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/data-provenance.md:44",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/security-operations.md:505",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/execution-recovery.md:35",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/data-provenance.md:44",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/execution-recovery.md:35",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/data-provenance.md:44",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/data-provenance.md:44",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/data-provenance.md:44",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/data-provenance.md:44",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/security-operations.md:505",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/execution-recovery.md:35",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/execution-recovery.md:35",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/architecture.md:33",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/data-provenance.md:44",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/execution-recovery.md:35",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:46",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/data-provenance.md:44",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/data-provenance.md:44",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/data-provenance.md:44",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/data-provenance.md:44",
+      "target_exists": true
+    },
+    {
+      "document": "coverage-index.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/coverage-index-before.md",
+      "target_exists": true
+    },
+    {
+      "document": "primary-reference-notes.md",
+      "href": "/home/kiki/Developments/nerau/docs/evidence/source-origin-20261223/README.md",
+      "target_exists": true
+    },
+    {
+      "document": "primary-reference-notes.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:138",
+      "target_exists": true
+    },
+    {
+      "document": "primary-reference-notes.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/validation-delivery.md:236",
+      "target_exists": true
+    },
+    {
+      "document": "primary-reference-notes.md",
+      "href": "/home/kiki/Developments/nerau/docs/research-expansion-20261223/security-operations.md:259",
+      "target_exists": true
+    }
+  ],
+  "staged_paths": [],
+  "git_short_status_matches_baseline": true,
+  "resources_observed_not_a_build_grant": {
+    "mem_available": "5459204 kB",
+    "disk_free_bytes": 5084094464
+  },
+  "project_commands_added": 0,
+  "go_build_test_formatter_vet_invocations_added": 0,
+  "old_runners_auditors_invoked": 0,
+  "provider_db_service_signing_trading_actions_added": 0,
+  "git_diff_check_invocations_added": 0,
+  "token_and_billing_totals": "UNAVAILABLE in accessible provider completion events",
+  "problems": [],
+  "limitations": [
+    "Local file consistency and read declarations are not authenticated execution, full behavioral coverage, formal reviewer acceptance or readiness.",
+    "No Go, project validator, old auditor, test, build, formatter, provider, DB, service, signing or trading command is run by this checker.",
+    "Hashes preserve prior packet bytes; their historical experiments and auditors are not re-executed or re-attested.",
+    "Read extent does not attest exact earlier intake bytes, and targeted reads never become full through union.",
+    "No outside-research file, historical result, gate disposition or 205-row decision is changed."
+  ]
+}

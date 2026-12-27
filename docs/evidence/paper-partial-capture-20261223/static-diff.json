@@ -1,0 +1,27 @@
+{
+  "captured_at": "2026-12-23T16:43:04.405094+07:00",
+  "candidate_sha256": "74cdb6c5041c44513fe046880ebf41035f5f72f02fc2a19f5d9c31d2d93cc05d",
+  "patch_command": [
+    "git",
+    "diff",
+    "--no-index",
+    "--",
+    "/dev/null",
+    "cmd/nerau-paper/partial_capture_contract_linux_test.go"
+  ],
+  "patch_exit": 1,
+  "patch_exit_note": "Exit 1 means the requested new-file difference exists, not a test/validation failure.",
+  "whitespace_diff_command": [
+    "git",
+    "diff",
+    "--no-index",
+    "--check",
+    "--",
+    "/dev/null",
+    "cmd/nerau-paper/partial_capture_contract_linux_test.go"
+  ],
+  "whitespace_diff_exit": 1,
+  "whitespace_diff_stdout": "",
+  "whitespace_diff_stderr": "",
+  "limits": "Only VCS diff/whitespace readback. No Go parser, type-check, build, test, race, formatter, vet or project validator was executed."
+}

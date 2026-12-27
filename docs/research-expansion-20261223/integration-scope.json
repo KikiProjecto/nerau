@@ -1,0 +1,79 @@
+{
+  "schema": "nerau.research-integration-scope.v1",
+  "created_utc": "2026-12-22T20:35:26.875971+00:00",
+  "purpose": "One new research-only local file-integrity and declaration/link check, not project validation and not reuse of any earlier grant.",
+  "parent_write_root": "/home/kiki/Developments/nerau/docs/research-expansion-20261223",
+  "input_files": {
+    "REQUEST.md": "3f9bb8628495c641dce51cfacee860367c0f4dd94770ca7a78816e3d634b2c04",
+    "architecture.md": "ee2518bfb0d74ba2a922c3a40ab49fa472ef455587faf9090fae2e4918d52a09",
+    "coverage-declarations.json": "85231108c0f9054ae65fe4b52e4fa8868d41396aaf2deca2a9cad62f9b88a6b0",
+    "coverage-index-before.md": "8a86b6bca805d0d148235516f943d603bd658f4d1eaecad720ddc2f1fbd90aef",
+    "coverage-index.md": "cea7a70f8c81d2f7b810957cf9410cf2a1fae1e19a37d52a63c9b761083a4fa2",
+    "data-provenance.md": "3cb632c86dec3c2797868ac3bc35d387d9cb7a43bdb9b8f09b204d1793a6be15",
+    "execution-recovery.md": "8c1148b97f104d9d5bbb4cabf3e8dcf2ecfddaa917de3afe65b0ebbea19b0d00",
+    "integration-baseline.json": "fa8a384bf2d5b0d035009eed9c29454c2640344171f7fa1b46e13a61fb1080df",
+    "integrity-check.py": "6366859cb06a6e81d7a68f9c5684b7187446d9a03d7f85b2eba34cb14eaca2d5",
+    "markdown-inventory.json": "b363e196ab9b21276b09bcacf19fe80c22e60a3064d83858168c691dc87e7891",
+    "primary-reference-notes.md": "68bdd70ce16e644c7e2b63ae4f40484dcaa3e7716ddecaf9463d1d0448965fd6",
+    "security-operations.md": "d6e101fe26c499c0b4b7a86ef7903f74a7b8e6bafcbd3db705c9ccbf69377d42",
+    "synthesis.md": "b18a5a2261fe58ede96672a58c82d9459d98d44520f7095c9a138f555fbdd4bc",
+    "validation-delivery.md": "919d0ec6b2e7d6512291e6b32f49c6e6e0b80b860ae62b24ef57cb21e3789d7a"
+  },
+  "expected_workers": [
+    "architecture",
+    "data-provenance",
+    "execution-recovery",
+    "security-operations",
+    "validation-delivery"
+  ],
+  "expected_declaration_counts": {
+    "unattested": 88,
+    "full_text_declared": 49,
+    "targeted_text_declared": 11
+  },
+  "parent_markdown_link_inputs": [
+    "synthesis.md",
+    "coverage-index.md",
+    "primary-reference-notes.md"
+  ],
+  "permitted_execution": {
+    "one_invocation": [
+      "python3",
+      "/home/kiki/Developments/nerau/docs/research-expansion-20261223/integrity-check.py"
+    ],
+    "max_invocations": 1,
+    "project_imports_or_commands": 0,
+    "git_metadata_only": [
+      [
+        "git",
+        "status",
+        "--short"
+      ],
+      [
+        "git",
+        "diff",
+        "--cached",
+        "--name-only",
+        "-z"
+      ]
+    ],
+    "allowed_writes": [
+      "integration-receipt.json",
+      "research.sha256"
+    ]
+  },
+  "stops": [
+    "changed outside-research or frozen input",
+    "unsupported read declaration",
+    "unexpected file membership or unresolved local link",
+    "need for project/runtime/external action"
+  ],
+  "forbidden": [
+    "Go/build/test/vet/formatter/project validators",
+    "old packet runners/auditors",
+    "git diff --check reuse",
+    "credentials/.env contents",
+    "DB/provider/service/signing/trading/deployment effects"
+  ],
+  "limit": "A successful local consistency check grants no readiness, no new test budget and no retry of the stopped source-origin scope."
+}

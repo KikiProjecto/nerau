@@ -1,0 +1,96 @@
+{"Time":"2026-12-22T19:08:16.100628258Z","Action":"start","Package":"nerau/internal/ai"}
+{"Time":"2026-12-22T19:08:16.123328396Z","Action":"run","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary"}
+{"Time":"2026-12-22T19:08:16.123422313Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary","Output":"=== RUN   TestXingchiBudgetExactMinuteBoundary\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.123472594Z","Action":"run","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary/first"}
+{"Time":"2026-12-22T19:08:16.123477869Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary/first","Output":"=== RUN   TestXingchiBudgetExactMinuteBoundary/first\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.128554834Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary/first","Output":"--- PASS: TestXingchiBudgetExactMinuteBoundary/first (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.128593547Z","Action":"pass","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary/first","Elapsed":0}
+{"Time":"2026-12-22T19:08:16.128611597Z","Action":"run","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary/one_nanosecond_before"}
+{"Time":"2026-12-22T19:08:16.128615876Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary/one_nanosecond_before","Output":"=== RUN   TestXingchiBudgetExactMinuteBoundary/one_nanosecond_before\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.1286234Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary/one_nanosecond_before","Output":"--- PASS: TestXingchiBudgetExactMinuteBoundary/one_nanosecond_before (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.128628971Z","Action":"pass","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary/one_nanosecond_before","Elapsed":0}
+{"Time":"2026-12-22T19:08:16.128634254Z","Action":"run","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary/exact_minute"}
+{"Time":"2026-12-22T19:08:16.128638298Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary/exact_minute","Output":"=== RUN   TestXingchiBudgetExactMinuteBoundary/exact_minute\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.129735861Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary/exact_minute","Output":"--- PASS: TestXingchiBudgetExactMinuteBoundary/exact_minute (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.133310276Z","Action":"pass","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary/exact_minute","Elapsed":0}
+{"Time":"2026-12-22T19:08:16.133452967Z","Action":"run","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary/repeat_at_minute"}
+{"Time":"2026-12-22T19:08:16.133464786Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary/repeat_at_minute","Output":"=== RUN   TestXingchiBudgetExactMinuteBoundary/repeat_at_minute\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.13651809Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary/repeat_at_minute","Output":"--- PASS: TestXingchiBudgetExactMinuteBoundary/repeat_at_minute (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.136552827Z","Action":"pass","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary/repeat_at_minute","Elapsed":0}
+{"Time":"2026-12-22T19:08:16.136560046Z","Action":"run","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary/one_nanosecond_before_second"}
+{"Time":"2026-12-22T19:08:16.136563648Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary/one_nanosecond_before_second","Output":"=== RUN   TestXingchiBudgetExactMinuteBoundary/one_nanosecond_before_second\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.136570453Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary/one_nanosecond_before_second","Output":"--- PASS: TestXingchiBudgetExactMinuteBoundary/one_nanosecond_before_second (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.136574847Z","Action":"pass","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary/one_nanosecond_before_second","Elapsed":0}
+{"Time":"2026-12-22T19:08:16.136578996Z","Action":"run","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary/exact_second_minute"}
+{"Time":"2026-12-22T19:08:16.136583521Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary/exact_second_minute","Output":"=== RUN   TestXingchiBudgetExactMinuteBoundary/exact_second_minute\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.136589397Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary/exact_second_minute","Output":"--- PASS: TestXingchiBudgetExactMinuteBoundary/exact_second_minute (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.136593687Z","Action":"pass","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary/exact_second_minute","Elapsed":0}
+{"Time":"2026-12-22T19:08:16.136598577Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary","Output":"--- PASS: TestXingchiBudgetExactMinuteBoundary (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.136611102Z","Action":"pass","Package":"nerau/internal/ai","Test":"TestXingchiBudgetExactMinuteBoundary","Elapsed":0.01}
+{"Time":"2026-12-22T19:08:16.136624273Z","Action":"run","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt"}
+{"Time":"2026-12-22T19:08:16.136628329Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt","Output":"=== RUN   TestXingchiBudgetFailureRetainsAttempt\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.136632481Z","Action":"run","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/invalid_evidence"}
+{"Time":"2026-12-22T19:08:16.136635653Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/invalid_evidence","Output":"=== RUN   TestXingchiBudgetFailureRetainsAttempt/invalid_evidence\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.142765604Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/invalid_evidence","Output":"--- PASS: TestXingchiBudgetFailureRetainsAttempt/invalid_evidence (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.147472346Z","Action":"pass","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/invalid_evidence","Elapsed":0}
+{"Time":"2026-12-22T19:08:16.147504617Z","Action":"run","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/invalid_endpoint"}
+{"Time":"2026-12-22T19:08:16.147510351Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/invalid_endpoint","Output":"=== RUN   TestXingchiBudgetFailureRetainsAttempt/invalid_endpoint\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.15043802Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/invalid_endpoint","Output":"--- PASS: TestXingchiBudgetFailureRetainsAttempt/invalid_endpoint (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.150516444Z","Action":"pass","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/invalid_endpoint","Elapsed":0}
+{"Time":"2026-12-22T19:08:16.15052613Z","Action":"run","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/transport"}
+{"Time":"2026-12-22T19:08:16.150530685Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/transport","Output":"=== RUN   TestXingchiBudgetFailureRetainsAttempt/transport\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.153431159Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/transport","Output":"--- PASS: TestXingchiBudgetFailureRetainsAttempt/transport (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.154040953Z","Action":"pass","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/transport","Elapsed":0}
+{"Time":"2026-12-22T19:08:16.15422454Z","Action":"run","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/http_429"}
+{"Time":"2026-12-22T19:08:16.154258431Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/http_429","Output":"=== RUN   TestXingchiBudgetFailureRetainsAttempt/http_429\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.156440979Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/http_429","Output":"--- PASS: TestXingchiBudgetFailureRetainsAttempt/http_429 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.156699328Z","Action":"pass","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/http_429","Elapsed":0}
+{"Time":"2026-12-22T19:08:16.156953661Z","Action":"run","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/http_503"}
+{"Time":"2026-12-22T19:08:16.15698229Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/http_503","Output":"=== RUN   TestXingchiBudgetFailureRetainsAttempt/http_503\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.159437636Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/http_503","Output":"--- PASS: TestXingchiBudgetFailureRetainsAttempt/http_503 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.159691234Z","Action":"pass","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/http_503","Elapsed":0}
+{"Time":"2026-12-22T19:08:16.159825244Z","Action":"run","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/body_read"}
+{"Time":"2026-12-22T19:08:16.159855641Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/body_read","Output":"=== RUN   TestXingchiBudgetFailureRetainsAttempt/body_read\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.161433134Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/body_read","Output":"--- PASS: TestXingchiBudgetFailureRetainsAttempt/body_read (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.161669414Z","Action":"pass","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/body_read","Elapsed":0}
+{"Time":"2026-12-22T19:08:16.16171209Z","Action":"run","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/oversized"}
+{"Time":"2026-12-22T19:08:16.161850323Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/oversized","Output":"=== RUN   TestXingchiBudgetFailureRetainsAttempt/oversized\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.162638731Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/oversized","Output":"--- PASS: TestXingchiBudgetFailureRetainsAttempt/oversized (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.164394741Z","Action":"pass","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/oversized","Elapsed":0}
+{"Time":"2026-12-22T19:08:16.164569861Z","Action":"run","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/invalid_response"}
+{"Time":"2026-12-22T19:08:16.164609681Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/invalid_response","Output":"=== RUN   TestXingchiBudgetFailureRetainsAttempt/invalid_response\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.165076069Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/invalid_response","Output":"--- PASS: TestXingchiBudgetFailureRetainsAttempt/invalid_response (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.165099108Z","Action":"pass","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt/invalid_response","Elapsed":0}
+{"Time":"2026-12-22T19:08:16.165162795Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt","Output":"--- PASS: TestXingchiBudgetFailureRetainsAttempt (0.03s)\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.165213355Z","Action":"pass","Package":"nerau/internal/ai","Test":"TestXingchiBudgetFailureRetainsAttempt","Elapsed":0.03}
+{"Time":"2026-12-22T19:08:16.165363997Z","Action":"run","Package":"nerau/internal/ai","Test":"TestXingchiBudgetInvalidIdentityDoesNotReserve"}
+{"Time":"2026-12-22T19:08:16.165371566Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetInvalidIdentityDoesNotReserve","Output":"=== RUN   TestXingchiBudgetInvalidIdentityDoesNotReserve\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.16537919Z","Action":"run","Package":"nerau/internal/ai","Test":"TestXingchiBudgetInvalidIdentityDoesNotReserve/missing_chain"}
+{"Time":"2026-12-22T19:08:16.165383341Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetInvalidIdentityDoesNotReserve/missing_chain","Output":"=== RUN   TestXingchiBudgetInvalidIdentityDoesNotReserve/missing_chain\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.16743498Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetInvalidIdentityDoesNotReserve/missing_chain","Output":"--- PASS: TestXingchiBudgetInvalidIdentityDoesNotReserve/missing_chain (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.167466908Z","Action":"pass","Package":"nerau/internal/ai","Test":"TestXingchiBudgetInvalidIdentityDoesNotReserve/missing_chain","Elapsed":0}
+{"Time":"2026-12-22T19:08:16.167475492Z","Action":"run","Package":"nerau/internal/ai","Test":"TestXingchiBudgetInvalidIdentityDoesNotReserve/unsupported_chain"}
+{"Time":"2026-12-22T19:08:16.167486061Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetInvalidIdentityDoesNotReserve/unsupported_chain","Output":"=== RUN   TestXingchiBudgetInvalidIdentityDoesNotReserve/unsupported_chain\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.167653827Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetInvalidIdentityDoesNotReserve/unsupported_chain","Output":"--- PASS: TestXingchiBudgetInvalidIdentityDoesNotReserve/unsupported_chain (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.167738454Z","Action":"pass","Package":"nerau/internal/ai","Test":"TestXingchiBudgetInvalidIdentityDoesNotReserve/unsupported_chain","Elapsed":0}
+{"Time":"2026-12-22T19:08:16.167775439Z","Action":"run","Package":"nerau/internal/ai","Test":"TestXingchiBudgetInvalidIdentityDoesNotReserve/missing_mint"}
+{"Time":"2026-12-22T19:08:16.167794361Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetInvalidIdentityDoesNotReserve/missing_mint","Output":"=== RUN   TestXingchiBudgetInvalidIdentityDoesNotReserve/missing_mint\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.168931389Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetInvalidIdentityDoesNotReserve/missing_mint","Output":"--- PASS: TestXingchiBudgetInvalidIdentityDoesNotReserve/missing_mint (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.169053096Z","Action":"pass","Package":"nerau/internal/ai","Test":"TestXingchiBudgetInvalidIdentityDoesNotReserve/missing_mint","Elapsed":0}
+{"Time":"2026-12-22T19:08:16.169178719Z","Action":"run","Package":"nerau/internal/ai","Test":"TestXingchiBudgetInvalidIdentityDoesNotReserve/invalid_mint"}
+{"Time":"2026-12-22T19:08:16.169357616Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetInvalidIdentityDoesNotReserve/invalid_mint","Output":"=== RUN   TestXingchiBudgetInvalidIdentityDoesNotReserve/invalid_mint\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.170451989Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetInvalidIdentityDoesNotReserve/invalid_mint","Output":"--- PASS: TestXingchiBudgetInvalidIdentityDoesNotReserve/invalid_mint (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.170753329Z","Action":"pass","Package":"nerau/internal/ai","Test":"TestXingchiBudgetInvalidIdentityDoesNotReserve/invalid_mint","Elapsed":0}
+{"Time":"2026-12-22T19:08:16.171042791Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetInvalidIdentityDoesNotReserve","Output":"--- PASS: TestXingchiBudgetInvalidIdentityDoesNotReserve (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.171055397Z","Action":"pass","Package":"nerau/internal/ai","Test":"TestXingchiBudgetInvalidIdentityDoesNotReserve","Elapsed":0.01}
+{"Time":"2026-12-22T19:08:16.171097482Z","Action":"run","Package":"nerau/internal/ai","Test":"TestXingchiBudgetCancellationRetainsAttempt"}
+{"Time":"2026-12-22T19:08:16.171103119Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetCancellationRetainsAttempt","Output":"=== RUN   TestXingchiBudgetCancellationRetainsAttempt\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.173503583Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetCancellationRetainsAttempt","Output":"--- PASS: TestXingchiBudgetCancellationRetainsAttempt (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.173536618Z","Action":"pass","Package":"nerau/internal/ai","Test":"TestXingchiBudgetCancellationRetainsAttempt","Elapsed":0}
+{"Time":"2026-12-22T19:08:16.173552946Z","Action":"run","Package":"nerau/internal/ai","Test":"TestXingchiBudgetConcurrentSingleAttempt"}
+{"Time":"2026-12-22T19:08:16.173557829Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetConcurrentSingleAttempt","Output":"=== RUN   TestXingchiBudgetConcurrentSingleAttempt\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.179485842Z","Action":"output","Package":"nerau/internal/ai","Test":"TestXingchiBudgetConcurrentSingleAttempt","Output":"--- PASS: TestXingchiBudgetConcurrentSingleAttempt (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:16.179766235Z","Action":"pass","Package":"nerau/internal/ai","Test":"TestXingchiBudgetConcurrentSingleAttempt","Elapsed":0.01}
+{"Time":"2026-12-22T19:08:16.179894966Z","Action":"output","Package":"nerau/internal/ai","Output":"PASS\n","OutputType":"frame"}
+{"Time":"2026-12-22T19:08:17.183782684Z","Action":"output","Package":"nerau/internal/ai","Output":"ok  \tnerau/internal/ai\t1.081s\n"}
+{"Time":"2026-12-22T19:08:17.183886847Z","Action":"pass","Package":"nerau/internal/ai","Elapsed":1.083}

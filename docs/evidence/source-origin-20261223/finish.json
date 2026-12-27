@@ -1,0 +1,163 @@
+{
+  "actual_named_passes": 0,
+  "actual_named_runs": 0,
+  "actual_package_passes": 0,
+  "auditor_invocations": 0,
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "end_utc": "2026-12-22T19:58:47.862949+00:00",
+      "exit": 0,
+      "start_utc": "2026-12-22T19:58:47.765682+00:00",
+      "stderr": "",
+      "stdout": "0bba35fd0ce5e6fb019bd18133571147cb2f71eb\n"
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--name-only",
+        "-z"
+      ],
+      "end_utc": "2026-12-22T19:58:48.420146+00:00",
+      "exit": 0,
+      "start_utc": "2026-12-22T19:58:47.864343+00:00",
+      "stderr": "",
+      "stdout": "docs/test-readiness-20261215/README.md\u0000docs/test-readiness-20261215/research.md\u0000docs/test-readiness-20261215/tasks/plan.md\u0000docs/test-readiness-20261215/tasks/todo.md\u0000internal/ai/xingchi.go\u0000"
+    },
+    {
+      "argv": [
+        "git",
+        "ls-files",
+        "--others",
+        "--exclude-standard",
+        "-z"
+      ],
+      "end_utc": "2026-12-22T19:58:48.596016+00:00",
+      "exit": 0,
+      "start_utc": "2026-12-22T19:58:48.420337+00:00",
+      "stderr": "",
+      "stdout": "docs/evidence/advisor-budget-20261223/PLAN.md\u0000docs/evidence/advisor-budget-20261223/README.md\u0000docs/evidence/advisor-budget-20261223/audit-command.json\u0000docs/evidence/advisor-budget-20261223/audit.json\u0000docs/evidence/advisor-budget-20261223/audit.py\u0000docs/evidence/advisor-budget-20261223/audit.stderr\u0000docs/evidence/advisor-budget-20261223/baseline-status.txt\u0000docs/evidence/advisor-budget-20261223/change.diff\u0000docs/evidence/advisor-budget-20261223/finish-start.json\u0000docs/evidence/advisor-budget-20261223/finish.json\u0000docs/evidence/advisor-budget-20261223/format-result.json\u0000docs/evidence/advisor-budget-20261223/ordinary-result.json\u0000docs/evidence/advisor-budget-20261223/ordinary-started.json\u0000docs/evidence/advisor-budget-20261223/ordinary.stderr\u0000docs/evidence/advisor-budget-20261223/ordinary.stdout\u0000docs/evidence/advisor-budget-20261223/packet.sha256\u0000docs/evidence/advisor-budget-20261223/race-result.json\u0000docs/evidence/advisor-budget-20261223/race-started.json\u0000docs/evidence/advisor-budget-20261223/race.stderr\u0000docs/evidence/advisor-budget-20261223/race.stdout\u0000docs/evidence/advisor-budget-20261223/references.md\u0000docs/evidence/advisor-budget-20261223/review.md\u0000docs/evidence/advisor-budget-20261223/run.py\u0000docs/evidence/advisor-budget-20261223/scope.json\u0000docs/evidence/advisor-budget-20261223/source-before.sha256\u0000docs/evidence/advisor-budget-20261223/source.sha256\u0000docs/evidence/source-origin-20261223/PLAN.md\u0000docs/evidence/source-origin-20261223/README.md\u0000docs/evidence/source-origin-20261223/audit-integration.md\u0000docs/evidence/source-origin-20261223/audit.py\u0000docs/evidence/source-origin-20261223/baseline-status.txt\u0000docs/evidence/source-origin-20261223/change.diff\u0000docs/evidence/source-origin-20261223/finish-start.json\u0000docs/evidence/source-origin-20261223/format-result.json\u0000docs/evidence/source-origin-20261223/format-start.json\u0000docs/evidence/source-origin-20261223/ordinary-result.json\u0000docs/evidence/source-origin-20261223/ordinary-started.json\u0000docs/evidence/source-origin-20261223/ordinary.stderr\u0000docs/evidence/source-origin-20261223/ordinary.stdout\u0000docs/evidence/source-origin-20261223/preserved-advisor-packet.sha256\u0000docs/evidence/source-origin-20261223/readiness-before.sha256\u0000docs/evidence/source-origin-20261223/references.md\u0000docs/evidence/source-origin-20261223/review.md\u0000docs/evidence/source-origin-20261223/run.py\u0000docs/evidence/source-origin-20261223/scope.json\u0000docs/evidence/source-origin-20261223/source-before.sha256\u0000docs/evidence/source-origin-20261223/source.sha256\u0000docs/evidence/source-origin-20261223/stop.json\u0000docs/research-expansion-20261223/REQUEST.md\u0000docs/research-expansion-20261223/coverage-index.md\u0000docs/research-expansion-20261223/markdown-inventory.json\u0000docs/test-readiness-20261215/tasks/independent-followups-20261223.md\u0000internal/ai/xingchi_budget_test.go\u0000internal/source/http_origin_contract_test.go\u0000"
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--cached",
+        "--name-only"
+      ],
+      "end_utc": "2026-12-22T19:58:48.868894+00:00",
+      "exit": 0,
+      "start_utc": "2026-12-22T19:58:48.596310+00:00",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "end_utc": "2026-12-22T19:58:49.075293+00:00",
+      "exit": 0,
+      "start_utc": "2026-12-22T19:58:48.870444+00:00",
+      "stderr": "",
+      "stdout": ""
+    }
+  ],
+  "conditional_race_unused_and_not_repurposable": true,
+  "end_utc": "2026-12-22T19:58:49.077130+00:00",
+  "frozen_input_hashes_verified": 15,
+  "git_diff_check_passed": true,
+  "go_invocations_added": 0,
+  "go_invocations_started": 1,
+  "housekeeping_ok": true,
+  "limitations": [
+    "Local saved-file consistency is not authenticated execution or sandbox attestation.",
+    "git diff --check concerns tracked unstaged changes only.",
+    "Formatting/static review/housekeeping do not establish build/test success or readiness."
+  ],
+  "ordinary_actual_exit": 124,
+  "phase": "stopped-scope-final-housekeeping",
+  "preserved_advisor_packet_files": 26,
+  "recorded_launcher_alive": false,
+  "resources_at_finish": {
+    "builds_started": 0,
+    "disk_free_bytes": 5172723712,
+    "mem_available": "4201468 kB"
+  },
+  "scope_sha256": "763f8b69814aa71b9f2bcacb5a9a37523b3084c194c3f1a6a2093c874ce7cd14",
+  "separate_new_research_ownership": "User requested five disjoint Markdown researchers; docs/research-expansion-20261223/REQUEST.md. Those reports do not modify or validate this scope.",
+  "source_entries_verified_current_and_snapshot_each": 170,
+  "source_manifest_sha256": "6576ef338fd36563ff67ea0af02b05ee4be937586bee4dd6a8d98780ce3bde9e",
+  "start_utc": "2026-12-22T19:58:42.203466+00:00",
+  "tracked_changed_paths": [
+    "docs/test-readiness-20261215/README.md",
+    "docs/test-readiness-20261215/research.md",
+    "docs/test-readiness-20261215/tasks/plan.md",
+    "docs/test-readiness-20261215/tasks/todo.md",
+    "internal/ai/xingchi.go"
+  ],
+  "unchanged_inherited_source_entries": 169,
+  "untracked_inventory_before_final_receipt_and_seal": [
+    "docs/evidence/advisor-budget-20261223/PLAN.md",
+    "docs/evidence/advisor-budget-20261223/README.md",
+    "docs/evidence/advisor-budget-20261223/audit-command.json",
+    "docs/evidence/advisor-budget-20261223/audit.json",
+    "docs/evidence/advisor-budget-20261223/audit.py",
+    "docs/evidence/advisor-budget-20261223/audit.stderr",
+    "docs/evidence/advisor-budget-20261223/baseline-status.txt",
+    "docs/evidence/advisor-budget-20261223/change.diff",
+    "docs/evidence/advisor-budget-20261223/finish-start.json",
+    "docs/evidence/advisor-budget-20261223/finish.json",
+    "docs/evidence/advisor-budget-20261223/format-result.json",
+    "docs/evidence/advisor-budget-20261223/ordinary-result.json",
+    "docs/evidence/advisor-budget-20261223/ordinary-started.json",
+    "docs/evidence/advisor-budget-20261223/ordinary.stderr",
+    "docs/evidence/advisor-budget-20261223/ordinary.stdout",
+    "docs/evidence/advisor-budget-20261223/packet.sha256",
+    "docs/evidence/advisor-budget-20261223/race-result.json",
+    "docs/evidence/advisor-budget-20261223/race-started.json",
+    "docs/evidence/advisor-budget-20261223/race.stderr",
+    "docs/evidence/advisor-budget-20261223/race.stdout",
+    "docs/evidence/advisor-budget-20261223/references.md",
+    "docs/evidence/advisor-budget-20261223/review.md",
+    "docs/evidence/advisor-budget-20261223/run.py",
+    "docs/evidence/advisor-budget-20261223/scope.json",
+    "docs/evidence/advisor-budget-20261223/source-before.sha256",
+    "docs/evidence/advisor-budget-20261223/source.sha256",
+    "docs/evidence/source-origin-20261223/PLAN.md",
+    "docs/evidence/source-origin-20261223/README.md",
+    "docs/evidence/source-origin-20261223/audit-integration.md",
+    "docs/evidence/source-origin-20261223/audit.py",
+    "docs/evidence/source-origin-20261223/baseline-status.txt",
+    "docs/evidence/source-origin-20261223/change.diff",
+    "docs/evidence/source-origin-20261223/finish-start.json",
+    "docs/evidence/source-origin-20261223/format-result.json",
+    "docs/evidence/source-origin-20261223/format-start.json",
+    "docs/evidence/source-origin-20261223/ordinary-result.json",
+    "docs/evidence/source-origin-20261223/ordinary-started.json",
+    "docs/evidence/source-origin-20261223/ordinary.stderr",
+    "docs/evidence/source-origin-20261223/ordinary.stdout",
+    "docs/evidence/source-origin-20261223/preserved-advisor-packet.sha256",
+    "docs/evidence/source-origin-20261223/readiness-before.sha256",
+    "docs/evidence/source-origin-20261223/references.md",
+    "docs/evidence/source-origin-20261223/review.md",
+    "docs/evidence/source-origin-20261223/run.py",
+    "docs/evidence/source-origin-20261223/scope.json",
+    "docs/evidence/source-origin-20261223/source-before.sha256",
+    "docs/evidence/source-origin-20261223/source.sha256",
+    "docs/evidence/source-origin-20261223/stop.json",
+    "docs/research-expansion-20261223/REQUEST.md",
+    "docs/research-expansion-20261223/coverage-index.md",
+    "docs/research-expansion-20261223/markdown-inventory.json",
+    "docs/test-readiness-20261215/tasks/independent-followups-20261223.md",
+    "internal/ai/xingchi_budget_test.go",
+    "internal/source/http_origin_contract_test.go"
+  ],
+  "validation_disposition": "ordinary TIMEOUT exit124 before any recorded JSON test event; race/auditor NOT RUN"
+}

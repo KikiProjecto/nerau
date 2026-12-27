@@ -23,8 +23,10 @@ type Xingchi struct {
 	key      string
 	model    string
 	http     *http.Client
-	mu       sync.Mutex
-	next     time.Time
+	// now is immutable after construction; nil uses the real clock.
+	now  func() time.Time
+	mu   sync.Mutex
+	next time.Time
 }
 
 // New reuses Xingchi-Codex's default upstream and model, with credentials
@@ -36,7 +38,7 @@ func New(c config.AI) (Advisor, error) {
 	if err := c.Validate(); err != nil {
 		return nil, err
 	}
-	return &Xingchi{endpoint: strings.TrimRight(c.BaseURL, "/") + "/responses", key: c.APIKey, model: c.Model, http: &http.Client{
+	return &Xingchi{endpoint: strings.TrimRight(c.BaseURL, "/") + "/responses", key: c.APIKey, model: c.Model, now: time.Now, http: &http.Client{
 		Timeout: c.Timeout, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}}, nil
 }
@@ -49,12 +51,18 @@ func (x *Xingchi) Explain(ctx context.Context, c Candidate) (*model.Advice, erro
 		return nil, fmt.Errorf("advisor requires a valid mint")
 	}
 	x.mu.Lock()
-	if time.Now().Before(x.next) {
+	clock := x.now
+	if clock == nil {
+		clock = time.Now
+	}
+	at := clock()
+	if at.Before(x.next) {
 		x.mu.Unlock()
 		return nil, fmt.Errorf("advisor request budget exhausted")
 	}
 	// At most one attempt per minute, including failures; no automatic retries.
-	x.next = time.Now().Add(time.Minute)
+	// Compare and reserve against one clock sample under the same lock.
+	x.next = at.Add(time.Minute)
 	x.mu.Unlock()
 	evidence, err := json.Marshal(c)
 	if err != nil {

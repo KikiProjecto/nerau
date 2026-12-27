@@ -1,0 +1,24 @@
+{
+  "captured_at": "2026-12-23T16:48:31.236855+07:00",
+  "preexisting_git_visible_path_names": 779,
+  "missing_preexisting_paths": [],
+  "scoped_regular_content_hashes_compared": 35,
+  "scoped_content_drift": [],
+  "new_git_visible_paths_at_readback": [
+    "cmd/nerau-paper/partial_capture_contract_linux_test.go",
+    "docs/evidence/paper-partial-capture-20261223/README.md",
+    "docs/evidence/paper-partial-capture-20261223/baseline.json",
+    "docs/evidence/paper-partial-capture-20261223/change.patch",
+    "docs/evidence/paper-partial-capture-20261223/literal-oracles.json",
+    "docs/evidence/paper-partial-capture-20261223/research-review.md",
+    "docs/evidence/paper-partial-capture-20261223/scope.json",
+    "docs/evidence/paper-partial-capture-20261223/static-diff-note.md",
+    "docs/evidence/paper-partial-capture-20261223/static-diff.json"
+  ],
+  "new_paths_outside_owned_allowlist": [],
+  "head_matches_baseline": true,
+  "preexisting_tracked_diff_stat_matches": true,
+  "candidate_sha256": "74cdb6c5041c44513fe046880ebf41035f5f72f02fc2a19f5d9c31d2d93cc05d",
+  "git_status_short": " M docs/test-readiness-20261215/README.md\n M docs/test-readiness-20261215/research.md\n M docs/test-readiness-20261215/tasks/plan.md\n M docs/test-readiness-20261215/tasks/todo.md\n M internal/ai/xingchi.go\n?? cmd/nerau-paper/partial_capture_contract_linux_test.go\n?? docs/development-contracts-20261223/\n?? docs/evidence/advisor-budget-20261223/\n?? docs/evidence/paper-partial-capture-20261223/\n?? docs/evidence/source-origin-20261223/\n?? docs/research-expansion-20261223/\n?? docs/test-readiness-20261215/tasks/independent-followups-20261223.md\n?? internal/ai/xingchi_budget_test.go\n?? internal/source/http_origin_contract_test.go\n",
+  "attestation_limit": "This is new-task bounded identity/preservation readback, not replay of the sealed packet checker, entire-tree byte attestation, Go validation or formal owner acceptance. Nonhashed/ignored/sensitive inputs are not content-attested. This receipt and later packet finalization add further owned paths after this inventory."
+}

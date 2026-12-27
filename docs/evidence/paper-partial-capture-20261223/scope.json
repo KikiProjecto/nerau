@@ -1,0 +1,37 @@
+{
+  "request": "CONTINUE DEVELOPMENTS WITH SUBAGENTS AS RESEARCHER",
+  "selected_slice": "T1: test-only paper partial-capture reporting",
+  "parent_write_allowlist": [
+    "cmd/nerau-paper/partial_capture_contract_linux_test.go",
+    "docs/evidence/paper-partial-capture-20261223/"
+  ],
+  "researcher_write_allowlist": [],
+  "test_selector": "^TestFollowup20261223PaperPartialCaptureContract$",
+  "test_package": "./cmd/nerau-paper",
+  "fixture": "Existing unchanged v2CLICases[\"valid\"], freshly decoded for each invocation",
+  "planned_inert_capture_invocations": 2,
+  "expected_positive": "HOLD/20, one collector call, exact complete three-frame literal journal",
+  "expected_fault": "FAIL/30, one collector call returning populated capture plus error, exact opening frame only; financial fields present and JSON null",
+  "execution_budget_now": {
+    "go": 0,
+    "gofmt": 0,
+    "build": 0,
+    "test": 0,
+    "vet": 0,
+    "project_validator": 0
+  },
+  "allowed_nonexecution_work": "Local source reads, bounded parent-owned new-file edits, research and static review, Git diff/readback and scoped file identity/preservation recording only.",
+  "execution_approval": "NOT GRANTED: proposed future formatter/ordinary/race scope requires separate explicit fresh authorization; no prior budget transferred.",
+  "exclusions": [
+    "production source edits",
+    "sealed packet edits",
+    "old validation retries",
+    "credentials/environment reads",
+    "runtime/provider/network/DB operations",
+    "service/process control",
+    "signing/trading",
+    "dependency/tool provisioning",
+    "policy or readiness promotion"
+  ],
+  "stop": "Unexpected owned-path occupancy, source/oracle identity drift, need to edit production, unknown policy dependency or any unapproved execution/effect."
+}

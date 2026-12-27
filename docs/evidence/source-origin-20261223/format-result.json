@@ -1,0 +1,26 @@
+[
+  {
+    "argv": [
+      "/usr/bin/gofmt",
+      "-w",
+      "internal/source/http_origin_contract_test.go"
+    ],
+    "start_utc": "2026-12-22T19:34:40.138348+00:00",
+    "end_utc": "2026-12-22T19:34:40.230140+00:00",
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/usr/bin/gofmt",
+      "-l",
+      "internal/source/http_origin_contract_test.go"
+    ],
+    "start_utc": "2026-12-22T19:34:40.230213+00:00",
+    "end_utc": "2026-12-22T19:34:40.279436+00:00",
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

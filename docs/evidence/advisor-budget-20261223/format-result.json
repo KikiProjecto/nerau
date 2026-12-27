@@ -1,0 +1,28 @@
+[
+  {
+    "argv": [
+      "/usr/bin/gofmt",
+      "-w",
+      "internal/ai/xingchi.go",
+      "internal/ai/xingchi_budget_test.go"
+    ],
+    "start_utc": "2026-12-22T18:47:21.688637+00:00",
+    "end_utc": "2026-12-22T18:47:21.776920+00:00",
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/usr/bin/gofmt",
+      "-l",
+      "internal/ai/xingchi.go",
+      "internal/ai/xingchi_budget_test.go"
+    ],
+    "start_utc": "2026-12-22T18:47:21.777009+00:00",
+    "end_utc": "2026-12-22T18:47:21.811034+00:00",
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

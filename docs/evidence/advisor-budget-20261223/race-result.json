@@ -1,0 +1,366 @@
+{
+  "argv": [
+    "/usr/bin/timeout",
+    "--kill-after=5s",
+    "600s",
+    "/usr/bin/bwrap",
+    "--unshare-user",
+    "--unshare-ipc",
+    "--unshare-pid",
+    "--unshare-uts",
+    "--unshare-net",
+    "--disable-userns",
+    "--new-session",
+    "--die-with-parent",
+    "--cap-drop",
+    "ALL",
+    "--ro-bind",
+    "/usr",
+    "/usr",
+    "--symlink",
+    "usr/bin",
+    "/bin",
+    "--symlink",
+    "usr/lib",
+    "/lib",
+    "--symlink",
+    "usr/lib",
+    "/lib64",
+    "--proc",
+    "/proc",
+    "--dev",
+    "/dev",
+    "--ro-bind",
+    "/var/tmp/nerau-advisor-budget-20261223.scratch/src",
+    "/src",
+    "--ro-bind",
+    "/home/kiki/go/pkg/mod",
+    "/modules",
+    "--bind",
+    "/var/tmp/nerau-advisor-budget-20261223.scratch/work",
+    "/scratch",
+    "--chdir",
+    "/src",
+    "--clearenv",
+    "--setenv",
+    "PATH",
+    "/usr/bin:/bin",
+    "--setenv",
+    "HOME",
+    "/scratch/home",
+    "--setenv",
+    "TMPDIR",
+    "/scratch/tmp",
+    "--setenv",
+    "LANG",
+    "C.UTF-8",
+    "--setenv",
+    "TZ",
+    "UTC",
+    "--setenv",
+    "GOENV",
+    "off",
+    "--setenv",
+    "GOTELEMETRY",
+    "off",
+    "--setenv",
+    "GOPROXY",
+    "off",
+    "--setenv",
+    "GOSUMDB",
+    "off",
+    "--setenv",
+    "GOTOOLCHAIN",
+    "local",
+    "--setenv",
+    "GOWORK",
+    "off",
+    "--setenv",
+    "GOROOT",
+    "/usr/lib/go",
+    "--setenv",
+    "GOCACHE",
+    "/scratch/cache",
+    "--setenv",
+    "GOMODCACHE",
+    "/modules",
+    "--setenv",
+    "GOMAXPROCS",
+    "2",
+    "--setenv",
+    "GOMEMLIMIT",
+    "512MiB",
+    "--setenv",
+    "CGO_ENABLED",
+    "1",
+    "/usr/bin/go",
+    "test",
+    "-mod=readonly",
+    "-buildvcs=false",
+    "-vet=off",
+    "-json",
+    "-count=1",
+    "-p=1",
+    "-timeout=60s",
+    "-race",
+    "-run",
+    "^(TestXingchiBudgetExactMinuteBoundary|TestXingchiBudgetFailureRetainsAttempt|TestXingchiBudgetInvalidIdentityDoesNotReserve|TestXingchiBudgetCancellationRetainsAttempt|TestXingchiBudgetConcurrentSingleAttempt)$",
+    "./internal/ai"
+  ],
+  "command_started_utc": "2026-12-22T19:01:07.846273+00:00",
+  "end_utc": "2026-12-22T19:08:17.952762+00:00",
+  "exit": 0,
+  "json_events": 96,
+  "launcher_pid": 2287495,
+  "mode": "race",
+  "named_run_pass_events": 46,
+  "named_test_count": 23,
+  "package_pass_lines": [
+    96
+  ],
+  "passed_scope_validation": true,
+  "problems": [],
+  "resources_before": {
+    "mem_available_kib": 4894200,
+    "scratch_disk_free_bytes": 5628112896
+  },
+  "results": {
+    "TestXingchiBudgetCancellationRetainsAttempt": {
+      "fail": [],
+      "pass": [
+        89
+      ],
+      "run": [
+        86
+      ],
+      "skip": []
+    },
+    "TestXingchiBudgetConcurrentSingleAttempt": {
+      "fail": [],
+      "pass": [
+        93
+      ],
+      "run": [
+        90
+      ],
+      "skip": []
+    },
+    "TestXingchiBudgetExactMinuteBoundary": {
+      "fail": [],
+      "pass": [
+        29
+      ],
+      "run": [
+        2
+      ],
+      "skip": []
+    },
+    "TestXingchiBudgetExactMinuteBoundary/exact_minute": {
+      "fail": [],
+      "pass": [
+        15
+      ],
+      "run": [
+        12
+      ],
+      "skip": []
+    },
+    "TestXingchiBudgetExactMinuteBoundary/exact_second_minute": {
+      "fail": [],
+      "pass": [
+        27
+      ],
+      "run": [
+        24
+      ],
+      "skip": []
+    },
+    "TestXingchiBudgetExactMinuteBoundary/first": {
+      "fail": [],
+      "pass": [
+        7
+      ],
+      "run": [
+        4
+      ],
+      "skip": []
+    },
+    "TestXingchiBudgetExactMinuteBoundary/one_nanosecond_before": {
+      "fail": [],
+      "pass": [
+        11
+      ],
+      "run": [
+        8
+      ],
+      "skip": []
+    },
+    "TestXingchiBudgetExactMinuteBoundary/one_nanosecond_before_second": {
+      "fail": [],
+      "pass": [
+        23
+      ],
+      "run": [
+        20
+      ],
+      "skip": []
+    },
+    "TestXingchiBudgetExactMinuteBoundary/repeat_at_minute": {
+      "fail": [],
+      "pass": [
+        19
+      ],
+      "run": [
+        16
+      ],
+      "skip": []
+    },
+    "TestXingchiBudgetFailureRetainsAttempt": {
+      "fail": [],
+      "pass": [
+        65
+      ],
+      "run": [
+        30
+      ],
+      "skip": []
+    },
+    "TestXingchiBudgetFailureRetainsAttempt/body_read": {
+      "fail": [],
+      "pass": [
+        55
+      ],
+      "run": [
+        52
+      ],
+      "skip": []
+    },
+    "TestXingchiBudgetFailureRetainsAttempt/http_429": {
+      "fail": [],
+      "pass": [
+        47
+      ],
+      "run": [
+        44
+      ],
+      "skip": []
+    },
+    "TestXingchiBudgetFailureRetainsAttempt/http_503": {
+      "fail": [],
+      "pass": [
+        51
+      ],
+      "run": [
+        48
+      ],
+      "skip": []
+    },
+    "TestXingchiBudgetFailureRetainsAttempt/invalid_endpoint": {
+      "fail": [],
+      "pass": [
+        39
+      ],
+      "run": [
+        36
+      ],
+      "skip": []
+    },
+    "TestXingchiBudgetFailureRetainsAttempt/invalid_evidence": {
+      "fail": [],
+      "pass": [
+        35
+      ],
+      "run": [
+        32
+      ],
+      "skip": []
+    },
+    "TestXingchiBudgetFailureRetainsAttempt/invalid_response": {
+      "fail": [],
+      "pass": [
+        63
+      ],
+      "run": [
+        60
+      ],
+      "skip": []
+    },
+    "TestXingchiBudgetFailureRetainsAttempt/oversized": {
+      "fail": [],
+      "pass": [
+        59
+      ],
+      "run": [
+        56
+      ],
+      "skip": []
+    },
+    "TestXingchiBudgetFailureRetainsAttempt/transport": {
+      "fail": [],
+      "pass": [
+        43
+      ],
+      "run": [
+        40
+      ],
+      "skip": []
+    },
+    "TestXingchiBudgetInvalidIdentityDoesNotReserve": {
+      "fail": [],
+      "pass": [
+        85
+      ],
+      "run": [
+        66
+      ],
+      "skip": []
+    },
+    "TestXingchiBudgetInvalidIdentityDoesNotReserve/invalid_mint": {
+      "fail": [],
+      "pass": [
+        83
+      ],
+      "run": [
+        80
+      ],
+      "skip": []
+    },
+    "TestXingchiBudgetInvalidIdentityDoesNotReserve/missing_chain": {
+      "fail": [],
+      "pass": [
+        71
+      ],
+      "run": [
+        68
+      ],
+      "skip": []
+    },
+    "TestXingchiBudgetInvalidIdentityDoesNotReserve/missing_mint": {
+      "fail": [],
+      "pass": [
+        79
+      ],
+      "run": [
+        76
+      ],
+      "skip": []
+    },
+    "TestXingchiBudgetInvalidIdentityDoesNotReserve/unsupported_chain": {
+      "fail": [],
+      "pass": [
+        75
+      ],
+      "run": [
+        72
+      ],
+      "skip": []
+    }
+  },
+  "scope_sha256": "93bef5ae897f84956c5058ac959a9d7ea5fcb4abc3944b1754ad4687ae1ecd57",
+  "source_manifest_sha256": "4e4b462f4b4893834c54336fb76e8a2e07e724eecc45d04a1b6cacc9beaeb86c",
+  "start_utc": "2026-12-22T19:01:07.700898+00:00",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 19100,
+  "stdout_sha256": "7eaab3feed60990955ef572327007bdbdfc38224221edc399d74263f9043f0ba"
+}

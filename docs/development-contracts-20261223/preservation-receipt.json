@@ -1,0 +1,63 @@
+{
+  "schema": "nerau.development-contract-closeout.v1",
+  "observed_at_utc": "2026-12-23T06:43:32.739889+00:00",
+  "status": "CONSISTENT_PRESERVED",
+  "scope": "One new packet bookkeeping/preservation check only; not project validation, old checker/auditor reuse, independent execution authentication, tests or readiness acceptance.",
+  "baseline_sha256": "bbb6c3f7fd147b39adba730a7271cc980c7e5fd288c74040956322c1b0aaf2a3",
+  "head": "0bba35fd0ce5e6fb019bd18133571147cb2f71eb",
+  "baseline_regular_files_expected": 743,
+  "baseline_regular_files_compared": 743,
+  "baseline_sensitive_nonregular_candidates_omitted": 22,
+  "new_git_visible_paths_outside_packet": [],
+  "new_packet_payload_before_receipt_manifest": [
+    "README.md",
+    "REQUEST.md",
+    "diagnostic-contract.md",
+    "document-reconciliation.md",
+    "implementation-cards.md",
+    "lot-exit-contract.md",
+    "operator-intent.md",
+    "preservation-baseline.json",
+    "reading-register.json",
+    "recovery-cutover.md",
+    "reference-index.md",
+    "simulation-evidence.md"
+  ],
+  "absolute_local_links_checked": 352,
+  "critical_dated_document_declarations": 19,
+  "original_census_unchanged": "148 paths, 2,336,823 bytes; 49 full/11 targeted/88 unattested at its own earlier observation; no old file rewritten.",
+  "errors": [],
+  "git_status_short": " M docs/test-readiness-20261215/README.md\n M docs/test-readiness-20261215/research.md\n M docs/test-readiness-20261215/tasks/plan.md\n M docs/test-readiness-20261215/tasks/todo.md\n M internal/ai/xingchi.go\n?? docs/development-contracts-20261223/\n?? docs/evidence/advisor-budget-20261223/\n?? docs/evidence/source-origin-20261223/\n?? docs/research-expansion-20261223/\n?? docs/test-readiness-20261215/tasks/independent-followups-20261223.md\n?? internal/ai/xingchi_budget_test.go\n?? internal/source/http_origin_contract_test.go\n",
+  "resources": {
+    "memory": "               total        used        free      shared  buff/cache   available\nMem:            15Gi       5.8Gi       5.4Gi       522Mi       5.1Gi       9.5Gi\nSwap:             0B          0B          0B\n",
+    "disk": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/nvme0n1p6  236G  232G  3.6G  99% /home\ntmpfs           7.7G   75M  7.6G   1% /tmp\n",
+    "process_names_only": "    PID    PPID COMMAND             ELAPSED\n   1803    1007 nerau              21:59:51\n"
+  },
+  "worker_statuses": {
+    "operator": "completed original run; owned report unchanged",
+    "diagnostic": "original failed after saved draft; parent-integrated; later server-resumed worker completed read-only with no further correction",
+    "lot": "completed same lane after provider/server recovery; original failures retained",
+    "recovery": "completed same lane after provider/server recovery; finalization after ceiling limited to corrections/metadata; original failures retained",
+    "provider_tokens": null,
+    "actual_billing_cost": null,
+    "usage_reason": "No provider-event usage/billing totals supplied; do not invent."
+  },
+  "limitations": [
+    "Git-visible nonsensitive regular baseline only; ignored/unlisted/sensitive/nonregular contents not attested.",
+    "Process listing contains command names only, no arguments or environment; not service/binary/credential or operational-target inspection.",
+    "No Go/build/test/vet/formatter/project validator/old runner/auditor was invoked.",
+    "No actual DB/principal/provider/Telegram/RPC/account or signing/trading/service/deploy effects authorized or performed by this closeout.",
+    "All historical gate/ledger/test budgets unchanged."
+  ],
+  "focus_window": {
+    "requested_start_wib": "2026-12-23T10:11:35+07:00",
+    "original_ceiling_wib": "2026-12-23T13:11:35+07:00",
+    "post_ceiling": "Server interruption recovery, saved-report corrections/integration and file bookkeeping only; no new research window."
+  },
+  "provider_usage": {
+    "tokens": null,
+    "actual_cost": null,
+    "reason": "No provider usage/billing totals supplied in accessible completion events."
+  },
+  "seal": "packet.sha256 includes every current packet file except itself, including this receipt; seal is not independent trust/acceptance."
+}
