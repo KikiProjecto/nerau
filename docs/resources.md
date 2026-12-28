@@ -11,7 +11,44 @@ is not a verified production integration; unavailable evidence rejects.
 | Solana largest accounts | https://solana.com/docs/rpc/http/gettokenlargestaccounts | Documents a 20-account sample. Deliberately not treated as complete owner coverage. |
 | DexScreener | https://docs.dexscreener.com/api/reference | Keyless `/tokens/v1/solana/{mint}`; validate exact base mint, pair identity, fields and units. The same adapter/cache supplies SOL/USD from the exact wrapped-SOL base mint. No hourly-average previous-window substitution. |
 | RugCheck | https://api.rugcheck.xyz/swagger/doc.json | Public GET `/v1/tokens/{id}/report`; never request paid `refresh`. Swagger does not specify a complete verified honeypot/tax safety schema; unknown remains null. |
+| Birdeye | https://data.birdeye.so/docs/data-api/stats/get-defi-token-overview | Optional `/defi/token_overview`; requires `X-API-KEY`, so it is not part of the keyless default. Check exact echoed `data.address`; free-plan limits still apply. |
+| Bubblemaps | https://docs.bubblemaps.io/data/api/tokens/map | Optional Solana map `/v0/tokens/map/solana/{mint}`; requires `X-ApiKey` and credits (25 base credits in the checked docs). A returned map has no mint echo; saved-response checking is shape-only. Paid x402 is not a free fallback. |
+| GMGN | https://docs.gmgn.ai/index/gmgn-agent-api | Optional read-only token-info request requires an API key. It must not gate the pipeline or enter execution. Check exact echoed address; no signature or trading route is generated here. |
+| DEXTools | https://api.dextools.io/v3/docs | Current V3 token route is `/v3/tokens/{chain}/{address}` and uses an API key; requests consume plan credits. The offline template accepts a caller-supplied chain id, but Solana support/identifier is unverified and no provider call was made. |
+| Nansen | https://docs.nansen.ai/api/token-god-mode/token-screener | Optional read-only screener request; key and finite plan credits apply. Not a keyless runtime dependency. Check exact Solana token-address rows. |
+| Dune | https://dune.com/docs/api-reference/executions/endpoint/get-query-result | Optional result retrieval for a caller-supplied query ID; it does not execute SQL. API-key and plan/credit boundaries apply. A completed query envelope is not a token safety verdict. |
+| Solana RPC `getAccountInfo` | https://solana.com/docs/rpc/http/getaccountinfo | Existing configured RPC path. Account-info responses do not echo the queried pubkey; envelope/shape checks alone cannot establish account identity. |
 | Responses structured output | https://developers.openai.com/api/docs/guides/structured-outputs | Wire format for the opt-in Xingchi client: `text.format` JSON Schema. Application still checks completion, refusal, types, size and action-free output. No OpenAI API call or fallback. |
+
+## Offline provider request/response catalog
+
+`nerau apis list`, `nerau apis request`, and `nerau apis check` are offline
+helpers. `request` prints a documented request description with explicit
+credential placeholders; `check` reads only a local saved JSON file (bounded to
+1 MiB). Neither command sends network requests, loads API keys, changes runtime
+source selection, signs, or trades. A passing check means only that the
+documented/synthetic envelope and available identity fields matched. It is not
+live provider verification, proof of sellability, or a safety verdict.
+
+```sh
+mint=So11111111111111111111111111111111111111112
+nerau apis list
+nerau apis request --provider dexscreener --mint "$mint"
+nerau apis check --provider dexscreener --mint "$mint" --file ./saved-response.json
+```
+
+Use a saved response in a trusted local directory. Fixtures in
+`internal/apicatalog` are synthetic, not captures. For DEXTools, both commands
+require an explicit `--chain-id`; the CLI does not know whether it is a valid
+Solana identifier or whether the account can access it. A DEXTools check can
+report `address_match`, not verification of the chain. Bubblemaps, RugCheck,
+and Solana RPC can pass shape checks with identity still `not_proven`. Dune
+checks the query ID, not the identity of any token in the rows. Nansen's
+request describes a screener page, not an exact-mint lookup; `check` requires
+the expected mint and looks for it in the saved page.
+
+Existing production adapters remain unchanged; the catalog does not activate
+any provider or replace runtime validation.
 
 The installed `/home/kiki/.local/bin/xingchi-codex-runner.py` establishes the
 local launcher's default upstream (`https://api.xingchiapi.com/v1`) and model

@@ -44,7 +44,10 @@ func run() error {
 		if os.Args[1] == "research" {
 			return research(os.Args[2:])
 		}
-		return fmt.Errorf("usage: nerau [self-test | inspect [--mock] <mint> | research [--mock] | wallet-study --manifest FILE]")
+		if os.Args[1] == "apis" {
+			return apis(os.Args[2:], os.Stdout)
+		}
+		return fmt.Errorf("usage: nerau [self-test | inspect [--mock] <mint> | research [--mock] | wallet-study --manifest FILE | apis list|request|check]")
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
