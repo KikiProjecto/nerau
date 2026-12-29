@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+nerau.md
+continue*.md
+/nerau
+/bin/
+*.test
+coverage.out
+*.log
+.DS_Store
+.idea/
+.vscode/
+CLAUDE.md
+.codex/

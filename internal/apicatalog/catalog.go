@@ -2,7 +2,7 @@
 // contract checks. It never makes provider requests or loads credentials.
 package apicatalog
 
-import(
+import (
 	"bytes"
 	"encoding/base64"
 	"encoding/json"
@@ -53,6 +53,23 @@ type Check struct {
 	NetworkUsed bool   `json:"network_used"`
 }
 
+type bubblemapsMetrics struct {
+	SupplyStats struct {
+		CEXs          *float64 `json:"cexs"`
+		DEXs          *float64 `json:"dexs"`
+		Contracts     *float64 `json:"contracts"`
+		FreshWallets  *float64 `json:"fresh_wallets"`
+		Top10Adjusted *float64 `json:"top_10_adjusted"`
+		Bundles       *float64 `json:"bundles"`
+	} `json:"supply_stats"`
+	Scores struct {
+		Gini     *float64        `json:"gini_index"`
+		HHI      *float64        `json:"herfindahl_hirschman_index"`
+		Nakamoto *uint64         `json:"nakamoto_coefficient"`
+		Score    json.RawMessage `json:"bubblemaps_score"`
+	} `json:"scores"`
+}
+
 // Catalog is in the order requested by the user, followed by additional
 // documented providers and the existing public Solana RPC surface.
 func Catalog() []Provider {
@@ -61,9 +78,10 @@ func Catalog() []Provider {
 		{ID: "dexscreener", Access: "Documented keyless public endpoint; rate-limited.", RuntimeUse: "Existing keyless market source.", IdentityPolicy: "The local check requires exact Solana chain/base-token mint and a canonical pair address.", Reference: "https://docs.dexscreener.com/api/reference"},
 		{ID: "rugcheck", Access: "Public report endpoint; omit paid refresh.", RuntimeUse: "Existing public security evidence; unknown fields stay unknown.", IdentityPolicy: "A top-level mint must match if present; report identity remains unproven.", Reference: "https://api.rugcheck.xyz/swagger/doc.json"},
 		{ID: "bubblemaps", Access: "Requires X-ApiKey and credits; x402 is paid.", RuntimeUse: "Not enabled in the default source set.", IdentityPolicy: "Map response has no requested-mint echo; shape-only.", Reference: "https://docs.bubblemaps.io/data/api/tokens/map"},
+		{ID: "bubblemaps-metrics", Access: "Requires X-ApiKey and credits; x402 is paid.", RuntimeUse: "Not enabled in the default source set.", IdentityPolicy: "Metrics response has no requested-mint echo; shape-only.", Reference: "https://docs.bubblemaps.io/data/api/tokens/metrics"},
 		{ID: "gmgn", Access: "Requires an API key, including read-only requests.", RuntimeUse: "Optional read-only only; never on trading path.", IdentityPolicy: "Require exact data.address.", Reference: "https://docs.gmgn.ai/index/gmgn-agent-api"},
 		{ID: "dextools", Access: "API key required; free-plan credits and rate limits apply.", RuntimeUse: "Not enabled in the keyless default.", IdentityPolicy: "The v3 response check reports an exact address match but cannot verify chain identity.", Reference: "https://api.dextools.io/v3/docs"},
-		{ID: "nansen", Access: "Free plan requires a key and has finite credits; x402 is paid.", RuntimeUse: "Optional read-only screener; not in the keyless default.", IdentityPolicy: "Request is an unfiltered Solana screener page; check requires an exact token_address row with a positive price.", Reference: "https://docs.nansen.ai/api/token-god-mode/token-screener"},
+		{ID: "nansen", Access: "Free plan requires a key and has finite credits; x402 is paid.", RuntimeUse: "Optional read-only screener; not in the keyless default.", IdentityPolicy: "Request sets filters.token_address to the Solana mint; check independently requires an exact matching row with a positive price.", Reference: "https://docs.nansen.ai/api/token-god-mode/token-screener"},
 		{ID: "dune", Access: "Requires API key; result retrieval is scoped and may consume credits.", RuntimeUse: "Optional analytics; does not execute SQL.", IdentityPolicy: "Require requested query_id and completed result envelope.", Reference: "https://dune.com/docs/api-reference/executions/endpoint/get-query-result"},
 		{ID: "solana-rpc", Access: "Public mainnet endpoint is best-effort and may be rate-limited; configure an endpoint.", RuntimeUse: "Existing RPC evidence source.", IdentityPolicy: "getAccountInfo response does not echo queried pubkey; shape-only.", Reference: "https://solana.com/docs/rpc/http/getaccountinfo"},
 	}
@@ -74,7 +92,7 @@ func Catalog() []Provider {
 func BuildRequest(provider, mint, queryID, clientID, chainID string, now time.Time) (Request, error) {
 	id := strings.ToLower(provider)
 	switch id {
-	case "birdeye", "dexscreener", "rugcheck", "bubblemaps", "gmgn", "dextools", "solana-rpc":
+	case "birdeye", "dexscreener", "rugcheck", "bubblemaps", "bubblemaps-metrics", "gmgn", "dextools", "nansen", "solana-rpc":
 		if !validSolanaAddress(mint) {
 			return Request{}, errors.New("request requires an exact Solana mint address")
 		}
@@ -93,8 +111,12 @@ func BuildRequest(provider, mint, queryID, clientID, chainID string, now time.Ti
 		return Request{Provider: "dexscreener", Method: "GET", URL: "https://api.dexscreener.com/tokens/v1/solana/" + url.PathEscape(mint), NetworkUsed: false}, nil
 	case "rugcheck":
 		return Request{Provider: "rugcheck", Method: "GET", URL: "https://api.rugcheck.xyz/v1/tokens/" + url.PathEscape(mint) + "/report", NetworkUsed: false}, nil
-	case "bubblemaps":
-		return Request{Provider: "bubblemaps", Method: "GET", URL: "https://api.bubblemaps.io/v0/tokens/map/solana/" + url.PathEscape(mint), Headers: map[string]string{"X-ApiKey": "<set BUBBLEMAPS_API_KEY>"}, NetworkUsed: false}, nil
+	case "bubblemaps", "bubblemaps-metrics":
+		endpoint := "map"
+		if id == "bubblemaps-metrics" {
+			endpoint = "metrics"
+		}
+		return Request{Provider: id, Method: "GET", URL: "https://api.bubblemaps.io/v0/tokens/" + endpoint + "/solana/" + url.PathEscape(mint), Headers: map[string]string{"X-ApiKey": "<set BUBBLEMAPS_API_KEY>"}, NetworkUsed: false}, nil
 	case "gmgn":
 		if !clientIDPattern.MatchString(clientID) || now.IsZero() {
 			return Request{}, errors.New("gmgn template requires a UUID client id and timestamp")
@@ -108,11 +130,15 @@ func BuildRequest(provider, mint, queryID, clientID, chainID string, now time.Ti
 		u.RawQuery = q.Encode()
 		return Request{Provider: "gmgn", Method: "GET", URL: u.String(), Headers: map[string]string{"X-APIKEY": "<set GMGN_API_KEY>"}, NetworkUsed: false}, nil
 	case "dextools":
-		return Request{Provider: "dextools", Method: "GET", URL: "https://public-api.dextools.io/v3/tokens/" + url.PathEscape(chainID) + "/" + url.PathEscape(mint), Headers: map[string]string{"X-API-Key": "<set DEXTOOLS_API_KEY>"}, NetworkUsed: false}, nil
+		return Request{Provider: "dextools", Method: "GET", URL: "https://api.dextools.io/v3/tokens/" + url.PathEscape(chainID) + "/" + url.PathEscape(mint), Headers: map[string]string{"X-API-Key": "<set DEXTOOLS_API_KEY>"}, NetworkUsed: false}, nil
 	case "nansen":
 		var screener struct {
-			Chains     []string `json:"chains"`
-			Timeframe  string   `json:"timeframe"`
+			Chains    []string `json:"chains"`
+			Timeframe string   `json:"timeframe"`
+			Filters   struct {
+				TokenAddress        string `json:"token_address"`
+				IncludeNativeTokens bool   `json:"include_native_tokens"`
+			} `json:"filters"`
 			Pagination struct {
 				Page    int `json:"page"`
 				PerPage int `json:"per_page"`
@@ -120,6 +146,8 @@ func BuildRequest(provider, mint, queryID, clientID, chainID string, now time.Ti
 		}
 		screener.Chains = []string{"solana"}
 		screener.Timeframe = "24h"
+		screener.Filters.TokenAddress = mint
+		screener.Filters.IncludeNativeTokens = true // Otherwise wrapped SOL is excluded by default.
 		screener.Pagination.Page = 1
 		screener.Pagination.PerPage = 5
 		body, err := json.Marshal(screener)
@@ -156,7 +184,7 @@ func CheckResponse(provider, mint, queryID, chainID string, body []byte) (Check,
 	id := strings.ToLower(provider)
 	result := Check{Provider: id, Identity: "not_proven", NetworkUsed: false}
 	switch id {
-	case "birdeye", "dexscreener", "rugcheck", "bubblemaps", "gmgn", "dextools", "nansen", "solana-rpc":
+	case "birdeye", "dexscreener", "rugcheck", "bubblemaps", "bubblemaps-metrics", "gmgn", "dextools", "nansen", "solana-rpc":
 		if !validSolanaAddress(mint) {
 			return result, errors.New("check requires an exact expected Solana mint address")
 		}
@@ -284,56 +312,50 @@ func CheckResponse(provider, mint, queryID, chainID string, body []byte) (Check,
 			}
 		}
 		return accept("not_proven", "report shape only; an optional mint echo does not establish identity or sellability")
-	case "bubblemaps":
-		var v struct {
-			Metadata *struct {
-				Date string `json:"dt_update"`
-				Time int64  `json:"ts_update"`
-			} `json:"metadata"`
-			Metrics struct {
-				SupplyStats struct {
-					CEXs          *float64 `json:"cexs"`
-					DEXs          *float64 `json:"dexs"`
-					Contracts     *float64 `json:"contracts"`
-					FreshWallets  *float64 `json:"fresh_wallets"`
-					Top10Adjusted *float64 `json:"top_10_adjusted"`
-					Bundles       *float64 `json:"bundles"`
-				} `json:"supply_stats"`
-				Scores struct {
-					Gini     *float64        `json:"gini_index"`
-					HHI      *float64        `json:"herfindahl_hirschman_index"`
-					Nakamoto *uint64         `json:"nakamoto_coefficient"`
-					Score    json.RawMessage `json:"bubblemaps_score"`
-				} `json:"scores"`
-			} `json:"metrics"`
+	case "bubblemaps", "bubblemaps-metrics":
+		var metrics bubblemapsMetrics
+		responseName := "metrics"
+		isMap := id == "bubblemaps"
+		if isMap {
+			responseName = "map"
+			var v struct {
+				Metadata *struct {
+					Date string `json:"dt_update"`
+					Time int64  `json:"ts_update"`
+				} `json:"metadata"`
+				Metrics bubblemapsMetrics `json:"metrics"`
+			}
+			if err := json.Unmarshal(body, &v); err != nil || v.Metadata == nil {
+				return reject("map metadata and numeric metrics are required")
+			}
+			updated, err := time.Parse(time.RFC3339, v.Metadata.Date)
+			if err != nil || v.Metadata.Time <= 0 || updated.Unix() != v.Metadata.Time {
+				return reject("map dt_update and ts_update must identify the same positive Unix second")
+			}
+			metrics = v.Metrics
+		} else if err := json.Unmarshal(body, &metrics); err != nil {
+			return reject("metrics requires numeric supply_stats and scores")
 		}
-		if err := json.Unmarshal(body, &v); err != nil || v.Metadata == nil {
-			return reject("map metadata and numeric metrics are required")
-		}
-		updated, err := time.Parse(time.RFC3339, v.Metadata.Date)
-		if err != nil || v.Metadata.Time <= 0 || updated.Unix() != v.Metadata.Time {
-			return reject("map dt_update and ts_update must identify the same positive Unix second")
-		}
-		stats := v.Metrics.SupplyStats
+		stats := metrics.SupplyStats
 		for _, share := range []*float64{stats.CEXs, stats.DEXs, stats.Contracts, stats.FreshWallets, stats.Top10Adjusted, stats.Bundles} {
 			if share == nil || *share < 0 || *share > 1 {
-				return reject("map supply_stats requires six fractions from 0 to 1")
+				return reject(responseName + " supply_stats requires six fractions from 0 to 1")
 			}
 		}
-		scores := v.Metrics.Scores
+		scores := metrics.Scores
 		if scores.Gini == nil || *scores.Gini < 0 || *scores.Gini > 1 || scores.HHI == nil || *scores.HHI < 0 || *scores.HHI > 1 || scores.Nakamoto == nil {
-			return reject("map requires a Gini index and HHI from 0 to 1 plus a Nakamoto coefficient")
+			return reject(responseName + " requires a Gini index and HHI from 0 to 1 plus a Nakamoto coefficient")
 		}
-		if len(scores.Score) == 0 {
+		if isMap && len(scores.Score) == 0 {
 			return reject("map requires the bubblemaps_score field, which may be null")
 		}
-		if !bytes.Equal(bytes.TrimSpace(scores.Score), []byte("null")) {
+		if len(scores.Score) != 0 && !bytes.Equal(bytes.TrimSpace(scores.Score), []byte("null")) {
 			var score float64
 			if err := json.Unmarshal(scores.Score, &score); err != nil || math.IsNaN(score) || math.IsInf(score, 0) || score < 0 || score > 100 {
-				return reject("map bubblemaps_score must be null or a finite number from 0 to 100")
+				return reject(responseName + " bubblemaps_score must be null or a finite number from 0 to 100")
 			}
 		}
-		return accept("not_proven", "map shape only; the response does not echo the requested mint")
+		return accept("not_proven", responseName+" shape only; the response does not echo the requested mint")
 	case "gmgn":
 		var v struct {
 			Code *int `json:"code"`
@@ -608,28 +630,32 @@ func responseFieldSchema(provider string) (jsonFieldSchema, bool) {
 			"risks":   leaf,
 			"markets": leaf,
 		}), true
-	case "bubblemaps":
+	case "bubblemaps", "bubblemaps-metrics":
+		metrics := jsonObjectFields(map[string]jsonFieldSchema{
+			"supply_stats": jsonObjectFields(map[string]jsonFieldSchema{
+				"cexs":            leaf,
+				"dexs":            leaf,
+				"contracts":       leaf,
+				"fresh_wallets":   leaf,
+				"top_10_adjusted": leaf,
+				"bundles":         leaf,
+			}),
+			"scores": jsonObjectFields(map[string]jsonFieldSchema{
+				"gini_index":                 leaf,
+				"herfindahl_hirschman_index": leaf,
+				"nakamoto_coefficient":       leaf,
+				"bubblemaps_score":           leaf,
+			}),
+		})
+		if provider == "bubblemaps-metrics" {
+			return metrics, true
+		}
 		return jsonObjectFields(map[string]jsonFieldSchema{
 			"metadata": jsonObjectFields(map[string]jsonFieldSchema{
 				"dt_update": leaf,
 				"ts_update": leaf,
 			}),
-			"metrics": jsonObjectFields(map[string]jsonFieldSchema{
-				"supply_stats": jsonObjectFields(map[string]jsonFieldSchema{
-					"cexs":            leaf,
-					"dexs":            leaf,
-					"contracts":       leaf,
-					"fresh_wallets":   leaf,
-					"top_10_adjusted": leaf,
-					"bundles":         leaf,
-				}),
-				"scores": jsonObjectFields(map[string]jsonFieldSchema{
-					"gini_index":                 leaf,
-					"herfindahl_hirschman_index": leaf,
-					"nakamoto_coefficient":       leaf,
-					"bubblemaps_score":           leaf,
-				}),
-			}),
+			"metrics": metrics,
 		}), true
 	case "gmgn":
 		return jsonObjectFields(map[string]jsonFieldSchema{

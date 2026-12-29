@@ -15,7 +15,7 @@ const (
 
 func TestCatalogOrderAndExplicitAccessBoundary(t *testing.T) {
 	got := Catalog()
-	want := []string{"birdeye", "dexscreener", "rugcheck", "bubblemaps", "gmgn", "dextools", "nansen", "dune", "solana-rpc"}
+	want := []string{"birdeye", "dexscreener", "rugcheck", "bubblemaps", "bubblemaps-metrics", "gmgn", "dextools", "nansen", "dune", "solana-rpc"}
 	if len(got) != len(want) {
 		t.Fatalf("provider count=%d", len(got))
 	}
@@ -23,9 +23,16 @@ func TestCatalogOrderAndExplicitAccessBoundary(t *testing.T) {
 		if got[i].ID != want[i] || got[i].Reference == "" || got[i].Access == "" {
 			t.Fatalf("provider[%d]=%+v", i, got[i])
 		}
-	}
-	if !strings.Contains(got[0].Access, "API key") || !strings.Contains(got[3].Access, "X-ApiKey") || !strings.Contains(got[4].Access, "API key") {
-		t.Fatal("credential and paid boundaries are not documented")
+		switch got[i].ID {
+		case "birdeye", "gmgn":
+			if !strings.Contains(got[i].Access, "API key") {
+				t.Fatalf("missing API key requirement: %+v", got[i])
+			}
+		case "bubblemaps", "bubblemaps-metrics":
+			if !strings.Contains(got[i].Access, "X-ApiKey") || !strings.Contains(got[i].Access, "credits") {
+				t.Fatalf("missing key or credit requirement: %+v", got[i])
+			}
+		}
 	}
 }
 
@@ -42,10 +49,11 @@ func TestBuildRequestsAreInertAndUseDocumentedContracts(t *testing.T) {
 		{"birdeye", "", "", "", "GET", "address=" + testMint},
 		{"dexscreener", "", "", "", "GET", "/tokens/v1/solana/" + testMint},
 		{"rugcheck", "", "", "", "GET", "/v1/tokens/" + testMint + "/report"},
-		{"bubblemaps", "", "", "", "GET", "/v0/tokens/map/solana/" + testMint},
+		{"bubblemaps", "", "", "", "GET", "https://api.bubblemaps.io/v0/tokens/map/solana/" + testMint},
+		{"bubblemaps-metrics", "", "", "", "GET", "https://api.bubblemaps.io/v0/tokens/metrics/solana/" + testMint},
 		{"gmgn", "", fixtureClientID, "", "GET", "client_id=" + fixtureClientID},
-		{"dextools", "", "", fixtureChainID, "GET", "/v3/tokens/" + fixtureChainID + "/" + testMint},
-		{"nansen", "", "", "", "POST", "/api/v1/token-screener"},
+		{"dextools", "", "", fixtureChainID, "GET", "https://api.dextools.io/v3/tokens/" + fixtureChainID + "/" + testMint},
+		{"nansen", "", "", "", "POST", "https://api.nansen.ai/api/v1/token-screener"},
 		{"dune", "42", "", "", "GET", "/api/v1/query/42/results"},
 		{"solana-rpc", "", "", "", "POST", "<configured SOLANA_RPC_URL>"},
 	}
@@ -55,28 +63,24 @@ func TestBuildRequestsAreInertAndUseDocumentedContracts(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if req.NetworkUsed || req.Method != tc.method || !strings.Contains(req.URL, tc.contains) {
+			if req.NetworkUsed || req.Provider != tc.provider || req.Method != tc.method || !strings.Contains(req.URL, tc.contains) {
 				t.Fatalf("unexpected request: %+v", req)
+			}
+			switch tc.provider {
+			case "bubblemaps", "bubblemaps-metrics":
+				if req.Headers["X-ApiKey"] != "<set BUBBLEMAPS_API_KEY>" {
+					t.Fatalf("missing Bubblemaps key placeholder: %+v", req)
+				}
+			case "dextools":
+				if req.Headers["X-API-Key"] != "<set DEXTOOLS_API_KEY>" {
+					t.Fatalf("missing DEXTools key placeholder: %+v", req)
+				}
 			}
 			serialized, err := json.Marshal(req)
 			if err != nil || strings.Contains(string(serialized), "Bearer ") {
 				t.Fatal("request JSON must be inert and secret-free")
 			}
 		})
-	}
-	nansen, err := BuildRequest("nansen", "not-a-valid-mint", "", "", "", now)
-	if err != nil {
-		t.Fatalf("Nansen request must remain an unfiltered screener request: %v", err)
-	}
-	var nansenBody map[string]json.RawMessage
-	if err := json.Unmarshal(nansen.Body, &nansenBody); err != nil {
-		t.Fatalf("Nansen request body is not JSON: %v", err)
-	}
-	if _, ok := nansenBody["filters"]; ok {
-		t.Fatalf("Nansen request contains an undocumented filters object: %s", nansen.Body)
-	}
-	if strings.Contains(string(nansen.Body), "token_address") {
-		t.Fatalf("Nansen request contains an undocumented mint filter: %s", nansen.Body)
 	}
 	gmgn, err := BuildRequest("gmgn", testMint, "", fixtureClientID, "", now)
 	if err != nil || !strings.Contains(gmgn.URL, "timestamp=1798416000") || gmgn.Headers["X-APIKEY"] != "<set GMGN_API_KEY>" {
@@ -93,6 +97,29 @@ func TestBuildRequestsAreInertAndUseDocumentedContracts(t *testing.T) {
 	}
 }
 
+func TestNansenRequestFiltersBySuppliedSolanaMint(t *testing.T) {
+	for _, mint := range []string{testMint, "11111111111111111111111111111112"} {
+		req, err := BuildRequest("nansen", mint, "", "", "", time.Time{})
+		if err != nil || req.Headers["apikey"] != "<set NANSEN_API_KEY>" || req.Headers["Content-Type"] != "application/json" {
+			t.Fatalf("Nansen request=%+v err=%v", req, err)
+		}
+		var body struct {
+			Chains     []string       `json:"chains"`
+			Timeframe  string         `json:"timeframe"`
+			Filters    map[string]any `json:"filters"`
+			Pagination map[string]int `json:"pagination"`
+		}
+		if err := json.Unmarshal(req.Body, &body); err != nil {
+			t.Fatal(err)
+		}
+		if len(body.Chains) != 1 || body.Chains[0] != "solana" || body.Timeframe != "24h" ||
+			body.Filters["token_address"] != mint || body.Filters["include_native_tokens"] != true ||
+			body.Pagination["page"] != 1 || body.Pagination["per_page"] != 5 {
+			t.Fatalf("unexpected Nansen screener body: %s", req.Body)
+		}
+	}
+}
+
 func TestBuildRequestRequiresExplicitInputs(t *testing.T) {
 	for _, tc := range []struct {
 		provider string
@@ -100,6 +127,8 @@ func TestBuildRequestRequiresExplicitInputs(t *testing.T) {
 		clientID string
 	}{
 		{"birdeye", "", ""},
+		{"bubblemaps-metrics", "", ""},
+		{"nansen", "", ""},
 		{"gmgn", "", ""},
 		{"dune", "0", ""},
 		{"dune", "not-a-number", ""},
@@ -113,7 +142,8 @@ func TestBuildRequestRequiresExplicitInputs(t *testing.T) {
 
 func TestCheckResponseIdentityShapeAndUnknownBoundaries(t *testing.T) {
 	const (
-		mapReport    = `{"metadata":{"dt_update":"2026-12-28T00:00:00Z","ts_update":1798416000},"metrics":{"supply_stats":{"cexs":0,"dexs":0.1,"contracts":0,"fresh_wallets":0,"top_10_adjusted":0.2,"bundles":0},"scores":{"gini_index":0.3,"herfindahl_hirschman_index":0.1,"nakamoto_coefficient":3,"bubblemaps_score":80.5}}}`
+		metrics      = `{"supply_stats":{"cexs":0,"dexs":0.1,"contracts":0,"fresh_wallets":0,"top_10_adjusted":0.2,"bundles":0},"scores":{"gini_index":0.3,"herfindahl_hirschman_index":0.1,"nakamoto_coefficient":3,"bubblemaps_score":80.5}}`
+		mapReport    = `{"metadata":{"dt_update":"2026-12-28T00:00:00Z","ts_update":1798416000},"metrics":` + metrics + `}`
 		row          = `{"chain":"solana","token_address":"` + testMint + `","token_symbol":"FIXTURE","price_usd":1.25}`
 		page         = `{"data":[` + row + `],"pagination":{"page":1,"per_page":5}}`
 		query        = `{"query_id":42,"state":"QUERY_STATE_COMPLETED","is_execution_finished":true,"result":{"rows":[{"count":1}],"metadata":{"row_count":1,"total_row_count":3}}}`
@@ -165,6 +195,18 @@ func TestCheckResponseIdentityShapeAndUnknownBoundaries(t *testing.T) {
 		{"BubbleMaps invalid score", "bubblemaps", "", strings.Replace(mapReport, "80.5", "101", 1), false, "not_proven"},
 		{"BubbleMaps nonnumeric score", "bubblemaps", "", strings.Replace(mapReport, "80.5", `"80.5"`, 1), false, "not_proven"},
 		{"BubbleMaps missing metrics", "bubblemaps", "", `{"metadata":{"dt_update":"2026-12-28T00:00:00Z","ts_update":1798416000}}`, false, "not_proven"},
+		{"Map rejects bare metrics", "bubblemaps", "", metrics, false, "not_proven"},
+		{"Metrics reject map envelope", "bubblemaps-metrics", "", mapReport, false, "not_proven"},
+		{"Metrics shape only", "bubblemaps-metrics", "", metrics, true, "not_proven"},
+		{"Metrics score omitted", "bubblemaps-metrics", "", strings.Replace(metrics, `,"bubblemaps_score":80.5`, "", 1), true, "not_proven"},
+		{"Metrics null score", "bubblemaps-metrics", "", strings.Replace(metrics, "80.5", "null", 1), true, "not_proven"},
+		{"Metrics score out of range", "bubblemaps-metrics", "", strings.Replace(metrics, "80.5", "-1", 1), false, "not_proven"},
+		{"Metrics malformed score", "bubblemaps-metrics", "", strings.Replace(metrics, "80.5", `"80.5"`, 1), false, "not_proven"},
+		{"Metrics wrong score casing", "bubblemaps-metrics", "", strings.Replace(metrics, "bubblemaps_score", "Bubblemaps_score", 1), false, "not_proven"},
+		{"Metrics missing share", "bubblemaps-metrics", "", strings.Replace(metrics, `,"bundles":0`, "", 1), false, "not_proven"},
+		{"Metrics invalid share", "bubblemaps-metrics", "", strings.Replace(metrics, `"dexs":0.1`, `"dexs":10`, 1), false, "not_proven"},
+		{"Metrics missing index", "bubblemaps-metrics", "", strings.Replace(metrics, `"gini_index":0.3,`, "", 1), false, "not_proven"},
+		{"Metrics fractional coefficient", "bubblemaps-metrics", "", strings.Replace(metrics, `"nakamoto_coefficient":3`, `"nakamoto_coefficient":1.5`, 1), false, "not_proven"},
 		{"GMGN exact mint", "gmgn", "", `{"code":0,"data":{"address":"` + testMint + `","price":{"price":"1.25"}}}`, true, "verified"},
 		{"GMGN wrong mint", "gmgn", "", `{"code":0,"data":{"address":"other","price":{"price":"1.25"}}}`, false, "mismatch"},
 		{"GMGN provider error", "gmgn", "", `{"code":1,"data":{"address":"` + testMint + `","price":{"price":"1.25"}}}`, false, "not_proven"},
@@ -174,6 +216,8 @@ func TestCheckResponseIdentityShapeAndUnknownBoundaries(t *testing.T) {
 		{"Nansen exact row", "nansen", "", page, true, "verified"},
 		{"Nansen wrong chain", "nansen", "", strings.Replace(page, "solana", "ethereum", 1), false, "not_proven"},
 		{"Nansen wrong mint", "nansen", "", strings.Replace(page, testMint, otherAddress, 1), false, "mismatch"},
+		{"Nansen empty result", "nansen", "", strings.Replace(page, row, "", 1), false, "not_proven"},
+		{"Nansen unrelated price cannot qualify mint", "nansen", "", strings.Replace(page, row, strings.Replace(row, testMint, otherAddress, 1)+","+strings.Replace(row, "1.25", "null", 1), 1), false, "not_proven"},
 		{"Nansen nested field wrong casing", "nansen", "", strings.Replace(page, `"token_address"`, `"TOKEN_ADDRESS"`, 1), false, "not_proven"},
 		{"Nansen null price", "nansen", "", strings.Replace(page, "1.25", "null", 1), false, "not_proven"},
 		{"Nansen later valid row", "nansen", "", strings.Replace(page, row, strings.Replace(row, "1.25", "0", 1)+","+row, 1), true, "verified"},
@@ -240,7 +284,7 @@ func TestCheckResponseIdentityShapeAndUnknownBoundaries(t *testing.T) {
 }
 
 func TestCheckResponseTokenProvidersRequireExpectedMint(t *testing.T) {
-	for _, provider := range []string{"rugcheck", "bubblemaps", "solana-rpc"} {
+	for _, provider := range []string{"rugcheck", "bubblemaps", "bubblemaps-metrics", "nansen", "solana-rpc"} {
 		if got, err := CheckResponse(provider, "", "", "", []byte(`{}`)); err == nil || got.Accepted {
 			t.Fatalf("%s accepted a missing expected mint: %+v err=%v", provider, got, err)
 		}

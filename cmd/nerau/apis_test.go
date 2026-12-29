@@ -11,20 +11,36 @@ import (
 )
 
 func TestAPIsListAndRequestDoNotNeedRuntimeConfiguration(t *testing.T) {
-	t.Setenv("BIRDEYE_API_KEY", "must-not-be-read-or-printed")
-	t.Setenv("GMGN_API_KEY", "must-not-be-read-or-printed")
+	const mint = "So11111111111111111111111111111111111111112"
+	const marker = "must-not-be-read-or-printed"
+	for _, key := range []string{"BIRDEYE_API_KEY", "GMGN_API_KEY", "BUBBLEMAPS_API_KEY", "NANSEN_API_KEY", "DEXTOOLS_API_KEY"} {
+		t.Setenv(key, marker)
+	}
 	for _, args := range [][]string{
 		{"list"},
-		{"request", "--provider", "dexscreener", "--mint", "So11111111111111111111111111111111111111112"},
-		{"request", "--provider", "birdeye", "--mint", "So11111111111111111111111111111111111111112"},
-		{"request", "--provider", "gmgn", "--mint", "So11111111111111111111111111111111111111112", "--client-id", "00000000-0000-4000-8000-000000000001"},
+		{"request", "--provider", "dexscreener", "--mint", mint},
+		{"request", "--provider", "birdeye", "--mint", mint},
+		{"request", "--provider", "bubblemaps-metrics", "--mint", mint},
+		{"request", "--provider", "nansen", "--mint", mint},
+		{"request", "--provider", "dextools", "--mint", mint, "--chain-id", "fixture-chain"},
+		{"request", "--provider", "gmgn", "--mint", mint, "--client-id", "00000000-0000-4000-8000-000000000001"},
 	} {
 		var out bytes.Buffer
 		if err := apis(args, &out); err != nil {
 			t.Fatalf("args=%v err=%v", args, err)
 		}
-		if strings.Contains(out.String(), "must-not-be-read-or-printed") || !strings.Contains(out.String(), `"network_used": false`) {
-			t.Fatalf("unsafe output for %v: %s", args, out.String())
+		if strings.Contains(out.String(), marker) || !strings.Contains(out.String(), `"network_used": false`) {
+			t.Fatalf("unsafe output for %v", args)
+		}
+	}
+}
+
+func TestAPIsRequestRejectsInvalidMintBeforeOutput(t *testing.T) {
+	for _, provider := range []string{"bubblemaps-metrics", "nansen"} {
+		var out bytes.Buffer
+		err := apis([]string{"request", "--provider", provider, "--mint", "not-a-mint"}, &out)
+		if err == nil || out.Len() != 0 {
+			t.Fatalf("%s invalid mint: output=%s err=%v", provider, &out, err)
 		}
 	}
 }

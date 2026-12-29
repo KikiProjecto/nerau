@@ -15,9 +15,10 @@ unavailable evidence rejects.
 | RugCheck | https://api.rugcheck.xyz/swagger/doc.json | Public GET `/v1/tokens/{id}/report`; never request paid `refresh`. Swagger does not specify a complete verified honeypot/tax safety schema; unknown remains null. |
 | Birdeye | https://data.birdeye.so/docs/data-api/stats/get-defi-token-overview | Optional `/defi/token_overview`; requires `X-API-KEY`, so it is not part of the keyless default. Check exact echoed `data.address`; free-plan limits still apply. |
 | Bubblemaps | https://docs.bubblemaps.io/data/api/tokens/map | Optional Solana map `/v0/tokens/map/solana/{mint}`; requires `X-ApiKey` and credits (25 base credits in the checked docs). A returned map has no mint echo; saved-response checking is shape-only. Paid x402 is not a free fallback. |
+| Bubblemaps metrics | https://docs.bubblemaps.io/data/api/tokens/metrics | `bubblemaps-metrics` describes `/v0/tokens/metrics/solana/{mint}`. Requires `X-ApiKey` and credits. Returns the metrics object directly, without a mint echo. |
 | GMGN | https://docs.gmgn.ai/index/gmgn-agent-api | Optional read-only token-info request requires an API key. It must not gate the pipeline or enter execution. Check exact echoed address; no signature or trading route is generated here. |
-| DEXTools | https://api.dextools.io/v3/docs | Current V3 token route is `/v3/tokens/{chain}/{address}` and uses an API key; requests consume plan credits. The offline template accepts a caller-supplied chain id, but Solana support/identifier is unverified and no provider call was made. |
-| Nansen | https://docs.nansen.ai/api/token-god-mode/token-screener | Optional read-only screener request; key and finite plan credits apply. The request is an unfiltered Solana page, not an exact-mint lookup. Not a keyless runtime dependency. Check exact Solana token-address rows. |
+| DEXTools | https://api.dextools.io/v3/docs | The template uses `https://api.dextools.io/v3/tokens/{chain}/{address}` with an `X-API-Key` placeholder. Requests consume plan credits. The caller supplies the chain ID; Solana support and its identifier remain unverified. |
+| Nansen | https://docs.nansen.ai/api/token-god-mode/token-screener | Optional read-only Solana screener. The template requires `--mint` and sets `filters.token_address`. Key and plan credits apply; not a keyless runtime dependency. |
 | Dune | https://dune.com/docs/api-reference/executions/endpoint/get-query-result | Optional result retrieval for a caller-supplied query ID; it does not execute SQL. API-key and plan/credit boundaries apply. A completed query envelope is not a token safety verdict. |
 | Solana RPC `getAccountInfo` | https://solana.com/docs/rpc/http/getaccountinfo | The catalog checks the generic account response shape and reports `not_proven` identity. The [production adapter](../internal/source/rpc.go) requires an SPL Token or Token-2022 owner, parsed `mint` type, and explicit initialization. |
 | Responses structured output | https://developers.openai.com/api/docs/guides/structured-outputs | Wire format for the opt-in Xingchi client: `text.format` JSON Schema. Application still checks completion, refusal, types, size and action-free output. No OpenAI API call or fallback. |
@@ -37,6 +38,9 @@ mint=So11111111111111111111111111111111111111112
 nerau apis list
 nerau apis request --provider dexscreener --mint "$mint"
 nerau apis check --provider dexscreener --mint "$mint" --file ./saved-response.json
+nerau apis request --provider nansen --mint "$mint"
+nerau apis request --provider bubblemaps-metrics --mint "$mint"
+nerau apis check --provider bubblemaps-metrics --mint "$mint" --file ./metrics.json
 ```
 
 Use a saved response in a trusted local directory. Fixtures in
@@ -45,10 +49,12 @@ require an explicit `--chain-id`; the CLI does not know whether it is a valid
 Solana identifier or whether the account can access it. A DEXTools check can
 report `address_match`, not verification of the chain. Bubblemaps, RugCheck,
 and Solana RPC can pass shape checks with identity still `not_proven`. Dune
-checks the query ID, not the identity of any token in the rows. Nansen's
-request describes an unfiltered screener page, not an exact-mint lookup; the
-supplied mint is not sent as an undocumented request filter. `check` requires
-the expected mint and looks for it in the saved page.
+checks the query ID, not the identity of any token in the rows.
+
+Nansen's template requests page 1 of the 24-hour Solana screener with five
+rows per page and `filters.include_native_tokens: true` so wrapped SOL is
+eligible. The filter is not proof of identity. `check` independently compares
+the expected mint to the saved rows; a symbol match alone never qualifies.
 
 Saved-response rules for the Solana catalog:
 
@@ -68,12 +74,16 @@ Saved-response rules for the Solana catalog:
   The `jsonParsed` wrapper or its base64 fallback must agree with the outer
   `space` when provided. The ID correlates the response with the template;
   it cannot distinguish two requests for different mints.
-- BubbleMaps requires `metadata.dt_update` and `metadata.ts_update` to identify
-  the same positive Unix second, all six `metrics.supply_stats` fields, Gini
-  and Herfindahl-Hirschman indexes from `0` through `1`, a nonnegative
-  Nakamoto coefficient, and the `bubblemaps_score` key. The score may be
-  `null`; a numeric score must be finite and range from `0` through `100`.
-- Nansen requires a successful unfiltered page with a positive `pagination.page`,
+- Both Bubblemaps checks require all six `supply_stats` shares and the Gini
+  and Herfindahl-Hirschman indexes in `[0, 1]`, plus a nonnegative integer
+  Nakamoto coefficient. `scores.bubblemaps_score` may be `null` or a finite
+  number in `[0, 100]`. The two file formats differ:
+  - `bubblemaps` reads the nested `metrics` object, requires the score key,
+    and checks that `metadata.dt_update` and `metadata.ts_update` identify
+    the same positive Unix second.
+  - `bubblemaps-metrics` reads `supply_stats` and `scores` at the top level.
+    The score key may be omitted. Missing or null scores do not mean zero.
+- Nansen requires a successful page with a positive `pagination.page`,
   `per_page` from `1` through `1000`, and no more returned rows than the page
   size. Every row must have `chain` equal to `solana`, a canonical Solana
   `token_address`, and a nonblank `token_symbol`. At least one matching row
