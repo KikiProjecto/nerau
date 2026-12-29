@@ -1,8 +1,10 @@
 # Resource contracts checked for the mechanism upgrade
 
-Checked November 21, 2026. Tests use local fixtures, not these services. Public
-availability, limits and provider coverage can change. A documented endpoint
-is not a verified production integration; unavailable evidence rejects.
+Checked December 28–29, 2026 for the offline catalog hardening pass. Tests use
+local fixtures, not these services; the dated source-inspection notes below are
+historical research inputs. Public availability, limits and provider coverage
+can change. A documented endpoint is not a verified production integration;
+unavailable evidence rejects.
 
 | Resource | Official reference | Use and limit |
 | --- | --- | --- |
@@ -15,9 +17,9 @@ is not a verified production integration; unavailable evidence rejects.
 | Bubblemaps | https://docs.bubblemaps.io/data/api/tokens/map | Optional Solana map `/v0/tokens/map/solana/{mint}`; requires `X-ApiKey` and credits (25 base credits in the checked docs). A returned map has no mint echo; saved-response checking is shape-only. Paid x402 is not a free fallback. |
 | GMGN | https://docs.gmgn.ai/index/gmgn-agent-api | Optional read-only token-info request requires an API key. It must not gate the pipeline or enter execution. Check exact echoed address; no signature or trading route is generated here. |
 | DEXTools | https://api.dextools.io/v3/docs | Current V3 token route is `/v3/tokens/{chain}/{address}` and uses an API key; requests consume plan credits. The offline template accepts a caller-supplied chain id, but Solana support/identifier is unverified and no provider call was made. |
-| Nansen | https://docs.nansen.ai/api/token-god-mode/token-screener | Optional read-only screener request; key and finite plan credits apply. Not a keyless runtime dependency. Check exact Solana token-address rows. |
+| Nansen | https://docs.nansen.ai/api/token-god-mode/token-screener | Optional read-only screener request; key and finite plan credits apply. The request is an unfiltered Solana page, not an exact-mint lookup. Not a keyless runtime dependency. Check exact Solana token-address rows. |
 | Dune | https://dune.com/docs/api-reference/executions/endpoint/get-query-result | Optional result retrieval for a caller-supplied query ID; it does not execute SQL. API-key and plan/credit boundaries apply. A completed query envelope is not a token safety verdict. |
-| Solana RPC `getAccountInfo` | https://solana.com/docs/rpc/http/getaccountinfo | Existing configured RPC path. Account-info responses do not echo the queried pubkey; envelope/shape checks alone cannot establish account identity. |
+| Solana RPC `getAccountInfo` | https://solana.com/docs/rpc/http/getaccountinfo | The catalog checks the generic account response shape and reports `not_proven` identity. The [production adapter](../internal/source/rpc.go) requires an SPL Token or Token-2022 owner, parsed `mint` type, and explicit initialization. |
 | Responses structured output | https://developers.openai.com/api/docs/guides/structured-outputs | Wire format for the opt-in Xingchi client: `text.format` JSON Schema. Application still checks completion, refusal, types, size and action-free output. No OpenAI API call or fallback. |
 
 ## Offline provider request/response catalog
@@ -44,8 +46,45 @@ Solana identifier or whether the account can access it. A DEXTools check can
 report `address_match`, not verification of the chain. Bubblemaps, RugCheck,
 and Solana RPC can pass shape checks with identity still `not_proven`. Dune
 checks the query ID, not the identity of any token in the rows. Nansen's
-request describes a screener page, not an exact-mint lookup; `check` requires
+request describes an unfiltered screener page, not an exact-mint lookup; the
+supplied mint is not sent as an undocumented request filter. `check` requires
 the expected mint and looks for it in the saved page.
+
+Saved-response rules for the Solana catalog:
+
+- DexScreener documents `pairAddress` as optional. The local saved-response
+  check is stricter: it requires a canonical Solana pair address on the
+  matching base-mint row, a positive `priceUsd`, a positive `pairCreatedAt`,
+  and nonnegative `liquidity.usd` and `volume.m5` before reporting verified
+  identity. That status refers to the base mint and chain, not the pool's
+  existence. Check `accepted` separately.
+- RugCheck's full-report Swagger entry does not define a success schema. As a
+  local minimum, `token` must contain a nonnegative numeric `supply` or a
+  `mintAuthority` or `freezeAuthority` (null or a Solana address). Optional
+  `risks` and `markets` fields must be arrays when present. A top-level `mint`,
+  if present, must match exactly. Neither case proves identity.
+- Solana `getAccountInfo` requires the template's numeric ID `1`, a positive
+  slot, owner address, lamports, executable flag, rent epoch and account data.
+  The `jsonParsed` wrapper or its base64 fallback must agree with the outer
+  `space` when provided. The ID correlates the response with the template;
+  it cannot distinguish two requests for different mints.
+- BubbleMaps requires `metadata.dt_update` and `metadata.ts_update` to identify
+  the same positive Unix second, all six `metrics.supply_stats` fields, Gini
+  and Herfindahl-Hirschman indexes from `0` through `1`, a nonnegative
+  Nakamoto coefficient, and the `bubblemaps_score` key. The score may be
+  `null`; a numeric score must be finite and range from `0` through `100`.
+- Nansen requires a successful unfiltered page with a positive `pagination.page`,
+  `per_page` from `1` through `1000`, and no more returned rows than the page
+  size. Every row must have `chain` equal to `solana`, a canonical Solana
+  `token_address`, and a nonblank `token_symbol`. At least one matching row
+  must have a positive `price_usd`.
+- Dune requires `result.rows` to be an array of objects. If supplied,
+  `result.metadata` must be an object and each supplied count must be an
+  unsigned integer. `row_count` must equal the saved page length and
+  `total_row_count` must be at least that length. Dune defines the row keys,
+  which can differ by case. The catalog checks the query ID for identity.
+  Recognized provider fields use their documented casing, and exact duplicate
+  JSON member names cause rejection.
 
 Existing production adapters remain unchanged; the catalog does not activate
 any provider or replace runtime validation.
