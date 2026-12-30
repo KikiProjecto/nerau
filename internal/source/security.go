@@ -23,6 +23,7 @@ func (h *HTTPSecurity) Check(ctx context.Context, token string, chain model.Chai
 		return nil, fmt.Errorf("Solana is the only supported chain")
 	}
 	var body struct {
+		Mint  json.RawMessage `json:"mint"`
 		Token struct {
 			MintAuthority   json.RawMessage `json:"mintAuthority"`
 			FreezeAuthority json.RawMessage `json:"freezeAuthority"`
@@ -43,6 +44,18 @@ func (h *HTTPSecurity) Check(ctx context.Context, token string, chain model.Chai
 	endpoint := strings.TrimRight(h.cfg.APIs.RugCheck, "/") + "/v1/tokens/" + url.PathEscape(token) + "/report"
 	if err := h.api.getJSON(ctx, endpoint, nil, &body); err != nil {
 		return nil, fmt.Errorf("rugcheck: %w", err)
+	}
+	// RugCheck does not always echo the requested mint, so an absent echo
+	// leaves identity unproven. If it does provide one, never apply report
+	// fields to a different token.
+	if body.Mint != nil {
+		var responseMint string
+		if err := json.Unmarshal(body.Mint, &responseMint); err != nil || responseMint == "" {
+			return nil, fmt.Errorf("%w: RugCheck report mint is invalid", model.ErrUnavailable)
+		}
+		if responseMint != token {
+			return nil, fmt.Errorf("%w: RugCheck report mint does not match requested mint", model.ErrUnavailable)
+		}
 	}
 	r := &model.SecurityReport{}
 	// Preserve adverse findings for the escape monitor. Missing warnings never
